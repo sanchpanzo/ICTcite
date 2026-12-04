@@ -125,6 +125,62 @@
   #dock .lbl{font:500 12px/1.2 "IBM Plex Sans",sans-serif;color:var(--muted);white-space:nowrap;padding-left:4px}
   @media(max-width:760px){ #dock{right:12px;bottom:12px} #dock .more input,#dock .lbl{display:none} #dock:hover .more,#dock:focus-within .more{max-width:44px} }
   @media(prefers-reduced-motion:reduce){ #dock.on .eq i{animation:none;transform:scaleY(.8)} }
+  /* О проекте / Контакты */
+  .card.topic{margin-bottom:16px;border-color:rgba(240,180,90,.35);background:linear-gradient(135deg,rgba(240,180,90,.1),transparent 60%),var(--panel)}
+  .card.topic .dir{color:var(--muted);font-size:14px;margin:0 0 6px}
+  .card.topic .dir b{color:var(--sun);font-weight:600}
+  .card.topic .tt{color:var(--text);font:400 clamp(19px,2.4vw,24px)/1.3 var(--display);margin:0}
+  .about-grid{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+  ul.dots,ol.steps{margin:0;padding:0;list-style:none;display:grid;gap:8px;color:var(--muted);font-size:15px}
+  ul.dots li{position:relative;padding-left:16px}
+  ul.dots li::before{content:"";position:absolute;left:0;top:.6em;width:6px;height:6px;border-radius:50%;background:var(--sun)}
+  ol.steps{counter-reset:s}
+  ol.steps li{counter-increment:s;position:relative;padding-left:30px}
+  ol.steps li::before{content:counter(s);position:absolute;left:0;top:0;width:20px;height:20px;border-radius:50%;background:rgba(240,180,90,.16);color:var(--sun);font:600 12px/20px "IBM Plex Sans",sans-serif;text-align:center}
+  .tools{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+  .tools span{font-size:12px;padding:4px 10px;border-radius:999px;border:1px solid var(--line);color:var(--text)}
+  h3.sub{margin:28px 0 12px}
+  .team{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+  .person{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:start}
+  .person h3{margin:0 0 2px}
+  .person .yr{font-size:13px;margin:0 0 8px}
+  .person .cl{color:var(--text);line-height:1.8;margin:0}
+  .person .cl a{color:var(--text);text-decoration:none;border-bottom:1px solid var(--line)}
+  .person .cl a[href]:hover{color:var(--sun);border-color:var(--sun)}
+  .ava{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font:600 16px/1 "IBM Plex Sans",sans-serif;color:#1c1405;background:linear-gradient(135deg,#ffd38a,var(--sun))}
+  .card.fb{margin-top:16px}
+  .frow{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+  .ff{display:flex;flex-direction:column;gap:5px;font-size:13px;color:var(--muted);margin-bottom:12px;position:relative}
+  .ff input,.ff select,.ff textarea{width:100%;background:rgba(8,21,43,.65);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:10px 12px;font:15px "IBM Plex Sans",system-ui,sans-serif;color-scheme:dark;transition:border-color .2s,box-shadow .2s;resize:vertical}
+  .ff input:hover,.ff select:hover,.ff textarea:hover{border-color:rgba(240,180,90,.45)}
+  .ff input:focus,.ff select:focus,.ff textarea:focus{outline:none;border-color:var(--sun);box-shadow:0 0 0 3px rgba(240,180,90,.14)}
+  .ff.bad input,.ff.bad textarea{border-color:#ff9d8a}
+  .ff .err{font-style:normal;font-size:12px;color:#ff9d8a}
+  .ff .cnt{position:absolute;right:0;top:0;font-size:12px}
+  .rate{border:0;padding:0;margin:0 0 12px;display:flex;align-items:center;gap:10px}
+  .rate legend{font-size:13px;color:var(--muted);float:left;padding:0;margin-right:10px}
+  .rate .stars{display:inline-flex;flex-direction:row-reverse;gap:2px}
+  .rate input{position:absolute;opacity:0;pointer-events:none}
+  .rate label{font-size:24px;line-height:1;color:rgba(159,176,203,.35);cursor:pointer;transition:color .15s,transform .15s}
+  .rate label:hover,.rate label:hover~label,.rate input:checked~label{color:var(--sun)}
+  .rate label:hover{transform:scale(1.15)}
+  .rate input:focus-visible+label{outline:2px solid var(--sun);outline-offset:2px;border-radius:4px}
+  .fbtns{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+  .btn.ghost{background:transparent;color:var(--text);border:1px solid var(--line)}
+  .fbok{color:#7bd8a0;font-size:14px}
+  .card.fb h4{margin:18px 0 8px;font-size:15px}
+  .fblist{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+  .fblist li{border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:rgba(8,21,43,.4);animation:fade .4s ease-out both}
+  .fblist .meta{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:12px;color:var(--muted);margin-bottom:6px}
+  .fblist .meta b{color:var(--text);font-weight:600}
+  .fblist .meta .st{color:var(--sun);letter-spacing:1px}
+  .fblist .meta .acts{margin-left:auto;display:flex;gap:6px}
+  .fblist .meta button,.fblist .meta a{font:500 12px/1 "IBM Plex Sans",sans-serif;color:var(--muted);background:transparent;border:1px solid var(--line);border-radius:4px;padding:5px 8px;cursor:pointer;text-decoration:none}
+  .fblist .meta button:hover,.fblist .meta a:hover{color:var(--sun);border-color:var(--sun)}
+  .fblist p{margin:0;color:var(--text);font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere}
+  .fblist .none{color:var(--muted);border-style:dashed;background:none}
+  .vid{width:100%;aspect-ratio:16/10;border-radius:4px;margin-bottom:12px;background:#0b1a36;display:block}
+  #media .grid{grid-template-columns:repeat(auto-fit,minmax(280px,560px))}
   /* галерея: картинка, под ней — промпт, по клику — просмотр крупно */
   .ggrid{grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px}
   .gcard{margin:0;background:var(--panel);border:1px solid var(--line);border-radius:8px;overflow:hidden;display:flex;flex-direction:column;min-width:0;transition:border-color .25s,transform .25s}
@@ -613,7 +669,7 @@ try{ const t=+sessionStorage.getItem('bh-emerge'); if(t&&Date.now()-t<20000) doc
   <a class="back" href="#home" data-i18n="back"></a>
   <div class="head"><div><h2 data-i18n="pl.media"></h2><p class="lead" data-i18n="md.lead"></p></div><canvas></canvas></div>
   <div class="grid">
-    <article class="card"><div class="ph" data-i18n="md.video"></div><h3 data-i18n="md.v.h"></h3><p data-i18n="md.v.p"></p></article>
+    <article class="card" id="videoCard" hidden><video class="vid" controls preload="metadata" playsinline poster="gallery/1-sm.jpg"><source data-src="video/demo.mp4" type="video/mp4"></video><h3 data-i18n="md.v.h"></h3><p data-i18n="md.v.p"></p></article>
     <article class="card" id="musicCard">
       <div class="viz" id="viz"><canvas aria-hidden="true"></canvas><button class="big mplay" type="button"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path class="i-play" d="M8 5.5v13a.8.8 0 0 0 1.2.7l10.4-6.5a.8.8 0 0 0 0-1.4L9.2 4.8A.8.8 0 0 0 8 5.5z"/><path class="i-pause" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" style="display:none"/></svg></button></div>
       <h3 data-i18n="mu.h"></h3><p data-i18n="mu.p"></p>
@@ -682,20 +738,44 @@ try{ const t=+sessionStorage.getItem('bh-emerge'); if(t&&Date.now()-t<20000) doc
 <section class="page" id="about" hidden>
   <a class="back" href="#home" data-i18n="back"></a>
   <div class="head"><div><h2 data-i18n="pl.about"></h2><p class="lead" data-i18n="ab.lead"></p></div><canvas></canvas></div>
-  <div class="grid">
+  <article class="card topic"><h3 data-i18n="ab.topic.h"></h3><p class="dir"><span data-i18n="ab.topic.dir"></span> · <b data-i18n="ab.topic.n"></b></p><p class="tt" data-i18n="ab.topic.t"></p></article>
+  <div class="grid about-grid">
     <article class="card"><h3 data-i18n="ab.goal.h"></h3><p data-i18n="ab.goal.p"></p></article>
-    <article class="card"><h3 data-i18n="ab.works.h"></h3><p data-i18n="ab.works.p"></p></article>
-    <article class="card"><h3 data-i18n="ab.tech.h"></h3><p data-i18n="ab.tech.p"></p></article>
+    <article class="card"><h3 data-i18n="ab.prob.h"></h3><p data-i18n="ab.prob.p"></p></article>
+    <article class="card"><h3 data-i18n="ab.aud.h"></h3><ul class="dots"><li data-i18n="ab.aud.1"></li><li data-i18n="ab.aud.2"></li><li data-i18n="ab.aud.3"></li><li data-i18n="ab.aud.4"></li></ul></article>
+    <article class="card"><h3 data-i18n="ab.feat.h"></h3><ul class="dots"><li data-i18n="ab.feat.1"></li><li data-i18n="ab.feat.2"></li><li data-i18n="ab.feat.3"></li><li data-i18n="ab.feat.4"></li><li data-i18n="ab.feat.5"></li><li data-i18n="ab.feat.6"></li><li data-i18n="ab.feat.7"></li></ul></article>
+    <article class="card"><h3 data-i18n="ab.how.h"></h3><ol class="steps"><li data-i18n="ab.how.1"></li><li data-i18n="ab.how.2"></li><li data-i18n="ab.how.3"></li><li data-i18n="ab.how.4"></li><li data-i18n="ab.how.5"></li></ol></article>
+    <article class="card"><h3 data-i18n="ab.tech.h"></h3><p data-i18n="ab.tech.p"></p><div class="tools"><span>Lovable</span><span>Claude Code</span><span>AI image generator</span><span>GitHub Pages</span></div></article>
+  </div>
+  <h3 class="sub" data-i18n="ab.team.h"></h3>
+  <div class="grid team">
+    <article class="card person"><div class="ava" aria-hidden="true">ЫС</div><div><h3>Ырысбек Санжар</h3><p class="yr" data-i18n="tm.year"></p><p data-i18n="tm.s.role"></p></div></article>
+    <article class="card person"><div class="ava" aria-hidden="true">АК</div><div><h3>Акылбаев Карим</h3><p class="yr" data-i18n="tm.year"></p><p data-i18n="tm.k.role"></p></div></article>
   </div>
 </section>
 
 <section class="page" id="contacts" hidden>
   <a class="back" href="#home" data-i18n="back"></a>
   <div class="head"><div><h2 data-i18n="ct.h"></h2><p class="lead" data-i18n="ct.lead"></p></div><canvas></canvas></div>
-  <div class="grid">
-    <article class="card"><h3 data-i18n="ct.mail.h"></h3><p data-i18n="ct.mail.p"></p></article>
-    <article class="card"><h3 data-i18n="ct.phone.h"></h3><p>+7 (___) ___-__-__</p></article>
-    <article class="card"><h3 data-i18n="ct.team.h"></h3><p data-i18n="ct.team.p"></p></article>
+  <div class="grid team">
+    <article class="card person"><div class="ava" aria-hidden="true">ЫС</div><div><h3>Ырысбек Санжар</h3><p class="yr" data-i18n="tm.year"></p><p class="cl"><a class="mail" data-mail="y***.s*****@narxoz.kz">y***.s*****@narxoz.kz</a><br><a href="tel:+77777777777">+7-777-777-77-77</a></p></div></article>
+    <article class="card person"><div class="ava" aria-hidden="true">АК</div><div><h3>Акылбаев Карим</h3><p class="yr" data-i18n="tm.year"></p><p class="cl"><a class="mail" data-mail="a****.k*****@narxoz.kz">a****.k*****@narxoz.kz</a><br><a href="tel:+77777777777">+7-777-777-77-77</a></p></div></article>
+  </div>
+  <div class="card fb">
+    <h3 data-i18n="fb.h"></h3>
+    <form id="fbForm" novalidate>
+      <div class="frow">
+        <label class="ff"><span data-i18n="fb.name"></span><input name="name" autocomplete="name" maxlength="60" required><em class="err" data-e="name"></em></label>
+        <label class="ff"><span data-i18n="fb.email"></span><input name="email" type="email" autocomplete="email" maxlength="100" required><em class="err" data-e="email"></em></label>
+        <label class="ff"><span data-i18n="fb.topic"></span><select name="topic"><option value="q" data-i18n="fb.t.q"></option><option value="r" data-i18n="fb.t.r"></option><option value="b" data-i18n="fb.t.b"></option><option value="i" data-i18n="fb.t.i"></option></select></label>
+      </div>
+      <fieldset class="rate"><legend data-i18n="fb.rate"></legend><span class="stars"><input type="radio" name="rate" id="r5" value="5"><label for="r5" title="5">★</label><input type="radio" name="rate" id="r4" value="4"><label for="r4" title="4">★</label><input type="radio" name="rate" id="r3" value="3"><label for="r3" title="3">★</label><input type="radio" name="rate" id="r2" value="2"><label for="r2" title="2">★</label><input type="radio" name="rate" id="r1" value="1"><label for="r1" title="1">★</label></span></fieldset>
+      <label class="ff"><span data-i18n="fb.msg"></span><textarea name="msg" rows="4" maxlength="1000" required></textarea><em class="err" data-e="msg"></em><small class="cnt" id="fbCnt"></small></label>
+      <div class="fbtns"><button class="btn" type="submit" id="fbSubmit" data-i18n="fb.send"></button><button class="btn ghost" type="button" id="fbCancel" data-i18n="fb.cancel" hidden></button><span class="fbok" id="fbOk" role="status"></span></div>
+    </form>
+    <p class="hint" data-i18n="fb.note"></p>
+    <h4 data-i18n="fb.list"></h4>
+    <ul class="fblist" id="fbList"></ul>
   </div>
 </section>
 
@@ -749,8 +829,6 @@ const DICT={
   'pd.ai':['Чат-бот, который отвечает на вопросы о ваших данных текстом и графиками.','Деректеріңіз туралы сұрақтарға мәтінмен және графиктермен жауап беретін чат-бот.','A chatbot that answers questions about your data with text and charts.'],
   'pd.media':['Видеодемонстрация платформы и фоновая музыка сайта.','Платформаның бейнедемонстрациясы және сайттың фондық музыкасы.','A video demo of the platform and the site\'s background music.'],
   'pd.gallery':['Иллюстрации к проекту, созданные нейросетью, и промпты к ним.','Жобаға арналған нейрожелі жасаған суреттер және олардың промпттары.','AI-generated illustrations for the project, with their prompts.'],
-  'pd.about':['Цель, возможности и технологии экзаменационного проекта по ИКТ.','АКТ бойынша емтихан жобасының мақсаты, мүмкіндіктері және технологиялары.','Goals, features and technologies of the ICT exam project.'],
-  'pd.contacts':['Почта, телефон и состав команды проекта.','Жоба командасының поштасы, телефоны және құрамы.','Email, phone and the project team.'],
   'home.h1':['Все продажи вашего бизнеса на одной орбите','Бизнесіңіздің барлық сатылымы бір орбитада','All your business sales in one orbit'],
   'home.lead':['Веб-платформа для анализа продаж и визуализации ключевых бизнес-показателей. Нажмите на планету, чтобы рассмотреть раздел ближе.','Сатылымды талдауға және негізгі бизнес-көрсеткіштерді визуализациялауға арналған веб-платформа. Бөлімді жақынырақ көру үшін планетаны басыңыз.','A web platform for sales analysis and visualizing key business metrics. Click a planet to take a closer look at a section.'],
   'home.cta':['Начать анализ','Талдауды бастау','Start analysis'],
@@ -898,10 +976,8 @@ const DICT={
   'chip.customers':['Постоянные клиенты','Тұрақты клиенттер','Repeat customers'],
   'chip.forecast':['Прогноз на месяц','Келесі айға болжам','Next month forecast'],
   'chip.advice':['Что улучшить?','Нені жақсартуға болады?','What to improve?'],
-  'md.lead':['Тестовая страница для видео и материалов проекта.','Жобаның бейнелері мен материалдарына арналған тестілік бет.','A test page for project videos and materials.'],
   'md.video':['Видео','Бейне','Video'],
   'md.v.h':['Демонстрация платформы','Платформаның демонстрациясы','Platform demo'],
-  'md.v.p':['Здесь будет запись работы сайта.','Мұнда сайт жұмысының жазбасы болады.','A screen recording of the site will go here.'],
   'mu.h':['Фоновая музыка','Фондық музыка','Background music'],
   'mu.p':['Играет на всех страницах сайта. Управлять ею можно и здесь, и кнопкой в правом нижнем углу.','Сайттың барлық бетінде ойнайды. Оны осы жерден де, оң жақ төменгі бұрыштағы батырмамен де басқаруға болады.','Plays across every page of the site. Control it here or with the button in the bottom-right corner.'],
   'mu.short':['Фоновая музыка','Фондық музыка','Background music'],
@@ -926,20 +1002,70 @@ const DICT={
   'gl.close':['Закрыть','Жабу','Close'],
   'gl.prev':['Предыдущее','Алдыңғы','Previous'],
   'gl.next':['Следующее','Келесі','Next'],
-  'ab.lead':['Экзаменационный проект по ИКТ, Университет Нархоз, Школа цифровых технологий.','АКТ бойынша емтихан жобасы, Нархоз университеті, Цифрлық технологиялар мектебі.','ICT exam project, Narxoz University, School of Digital Technologies.'],
+  'ab.lead':["Проект по ИКТ · Университет Нархоз · Цифровая инженерия · группа RUS-1","АКТ бойынша жоба · Нархоз университеті · Цифрлық инженерия · RUS-1 тобы","ICT project · Narxoz University · Digital Engineering · group RUS-1"],
+  'ab.topic.h':["Тема проекта","Жоба тақырыбы","Project topic"],
+  'ab.topic.dir':["Направление: Бизнес-аналитика и предпринимательство","Бағыт: Бизнес-аналитика және кәсіпкерлік","Track: Business analytics and entrepreneurship"],
+  'ab.topic.n':["Тема №12","№12 тақырып","Topic No. 12"],
+  'ab.topic.t':["Создание веб-платформы для анализа продаж и визуализации ключевых бизнес-показателей","Сатылымды талдауға және негізгі бизнес-көрсеткіштерді визуализациялауға арналған веб-платформа құру","Building a web platform for sales analysis and visualisation of key business metrics"],
+  'ab.goal.p':["Дать владельцу бизнеса понятную картину продаж за минуту: загрузил таблицу — сразу видишь выручку, динамику, лучшие товары, регионы и каналы.","Бизнес иесіне сатылымның түсінікті көрінісін бір минутта беру: кестені жүктедің — түсімді, динамиканы, үздік тауарларды, өңірлер мен арналарды бірден көресің.","Give a business owner a clear picture of sales in a minute: upload a spreadsheet and instantly see revenue, trends, best products, regions and channels."],
+  'ab.prob.h':["Какую проблему решает","Қандай мәселені шешеді","The problem it solves"],
+  'ab.prob.p':["Малый бизнес обычно ведёт продажи в Excel, где трудно заметить тренды и слабые места, а BI-системы вроде Power BI сложны и платны. Наша платформа работает прямо в браузере: без установки, регистрации и обучения, а данные не покидают компьютер пользователя.","Шағын бизнес әдетте сатылымды Excel-де жүргізеді, онда трендтер мен әлсіз жерлерді байқау қиын, ал Power BI сияқты BI-жүйелер күрделі әрі ақылы. Біздің платформа браузерде тікелей жұмыс істейді: орнатусыз, тіркеусіз және оқусыз, ал деректер пайдаланушының компьютерінен шықпайды.","Small businesses usually track sales in Excel, where trends and weak spots are hard to see, while BI tools such as Power BI are complex and paid. Our platform runs right in the browser: no installation, sign-up or training, and the data never leaves the user’s computer."],
+  'ab.aud.h':["Целевая аудитория","Мақсатты аудитория","Target audience"],
+  'ab.aud.1':["владельцы малого и среднего бизнеса","шағын және орта бизнес иелері","owners of small and medium businesses"],
+  'ab.aud.2':["продавцы на маркетплейсах и в соцсетях","маркетплейс пен әлеуметтік желілердегі сатушылар","sellers on marketplaces and social media"],
+  'ab.aud.3':["менеджеры, которым нужен быстрый отчёт","жылдам есеп қажет менеджерлер","managers who need a quick report"],
+  'ab.aud.4':["студенты, изучающие бизнес-аналитику","бизнес-аналитиканы оқитын студенттер","students learning business analytics"],
+  'ab.feat.h':["Интерактивные функции","Интерактивті функциялар","Interactive features"],
+  'ab.feat.1':["загрузка CSV и Excel (перетаскиванием) с отчётом о качестве данных","деректер сапасы туралы есебі бар CSV және Excel жүктеу (сүйреп апару арқылы)","CSV and Excel upload (drag and drop) with a data-quality report"],
+  'ab.feat.2':["фильтры по периоду, региону, каналу и категории + сравнение с прошлым периодом","кезең, өңір, арна және санат бойынша сүзгілер + өткен кезеңмен салыстыру","filters by period, region, channel and category + comparison with the previous period"],
+  'ab.feat.3':["графики и тепловая карта: клик по столбцу или сектору фильтрует дашборд","графиктер мен жылу картасы: бағанды не секторды басу дашбордты сүзеді","charts and a heatmap: clicking a bar or segment filters the dashboard"],
+  'ab.feat.4':["пересчёт USD → KZT по актуальному курсу","USD → KZT өзекті бағам бойынша қайта есептеу","USD → KZT conversion at the current rate"],
+  'ab.feat.5':["отчёт в PDF и графики в PNG","PDF есеп және PNG графиктер","PDF report and PNG charts"],
+  'ab.feat.6':["AI-ассистент отвечает на вопросы о данных на трёх языках","AI-көмекші деректер туралы сұрақтарға үш тілде жауап береді","an AI assistant answers questions about the data in three languages"],
+  'ab.feat.7':["форма обратной связи, галерея и фоновая музыка","кері байланыс формасы, галерея және фондық музыка","a feedback form, a gallery and background music"],
+  'ab.how.h':["Как мы создавали сайт","Сайтты қалай жасадық","How we built the site"],
+  'ab.how.1':["Lovable (No-Code + ИИ) — каркас сайта: структура, разделы, первый дизайн.","Lovable (No-Code + ЖИ) — сайт қаңқасы: құрылымы, бөлімдері, алғашқы дизайны.","Lovable (No-Code + AI): the site skeleton, i.e. structure, sections and the first design."],
+  'ab.how.2':["Claude Code (ИИ) — код перенесён сюда: логика, разбор файлов, графики, фильтры, ассистент, страница 404, исправление ошибок.","Claude Code (ЖИ) — код осында көшірілді: логика, файлдарды талдау, графиктер, сүзгілер, көмекші, 404 беті, қателерді түзету.","Claude Code (AI): the code was moved here for the logic, file parsing, charts, filters, assistant, 404 page and bug fixes."],
+  'ab.how.3':["Нейросеть для изображений — иллюстрации галереи (промпты указаны под каждой).","Суреттерге арналған нейрожелі — галерея суреттері (промпттары әрқайсысының астында).","An AI image generator: the gallery illustrations (each prompt is shown under its image)."],
+  'ab.how.4':["Тестирование — 71 автотест, ручная проверка на компьютере и телефоне.","Тестілеу — 71 автотест, компьютер мен телефонда қолмен тексеру.","Testing: 71 automated tests plus manual checks on desktop and phone."],
+  'ab.how.5':["Публикация — GitHub Pages.","Жариялау — GitHub Pages.","Publishing: GitHub Pages."],
+  'ab.tech.p':["HTML, CSS, JavaScript, Canvas, SVG и WebGL — без сторонних библиотек. Курс валют — open.er-api.com.","HTML, CSS, JavaScript, Canvas, SVG және WebGL — бөгде кітапханаларсыз. Валюта бағамы — open.er-api.com.","HTML, CSS, JavaScript, Canvas, SVG and WebGL with no third-party libraries. Exchange rates: open.er-api.com."],
+  'ab.team.h':["Команда и вклад","Команда және үлес","Team and contributions"],
+  'tm.year':["Цифровая инженерия, 1 курс","Цифрлық инженерия, 1 курс","Digital Engineering, 1st year"],
+  'tm.s.role':["Каркас сайта в Lovable, логика и функции сайта вместе с Claude Code: загрузка данных, графики, фильтры, AI-ассистент, тестирование и публикация.","Lovable-да сайт қаңқасы, Claude Code-пен бірге сайт логикасы мен функциялары: деректерді жүктеу, графиктер, сүзгілер, AI-көмекші, тестілеу және жариялау.","Built the site skeleton in Lovable, and the site logic and features with Claude Code: data upload, charts, filters, the AI assistant, testing and publishing."],
+  'tm.k.role':["Дизайн и медиа: изображения галереи, видео и аудио, визуальный стиль сайта.","Дизайн және медиа: галерея суреттері, бейне және аудио, сайттың визуалды стилі.","Design and media: gallery images, video and audio, and the visual style of the site."],
+  'ct.h':["Контакты и обратная связь","Байланыс және кері байланыс","Contacts and feedback"],
+  'ct.lead':["Свяжитесь с командой проекта или оставьте отзыв о платформе.","Жоба командасымен байланысыңыз немесе платформа туралы пікір қалдырыңыз.","Contact the project team or leave feedback about the platform."],
+  'fb.h':["Обратная связь","Кері байланыс","Feedback"],
+  'fb.name':["Имя","Аты","Name"],
+  'fb.email':["Email","Email","Email"],
+  'fb.topic':["Тема","Тақырып","Topic"],
+  'fb.t.q':["Вопрос","Сұрақ","Question"],
+  'fb.t.r':["Отзыв","Пікір","Review"],
+  'fb.t.b':["Ошибка на сайте","Сайттағы қате","Bug on the site"],
+  'fb.t.i':["Идея","Идея","Idea"],
+  'fb.msg':["Сообщение","Хабарлама","Message"],
+  'fb.rate':["Оценка сайта","Сайт бағасы","Rate the site"],
+  'fb.send':["Отправить","Жіберу","Send"],
+  'fb.e.name':["Введите имя (минимум 2 буквы).","Атыңызды енгізіңіз (кемінде 2 әріп).","Enter your name (at least 2 letters)."],
+  'fb.e.email':["Проверьте адрес почты.","Пошта мекенжайын тексеріңіз.","Check the email address."],
+  'fb.e.msg':["Напишите сообщение (минимум 10 символов).","Хабарлама жазыңыз (кемінде 10 таңба).","Write a message (at least 10 characters)."],
+  'fb.ok':["Спасибо! Сообщение сохранено.","Рахмет! Хабарлама сақталды.","Thank you! Your message has been saved."],
+  'fb.mail':["Отправить на почту команды","Команда поштасына жіберу","Send to the team’s email"],
+  'fb.list':["Ваши сообщения","Сіздің хабарламаларыңыз","Your messages"],
+  'fb.note':["Сообщения сохраняются в этом браузере — их можно изменить или удалить.","Хабарламалар осы браузерде сақталады — оларды өзгертуге не жоюға болады.","Messages are saved in this browser, where you can edit or delete them."],
+  'fb.del':["Удалить","Жою","Delete"],
+  'fb.edit':["Изменить","Өзгерту","Edit"],
+  'fb.save':["Сохранить изменения","Өзгерістерді сақтау","Save changes"],
+  'fb.cancel':["Отмена","Болдырмау","Cancel"],
+  'fb.empty':["Пока нет сообщений.","Әзірге хабарлама жоқ.","No messages yet."],
+  'md.lead':["Мультимедиа проекта: фоновая музыка сайта с визуализатором.","Жобаның мультимедиасы: визуализаторы бар сайттың фондық музыкасы.","Project media: the site’s background music with a visualiser."],
+  'md.v.p':["Запись работы платформы: загрузка данных, фильтры, графики и ассистент.","Платформа жұмысының жазбасы: деректерді жүктеу, сүзгілер, графиктер және көмекші.","A recording of the platform at work: data upload, filters, charts and the assistant."],
+  'pd.about':["Тема, цель, аудитория, как создавался сайт и вклад каждого участника.","Тақырып, мақсат, аудитория, сайттың қалай жасалғаны және әр қатысушының үлесі.","Topic, goal, audience, how the site was built and each member’s contribution."],
+  'pd.contacts':["Контакты команды и форма обратной связи.","Команда байланыстары және кері байланыс формасы.","Team contacts and a feedback form."],
+  'fb.count':[p=>`${p.n} / 1000`,p=>`${p.n} / 1000`,p=>`${p.n} / 1000`],
   'ab.goal.h':['Цель','Мақсат','Goal'],
-  'ab.goal.p':['Создать веб-платформу для анализа продаж и визуализации ключевых бизнес-показателей.','Сатылымды талдауға және негізгі бизнес-көрсеткіштерді визуализациялауға арналған веб-платформа құру.','Build a web platform for sales analysis and visualizing key business metrics.'],
-  'ab.works.h':['Что уже работает','Не істеп тұр','What already works'],
-  'ab.works.p':['Загрузка CSV и Excel, пересчёт USD → KZT по актуальному курсу, интерактивные графики и тепловая карта, AI-ассистент и три языка интерфейса.','CSV және Excel жүктеу, өзекті бағам бойынша USD → KZT айырбастау, интерактивті графиктер мен жылу картасы, AI-көмекші және үш интерфейс тілі.','CSV and Excel upload, USD → KZT conversion at the current rate, interactive charts and a heatmap, an AI assistant and three interface languages.'],
   'ab.tech.h':['Технологии','Технологиялар','Technologies'],
-  'ab.tech.p':['HTML, CSS, JavaScript, Canvas и SVG без сторонних библиотек. Графики в стиле bklit-ui, курс валют — open.er-api.com.','HTML, CSS, JavaScript, Canvas және SVG, бөгде кітапханаларсыз. Графиктер bklit-ui стилінде, валюта бағамы — open.er-api.com.','HTML, CSS, JavaScript, Canvas and SVG with no third-party libraries. Charts styled after bklit-ui; exchange rates from open.er-api.com.'],
-  'ct.h':['Наши контакты','Біздің байланыс','Our contacts'],
-  'ct.lead':['Тестовая страница: замените значения на свои.','Тестілік бет: мәндерді өзіңіздікіне ауыстырыңыз.','Test page: replace the values with your own.'],
-  'ct.mail.h':['Почта','Пошта','Email'],
-  'ct.mail.p':['ваша@почта','сіздің@пошта','your@email'],
-  'ct.phone.h':['Телефон','Телефон','Phone'],
-  'ct.team.h':['Команда','Команда','Team'],
-  'ct.team.p':['Имена участников и группа','Қатысушылардың аты-жөні және тобы','Team member names and group'],
   'ft.authors':['Авторы','Авторлар','Authors'],
   'ft.group':['Группа','Топ','Group'],
   'ft.disc':['Дисциплина','Пән','Discipline'],
@@ -1592,7 +1718,7 @@ function drawHead(id){ // крупная планета в шапке разде
   ctx=old;
 }
 function show(id){
-  current=id; if(id==='media'&&window.music) music.kickViz();
+  current=id; if(id==='media'){ if(window.music) music.kickViz(); videoCheck() }
   ['home',...planets.map(p=>p.id)].forEach(s=>$(s).hidden=s!==id);
   $('system').hidden=id!=='home';
   $('footer').hidden=id==='home'; // на орбите страница не прокручивается — подвал показываем в разделах
@@ -3127,7 +3253,7 @@ function setLang(l){
   if(lastCtx&&DS.demo){ const a=lastCtx.args||{}, tr=(dim,name)=>{ const i=DS.rows.findIndex(r=>r[dim]===name); return i<0?name:nd.rows[i][dim] };
     if(a.scope) a.scope={...a.scope,name:tr(a.scope.dim,a.scope.name)}; if(a.entity) a.entity={...a.entity,name:tr(a.entity.dim,a.entity.name)} }
   if(DS.demo){ FDIMS.forEach(k=>{ if(FLT[k]){ const i=DS.rows.findIndex(r=>r[k]===FLT[k]); if(i>=0) FLT[k]=nd.rows[i][k] } }); DS=nd }
-  chartsFresh(); renderDashboard(); renderDsInfo(); renderHint(); renderChips(); renderChat(); music.sync();
+  chartsFresh(); renderDashboard(); renderDsInfo(); renderHint(); renderChips(); renderChat(); music.sync(); feedback.render(); feedback.count();
   if(mode==='preview'&&focusP) fill(focusP);
   if(current==='home') draw();
   if(current!=='home') refreshCharts($(current),false);
@@ -3138,6 +3264,80 @@ const closeMenu=()=>{ header.classList.remove('open'); $('menuBtn').setAttribute
 $('menuBtn').onclick=()=>{ const o=header.classList.toggle('open'); $('menuBtn').setAttribute('aria-expanded',o) };
 document.querySelectorAll('nav a').forEach(a=>a.addEventListener('click',closeMenu));
 addEventListener('hashchange',closeMenu);
+
+// =====================================================================
+// КОНТАКТЫ: почта ссылкой — только для настоящего адреса; форма обратной связи
+// =====================================================================
+// Форма проверяет поля, сохраняет сообщение в браузере (localStorage) и показывает список,
+// где сообщение можно изменить или удалить. Если у команды указан настоящий адрес почты,
+// у каждого сообщения появляется кнопка, открывающая готовое письмо в почтовой программе.
+const realMail=s=>/^[^\s@*]+@[^\s@*]+\.[a-z]{2,}$/i.test(s||'');
+document.querySelectorAll('a.mail').forEach(a=>{ if(realMail(a.dataset.mail)) a.href='mailto:'+a.dataset.mail });
+const TEAM_MAIL=[...document.querySelectorAll('a.mail')].map(a=>a.dataset.mail).filter(realMail);
+const feedback=(()=>{
+  const form=$('fbForm'), list=$('fbList'), KEY='feedback';
+  let items=[]; try{ items=JSON.parse(store.get(KEY)||'[]'); if(!Array.isArray(items)) items=[] }catch{ items=[] }
+  let editing=null;
+  const save=()=>store.set(KEY,JSON.stringify(items));
+  const val=n=>form.elements[n].value.trim();
+  const mailto=m=>TEAM_MAIL.length?'mailto:'+TEAM_MAIL.join(',')+'?subject='+encodeURIComponent(L('brand')+' — '+L('fb.t.'+m.topic))
+    +'&body='+encodeURIComponent(m.msg+'\n\n— '+m.name+' <'+m.email+'>'+(m.rate?'\n'+'★'.repeat(m.rate)+' '+m.rate+'/5':'')):'';
+  function check(){
+    const errs={};
+    if(val('name').length<2) errs.name='fb.e.name';
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(val('email'))) errs.email='fb.e.email';
+    if(val('msg').length<10) errs.msg='fb.e.msg';
+    form.querySelectorAll('.err').forEach(e=>{ const k=errs[e.dataset.e]; e.textContent=k?L(k):''; e.closest('.ff').classList.toggle('bad',!!k) });
+    return errs;
+  }
+  const clearErr=()=>form.querySelectorAll('.err').forEach(e=>{ e.textContent=''; e.closest('.ff').classList.remove('bad') });
+  const count=()=>{ $('fbCnt').textContent=L('fb.count',{n:form.elements.msg.value.length}) };
+  function render(){
+    list.replaceChildren();
+    if(!items.length){ const li=document.createElement('li'); li.className='none'; li.textContent=L('fb.empty'); list.append(li); return }
+    for(const m of [...items].reverse()){
+      const li=document.createElement('li'), meta=document.createElement('div'); meta.className='meta';
+      const when=new Date(m.at).toLocaleString(NLOC[lang],{dateStyle:'short',timeStyle:'short'});
+      meta.innerHTML=`<b>${esc(m.name)}</b><span>${esc(L('fb.t.'+m.topic))}</span>`+(m.rate?`<span class="st" aria-label="${m.rate}/5">${'★'.repeat(m.rate)}</span>`:'')+`<span>${esc(when)}</span><span class="acts"></span>`;
+      const acts=meta.querySelector('.acts');
+      const href=mailto(m); if(href){ const a=document.createElement('a'); a.href=href; a.textContent=L('fb.mail'); acts.append(a) }
+      const btn=(k,fn)=>{ const b=document.createElement('button'); b.type='button'; b.textContent=L(k); b.onclick=fn; acts.append(b) };
+      btn('fb.edit',()=>startEdit(m));
+      btn('fb.del',()=>{ items=items.filter(x=>x!==m); save(); if(editing===m) stopEdit(); render() });
+      const p=document.createElement('p'); p.textContent=m.msg;
+      li.append(meta,p); list.append(li);
+    }
+  }
+  function setSubmit(k){ const b=$('fbSubmit'); b.dataset.i18n=k; b.textContent=L(k) }
+  function startEdit(m){
+    editing=m; ['name','email','topic','msg'].forEach(n=>form.elements[n].value=m[n]);
+    form.querySelectorAll('[name=rate]').forEach(r=>r.checked=+r.value===m.rate);
+    setSubmit('fb.save'); $('fbCancel').hidden=false; clearErr(); count();
+    form.scrollIntoView({behavior:still?'auto':'smooth',block:'center'}); form.elements.msg.focus({preventScroll:true});
+  }
+  function stopEdit(){ editing=null; form.reset(); setSubmit('fb.send'); $('fbCancel').hidden=true; clearErr(); count() }
+  form.addEventListener('submit',e=>{
+    e.preventDefault();
+    const errs=check(), first=Object.keys(errs)[0];
+    if(first){ form.elements[first].focus(); return }
+    const r=form.querySelector('[name=rate]:checked');
+    const m={name:val('name'),email:val('email'),topic:form.elements.topic.value,msg:val('msg'),rate:r?+r.value:0,at:Date.now()};
+    if(editing) Object.assign(editing,m); else items.push(m);
+    save(); stopEdit(); render();
+    const ok=$('fbOk'); ok.textContent=L('fb.ok'); clearTimeout(ok._t); ok._t=setTimeout(()=>ok.textContent='',4000);
+  });
+  $('fbCancel').onclick=stopEdit;
+  form.addEventListener('input',e=>{ if(e.target.name==='msg') count(); if(e.target.closest('.ff.bad')) check() });
+  count(); render();
+  return {render,count};
+})();
+// видео на странице «Медиа» показывается, только если файл video/demo.mp4 действительно есть
+// (проверяется при первом открытии страницы, а не при каждой загрузке сайта)
+function videoCheck(){ const card=$('videoCard'); if(!card||card.dataset.tried) return; card.dataset.tried=1;
+  const v=card.querySelector('video'), s=v.querySelector('source');
+  v.addEventListener('loadedmetadata',()=>{ card.hidden=false },{once:true});
+  s.addEventListener('error',()=>card.remove(),{once:true});
+  s.src=s.dataset.src; v.load(); }
 
 // =====================================================================
 // ГАЛЕРЕЯ: копирование промпта, просмотр крупно (стрелки ← →, Esc, свайп)
