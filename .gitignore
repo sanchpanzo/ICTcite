@@ -1,0 +1,8 @@
+# локальные настройки Claude Code
+.claude/
+# системный мусор
+Thumbs.db
+Desktop.ini
+.DS_Store
+*.bak
+node_modules/

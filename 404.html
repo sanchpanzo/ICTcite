@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<base target="_top">
+<title>404 — Орбита продаж</title>
+<meta name="theme-color" content="#02060f">
+<link rel="icon" id="fav" href="/favicon.svg" type="image/svg+xml">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600&family=Oranienbaum&family=PT+Serif&display=swap" rel="stylesheet">
+<style>
+  :root{--deep:#08152b;--panel:#102344;--text:#eef1f6;--muted:#9fb0cb;--sun:#f0b45a;--line:rgba(159,176,203,.22);--display:"Oranienbaum",Georgia,serif}
+  html[lang=kk]{--display:"PT Serif",Georgia,serif}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{background:#02060f;color:var(--text);font:16px/1.6 "IBM Plex Sans",system-ui,sans-serif;overflow:hidden}
+  #bh{position:fixed;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity .6s ease}
+  #bh.ready{opacity:1}
+  /* затемнение снизу, чтобы текст читался поверх диска */
+  .shade{position:fixed;inset:0;pointer-events:none;background:linear-gradient(to bottom,rgba(2,6,15,.55),rgba(2,6,15,0) 18%,rgba(2,6,15,0) 58%,rgba(2,6,15,.78) 86%)}
+  header{position:relative;z-index:2;width:min(1280px,100% - 40px);margin:0 auto;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 24px;padding:20px 0;border-bottom:1px solid var(--line)}
+  a{color:inherit}
+  .logo{font:24px var(--display);text-decoration:none;display:inline-block}
+  .hright{display:flex;flex-wrap:wrap;align-items:center;gap:8px 24px}
+  nav{display:flex;flex-wrap:wrap;gap:4px 20px;font-size:14px}
+  nav a{color:var(--muted);text-decoration:none;display:inline-block}
+  nav a:hover,nav a[aria-current]{color:var(--sun)}
+  .lang{display:flex;border:1px solid var(--line);border-radius:999px;padding:2px;background:rgba(16,35,68,.5)}
+  .lang button{border:0;background:none;color:var(--muted);font:600 12px/1 "IBM Plex Sans",system-ui,sans-serif;letter-spacing:.06em;padding:6px 10px;border-radius:999px;cursor:pointer}
+  .lang button:hover{color:var(--text)}
+  .lang button[aria-pressed=true]{background:var(--sun);color:#1c1405}
+  :focus-visible{outline:2px solid var(--sun);outline-offset:3px}
+  .copy{position:fixed;z-index:2;left:50%;bottom:max(5svh,24px);transform:translateX(-50%);width:min(760px,100% - 40px);text-align:center;pointer-events:none}
+  .copy>*{pointer-events:auto}
+  .kicker{display:inline-block;font:500 12px/1 ui-monospace,Consolas,monospace;letter-spacing:.24em;color:var(--sun);text-transform:uppercase;padding:7px 12px;border:1px solid rgba(240,180,90,.35);border-radius:999px;background:rgba(8,21,43,.45);margin-bottom:16px}
+  h1{font:400 clamp(38px,6vw,76px)/1.04 var(--display);text-shadow:0 2px 30px rgba(0,0,0,.8);margin-bottom:10px}
+  .sub{color:#c9d4e6;font-size:clamp(15px,1.6vw,19px);text-shadow:0 1px 14px rgba(0,0,0,.9);margin-bottom:18px}
+  .row{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:12px 18px}
+  .btn{display:inline-block;font:500 15px "IBM Plex Sans",system-ui,sans-serif;padding:12px 22px;border-radius:4px;cursor:pointer;border:1px solid var(--sun);background:var(--sun);color:#1c1405;text-decoration:none}
+  .btn:hover{filter:brightness(1.12)}
+  .hint{font-size:13px;color:var(--muted);display:inline-flex;align-items:center;gap:8px}
+  .hint i{width:8px;height:8px;border-radius:50%;background:var(--sun);box-shadow:0 0 0 0 rgba(240,180,90,.6);animation:ping 2s ease-out infinite}
+  @keyframes ping{70%{box-shadow:0 0 0 10px rgba(240,180,90,0)}100%{box-shadow:0 0 0 0 rgba(240,180,90,0)}}
+  /* невидимая кнопка поверх чёрной дыры: клик и клавиатура */
+  #hole{position:fixed;z-index:1;border-radius:50%;border:0;background:transparent;cursor:pointer;transform:translate(-50%,-50%)}
+  #hole:focus-visible{outline:2px dashed rgba(240,180,90,.7);outline-offset:6px}
+  .pull-letter,.pull-word{display:inline-block;white-space:pre}
+  body.pulling{cursor:progress}
+  body.pulling *{pointer-events:none!important}
+  header{transition:border-color 1.2s ease}
+  body.pulling header{border-color:transparent}
+  .shade{transition:opacity 1.5s ease}
+  body.pulling .shade{opacity:0}
+  .veil{position:fixed;inset:0;z-index:5;background:#000;opacity:0;pointer-events:none}
+  @media(max-width:600px){
+    header{padding:14px 0}
+    nav{display:none}
+    .logo{font-size:21px}
+    .kicker{font-size:10px;margin-bottom:12px}
+  }
+  @media(max-height:520px) and (orientation:landscape){
+    .copy{bottom:12px;width:min(900px,100% - 40px)}
+    .kicker{display:none}
+    h1{font-size:clamp(28px,5vw,40px);margin-bottom:4px}
+    .sub{margin-bottom:10px;font-size:14px}
+  }
+  @media(prefers-reduced-motion:reduce){.hint i{animation:none}}
+</style>
+</head>
+<body>
+<canvas id="bh" aria-hidden="true"></canvas>
+<div class="shade"></div>
+
+<header>
+  <a class="logo pull" id="logoLink" href="/" data-t="logo"></a>
+  <div class="hright">
+    <nav>
+      <a class="pull" data-h="#analysis" data-t="analysis"></a><a class="pull" data-h="#ai" data-t="ai"></a><a class="pull" data-h="#about" data-t="about"></a><a class="pull" href="404.html" aria-current="page" data-t="lost"></a>
+    </nav>
+    <div class="lang pull" role="group" aria-label="Language / Тіл / Язык">
+      <button type="button" data-lang="kk" aria-label="Қазақша">KZ</button><button type="button" data-lang="ru" aria-label="Русский">RU</button><button type="button" data-lang="en" aria-label="English">EN</button>
+    </div>
+  </div>
+</header>
+
+<button id="hole" type="button" data-ta="holeAria"></button>
+
+<main class="copy">
+  <div class="kicker pull" data-t="kicker"></div>
+  <h1 class="split-letters" data-t="title"></h1>
+  <p class="sub split-words" data-t="sub"></p>
+  <div class="row">
+    <button class="btn pull" id="homeBtn" type="button" data-t="home"></button>
+    <span class="hint split-words-hint"><i class="pull"></i><span class="split-words" data-t="hint"></span></span>
+  </div>
+</main>
+<div class="veil" id="veil"></div>
+
+<script>
+'use strict';
+// ---------------------------------------------------------------------
+// Адрес главной: 404.html открыт напрямую — соседний index.html, иначе — корень сайта
+// ---------------------------------------------------------------------
+// Хостинг показывает эту страницу по любому несуществующему адресу (/a/b/c), поэтому
+// относительные ссылки ненадёжны. Ищем корень сайта: ближайшую папку, где 404.html реально лежит
+// (ответ 200, а не 404). Так ссылки верны и в корне домена, и в подпапке (GitHub Pages проекта).
+let HOME='/';
+const framed=window.top!==window;
+function setHome(base){
+  HOME=base; const home=new URL(base,location.href);
+  document.getElementById('logoLink').href=home.href;
+  document.getElementById('fav').href=new URL('favicon.svg',home).href;
+  document.querySelectorAll('[data-h]').forEach(a=>a.href=home.href+a.dataset.h);
+  document.querySelectorAll('nav a[aria-current]').forEach(a=>a.href=new URL('404.html',home).href);
+}
+async function findRoot(){
+  if(location.protocol==='file:'||/\/404\.html$/.test(location.pathname)) return new URL('./',location.href).pathname;
+  const segs=location.pathname.split('/').filter(Boolean);
+  for(let i=Math.min(segs.length,6);i>=0;i--){
+    const dir='/'+segs.slice(0,i).map(s=>s+'/').join('');
+    try{ const r=await fetch(dir+'404.html',{method:'HEAD',cache:'no-store'}); if(r.status===200) return dir }catch{}
+  }
+  return '/';
+}
+setHome(location.protocol==='file:'?'index.html':'/');
+const rootReady=findRoot().then(dir=>{ setHome(location.protocol==='file:'?'index.html':dir); return dir });
+
+// ---------------------------------------------------------------------
+// Тексты (язык — тот же, что выбран на основном сайте)
+// ---------------------------------------------------------------------
+const T={
+  logo:['Орбита продаж','Сату орбитасы','Sales Orbit'],
+  analysis:['Анализ','Талдау','Analysis'],
+  ai:['AI-ассистент','AI-көмекші','AI assistant'],
+  about:['О проекте','Жоба туралы','About'],
+  lost:['Космос 404','Ғарыш 404','Lost in Space'],
+  kicker:['Ошибка 404 · горизонт событий','404 қатесі · оқиғалар көкжиегі','Error 404 · event horizon'],
+  title:['404 — Затерянные в космосе','404 — Ғарышта адасқан','404 — Lost in Space'],
+  sub:['Эта страница затянута за горизонт событий.','Бұл бет оқиғалар көкжиегінен ары тартылып кетті.','This page has been pulled beyond the event horizon.'],
+  home:['Вернуться на орбиту','Орбитаға оралу','Back to orbit'],
+  hint:['или нажмите на чёрную дыру','немесе қара құрдымды басыңыз','or click the black hole'],
+  holeAria:['Чёрная дыра — нажмите, чтобы вернуться на главную','Қара құрдым — басты бетке оралу үшін басыңыз','Black hole — click to return to the home page'],
+  docTitle:['404 — Орбита продаж','404 — Сату орбитасы','404 — Sales Orbit'],
+};
+const LANGS=['ru','kk','en'];
+let lang='ru';
+try{ const s=localStorage.getItem('lang'); if(LANGS.includes(s)) lang=s }catch{}
+function applyLang(l){
+  lang=l; const i=LANGS.indexOf(l);
+  document.documentElement.lang=l; document.title=T.docTitle[i];
+  document.querySelectorAll('[data-t]').forEach(e=>e.textContent=T[e.dataset.t][i]);
+  document.querySelectorAll('[data-ta]').forEach(e=>e.setAttribute('aria-label',T[e.dataset.ta][i]));
+  document.querySelectorAll('.lang button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===l));
+}
+document.querySelectorAll('.lang button').forEach(b=>b.onclick=()=>{ applyLang(b.dataset.lang); try{ localStorage.setItem('lang',b.dataset.lang) }catch{} });
+applyLang(lang);
+
+const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+
+// ---------------------------------------------------------------------
+// Чёрная дыра: общий трассировщик лучей из blackhole.js (тот же, что у мини-дыры на главной).
+// Файл грузится от корня сайта, когда он найден; до этого канвас прозрачен, без WebGL — 2D-запасной вариант.
+// ---------------------------------------------------------------------
+const canvas=document.getElementById('bh');
+let bh=null, ready=false, scale=1;
+function loadBH(dir){
+  return new Promise(res=>{
+    if(window.BH) return res(true);
+    const s=document.createElement('script'); s.src=new URL('blackhole.js',new URL(dir,location.href)).href;
+    s.onload=()=>res(!!window.BH); s.onerror=()=>res(false); document.head.append(s);
+  });
+}
+
+// геометрия сцены в CSS-пикселях
+const S={w:0,h:0,cx:0,cy:0,ppu:1};
+function layout(){
+  const w=innerWidth, h=innerHeight, portrait=h>w;
+  S.w=w; S.h=h; S.cx=w/2; S.cy=h*(portrait?.4:h<520?.4:.43);
+  // единиц Rs на пиксель: диск (≈ ±12) целиком на широком экране, на узком — выходит за края
+  S.ppu=Math.min(w/(portrait?17:27),h/(h<520?11:15.5));
+  const pr=Math.min(devicePixelRatio||1,2), budget=portrait?.55e6:1.15e6;
+  scale=Math.min(pr,Math.sqrt(budget/(w*h)))*quality;
+  canvas.width=Math.max(2,Math.round(w*scale)); canvas.height=Math.max(2,Math.round(h*scale));
+  const hole=document.getElementById('hole'), d=S.ppu*2.6*2*1.25; // тень ≈ 2.6 Rs
+  Object.assign(hole.style,{left:S.cx+'px',top:S.cy+'px',width:d+'px',height:d+'px'});
+}
+
+// ---------------------------------------------------------------------
+// Запасной вариант без WebGL: тот же образ на 2D-канвасе
+// ---------------------------------------------------------------------
+let ctx2=null, stars2=[];
+function draw2D(t,pull,hover){
+  if(!ctx2){ ctx2=canvas.getContext('2d'); stars2=Array.from({length:420},()=>[Math.random(),Math.random(),Math.random()]) }
+  const c=ctx2, W=canvas.width, H=canvas.height, k=scale, cx=S.cx*k, cy=S.cy*k, u=S.ppu*k*(1+pull*pull*7);
+  c.fillStyle='#02060f'; c.fillRect(0,0,W,H);
+  for(const [x,y,b] of stars2){ c.globalAlpha=.25+.75*b; c.fillStyle='#dfe8ff'; c.fillRect(x*W,y*H,b*1.6*k,b*1.6*k) }
+  c.globalAlpha=1;
+  const g=c.createRadialGradient(cx,cy,u*2.4,cx,cy,u*7); g.addColorStop(0,'rgba(255,170,80,.55)'); g.addColorStop(1,'rgba(255,120,40,0)');
+  c.fillStyle=g; c.beginPath(); c.ellipse(cx,cy,u*12,u*1.6,0,0,7); c.fill();
+  c.strokeStyle='rgba(255,200,130,.85)'; c.lineWidth=u*.6; c.beginPath(); c.arc(cx,cy,u*3.1,Math.PI,0); c.stroke();
+  c.fillStyle='#000'; c.beginPath(); c.arc(cx,cy,u*2.6,0,7); c.fill();
+  c.fillStyle='rgba(255,215,160,.9)'; c.beginPath(); c.ellipse(cx,cy+u*.15,u*11,u*.45,0,0,Math.PI); c.fill();
+  if(pull>.82){ c.fillStyle=`rgba(0,0,0,${(pull-.82)/.18})`; c.fillRect(0,0,W,H) }
+}
+
+// ---------------------------------------------------------------------
+// Цикл анимации
+// ---------------------------------------------------------------------
+let pulling=false, quality=1, pull=0, hover=0, hoverT=0, spin=1, t0=performance.now(), raf=0, frames=0, slow=0;
+function render(now){
+  const t=(now-t0)/1000;
+  hover+=(hoverT-hover)*.08;
+  const zoom=1+Math.pow(pull,2.2)*15;              // при затягивании камера «падает» к горизонту
+  if(!ready) return;
+  if(bh) bh.draw({cx:S.cx*scale,cy:(S.h-S.cy)*scale,time:t,ppu:S.ppu*scale*zoom,pull,spin,hover,steps:quality<.8?220:340,off:1.25*(1-1/zoom)});
+  else draw2D(t,pull,hover);
+}
+let last=performance.now();
+function loop(now){
+  const dt=now-last; last=now;
+  // слабое устройство: снижаем разрешение рендера, пока не станет плавно
+  if(frames++>20&&frames<200){ slow=dt>30?slow+1:Math.max(0,slow-1); if(slow>12&&quality>.5){ quality*=.78; slow=0; layout() } }
+  render(now);
+  raf=requestAnimationFrame(loop);
+}
+function start(){
+  cancelAnimationFrame(raf);
+  if(reduced.matches&&!pulling){ render(t0+12000); return }   // без движения — один статичный кадр
+  last=performance.now(); raf=requestAnimationFrame(loop);
+}
+layout(); start();
+rootReady.then(loadBH).then(okJs=>{
+  bh=okJs?BH.create(canvas):null; ready=true; layout();
+  if(reduced.matches&&!pulling) render(t0+12000);
+  requestAnimationFrame(()=>canvas.classList.add('ready'));
+});
+addEventListener('resize',()=>{ layout(); if(reduced.matches&&!pulling) render(t0+12000) });
+reduced.addEventListener?.('change',start);
+
+const holeBtn=document.getElementById('hole');
+holeBtn.addEventListener('pointerenter',()=>{ hoverT=1; if(reduced.matches) render(t0+12000) });
+holeBtn.addEventListener('pointerleave',()=>{ hoverT=0 });
+
+// ---------------------------------------------------------------------
+// Затягивание: всё на странице по спирали падает в центр дыры, затем — переход на главную
+// ---------------------------------------------------------------------
+function splitText(){
+  // заголовок — по буквам, остальной текст — по словам: каждая часть падает отдельно
+  document.querySelectorAll('.split-letters').forEach(el=>{
+    const words=el.textContent.split(/(\s+)/); el.textContent='';
+    words.forEach(w=>{ if(/^\s+$/.test(w)){ el.append(w); return }
+      const ws=document.createElement('span'); ws.className='pull-word';
+      [...w].forEach(ch=>{ const s=document.createElement('span'); s.className='pull-letter pull'; s.textContent=ch; ws.append(s) });
+      el.append(ws) });
+  });
+  document.querySelectorAll('.split-words').forEach(el=>{
+    const parts=el.textContent.split(/(\s+)/); el.textContent='';
+    parts.forEach(w=>{ if(/^\s+$/.test(w)){ el.append(w); return } const s=document.createElement('span'); s.className='pull-word pull'; s.textContent=w; el.append(s) });
+  });
+}
+const easeIn=x=>x*x*x*(x*(6*x-15)+10);            // плавный старт и резкое падение в конце
+function collapse(){
+  if(pulling) return;                               // повторные клики не запускают второй переход
+  pulling=true; document.body.classList.add('pulling'); holeBtn.disabled=true; document.getElementById('homeBtn').disabled=true;
+  const veil=document.getElementById('veil');
+  if(reduced.matches){                              // без движения: простое затухание и переход
+    veil.animate([{opacity:0},{opacity:1}],{duration:450,fill:'forwards'}).finished.then(go);
+    return;
+  }
+  start();
+  splitText();
+  const els=[...document.querySelectorAll('.pull')];
+  const C={x:S.cx,y:S.cy}, rects=els.map(e=>e.getBoundingClientRect());
+  const dists=rects.map(r=>Math.hypot(r.left+r.width/2-C.x,r.top+r.height/2-C.y)), maxD=Math.max(...dists,1);
+  const anims=els.map((el,i)=>{
+    const r=rects[i], wx=r.left+r.width/2-C.x, wy=r.top+r.height/2-C.y, d=dists[i];
+    const delay=200+d/maxD*650+Math.random()*180;   // ближние к дыре срываются раньше
+    const dur=1500+Math.random()*450, turns=(.55+Math.random()*.5)*Math.PI*(1+ (1-d/maxD)*.6);
+    const spinDeg=(Math.random()<.5?-1:1)*(240+Math.random()*420), N=16, kf=[];
+    for(let k=0;k<=N;k++){
+      const s=k/N, e=easeIn(s), th=e*turns, rho=1-e;
+      const x=(wx*Math.cos(th)-wy*Math.sin(th))*rho-wx, y=(wx*Math.sin(th)+wy*Math.cos(th))*rho-wy;
+      // по пути: вытягивание вдоль направления падения, сжатие, вращение, исчезновение
+      const sc=Math.max(.02,1-Math.pow(e,.8)*.98);
+      kf.push({transform:`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) rotate(${(spinDeg*e).toFixed(1)}deg) scale(${sc.toFixed(3)},${(sc*(1-e*.35)).toFixed(3)})`,
+        opacity:k===N?0:Math.min(1,1.15-Math.pow(s,3)),filter:`blur(${(e*e*3).toFixed(2)}px) brightness(${(1+e*.9).toFixed(2)})`,offset:s});
+    }
+    return el.animate(kf,{duration:dur,delay,easing:'linear',fill:'forwards'});
+  });
+  // сама дыра: ускоряет вращение диска и «надвигается», пока тень не закроет экран
+  const T0=performance.now(), PULL_MS=3100;
+  (function grow(now){
+    const s=Math.min(1,(now-T0)/PULL_MS);
+    pull=Math.pow(s,1.7); spin=1+s*s*7; hoverT=1;
+    if(s<1) requestAnimationFrame(grow);
+  })(T0);
+  Promise.all([...anims.map(a=>a.finished),new Promise(r=>setTimeout(r,PULL_MS))]).then(()=>{
+    veil.animate([{opacity:0},{opacity:1}],{duration:350,fill:'forwards'}).finished.then(go);
+  });
+}
+// главная узнает, что мы прошли сквозь дыру, и проступит из темноты
+function go(){
+  try{ sessionStorage.setItem('bh-emerge',String(Date.now())) }catch{}
+  const url=new URL(HOME,location.href).href;
+  try{ (framed?top:window).location.href=url }catch{ location.href=url }   // во фрейме — переходит вся вкладка
+}
+holeBtn.addEventListener('click',collapse);
+document.getElementById('homeBtn').addEventListener('click',collapse);
+// возврат назад из истории (bfcache) — сбросить состояние
+addEventListener('pageshow',e=>{ if(e.persisted) location.reload() });
+</script>
+</body>
+</html>

@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Тесты — Орбита продаж</title>
+<link rel="icon" href="../favicon.svg">
+<style>
+  :root{color-scheme:dark;--ok:#5fd39a;--bad:#ff7a6b;--line:rgba(255,255,255,.1)}
+  body{margin:0;background:#050b1a;color:#dfe6f5;font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+  main{max-width:980px;margin:0 auto;padding:28px 18px 60px}
+  h1{font-size:22px;margin:0 0 4px}
+  .sum{font-size:16px;margin:6px 0 22px;padding:10px 14px;border-radius:10px;background:rgba(255,255,255,.05)}
+  .sum.ok{border-left:4px solid var(--ok)} .sum.bad{border-left:4px solid var(--bad)}
+  h2{font-size:15px;margin:22px 0 6px;color:#f0b45a}
+  ul{list-style:none;margin:0;padding:0}
+  li{padding:5px 0;border-top:1px solid var(--line);display:grid;grid-template-columns:22px 1fr;gap:6px}
+  li.ok::before{content:"✓";color:var(--ok)} li.bad::before{content:"✗";color:var(--bad)}
+  li pre{grid-column:2;margin:2px 0 0;white-space:pre-wrap;color:var(--bad);font-size:12px}
+  iframe{position:fixed;left:-9999px;top:0;width:1280px;height:800px;border:0}
+  .muted{color:#8a97b3}
+</style>
+</head>
+<body>
+<main>
+  <h1>Автотесты «Орбиты продаж»</h1>
+  <p class="muted">Загружает <code>../index.html</code> во фрейме и проверяет разбор файлов, понимание вопросов ассистентом, фильтры и маршрутизацию. Откройте эту страницу через локальный сервер (не file://).</p>
+  <div class="sum" id="sum">Запуск…</div>
+  <div id="out"></div>
+</main>
+<script>
+'use strict';
+// ---------------------------------------------------------------------
+// Мини-фреймворк: test(группа, название, fn) — fn может быть async; eq/ok бросают ошибку
+// ---------------------------------------------------------------------
+const tests=[];
+const test=(group,name,fn)=>tests.push({group,name,fn});
+const fmt=v=>{ try{ return JSON.stringify(v) }catch{ return String(v) } };
+function eq(a,b,msg){ if(fmt(a)!==fmt(b)) throw new Error((msg?msg+': ':'')+'ожидалось '+fmt(b)+', получено '+fmt(a)) }
+function ok(c,msg){ if(!c) throw new Error(msg||'условие не выполнено') }
+const ymd=t=>{ const d=new Date(t); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0') };
+
+let W; // окно приложения во фрейме; let/const-переменные приложения доступны через W.eval
+const G=expr=>W.eval(expr);
+
+const HEAD='Date,Product,Category,Region,Channel,Quantity,Unit price,Customer ID,Order ID';
+
+// ---------------------------------------------------------------------
+// Разбор CSV
+// ---------------------------------------------------------------------
+test('CSV','запятая, ISO-даты, сумма выручки',()=>{
+  const r=W.parseCSV(HEAD+'\n2026-01-05,Phone,Tech,Almaty,Online,2,100,C1,O1\n2026-01-06,Case,Acc,Astana,Retail,1,50,C2,O2');
+  eq(r.rows.length,2); eq(r.rows[0].rev,200); eq(ymd(r.rows[1].t),'2026-01-06'); eq(r.skipped,0); eq(r.usd,false);
+});
+test('CSV','точка с запятой + BOM + CRLF',()=>{
+  const r=W.parseCSV('﻿'+HEAD.replace(/,/g,';')+'\r\n05.02.2026;Phone;Tech;Almaty;Online;1;1 299,50;C1;O1\r\n');
+  eq(r.rows.length,1); eq(r.rows[0].price,1299.5); eq(ymd(r.rows[0].t),'2026-02-05');
+});
+test('CSV','табуляция',()=>{
+  const r=W.parseCSV(HEAD.replace(/,/g,'\t')+'\n2026-03-01\tA\tB\tC\tD\t3\t10\tC1\tO1');
+  eq(r.rows.length,1); eq(r.rows[0].rev,30);
+});
+test('CSV','поля в кавычках с запятыми и кавычками внутри',()=>{
+  const r=W.parseCSV(HEAD+'\n2026-01-05,"Laptop 15"", silver",Tech,"Almaty, KZ",Online,1,"$1,299.50",C1,O1');
+  eq(r.rows[0].product,'Laptop 15", silver'); eq(r.rows[0].region,'Almaty, KZ'); eq(r.rows[0].price,1299.5);
+});
+test('CSV','цены в долларах распознаются',()=>{
+  const r=W.parseCSV(HEAD+'\n2026-01-05,A,B,C,D,1,$10,C1,O1\n2026-01-06,A,B,C,D,1,$12,C1,O2');
+  eq(r.usd,true);
+});
+test('CSV','цены в тенге — не доллары',()=>{
+  const r=W.parseCSV(HEAD+'\n2026-01-05,A,B,C,D,1,10 000 ₸,C1,O1');
+  eq(r.usd,false); eq(r.rows[0].price,10000);
+});
+test('CSV','формат даты: день первым (31.01) и месяц первым (01/31)',()=>{
+  const a=W.parseCSV(HEAD+'\n31.01.2026,A,B,C,D,1,1,C,O\n02.03.2026,A,B,C,D,1,1,C,O2');
+  eq(a.rows.map(r=>ymd(r.t)),['2026-01-31','2026-03-02']);
+  const b=W.parseCSV(HEAD+'\n01/31/2026,A,B,C,D,1,1,C,O\n03/02/2026,A,B,C,D,1,1,C,O2');
+  eq(b.rows.map(r=>ymd(r.t)),['2026-01-31','2026-03-02']);
+});
+test('CSV','заголовки без учёта регистра и с пояснением в скобках',()=>{
+  const r=W.parseCSV('date,product,category,region,channel,quantity,unit price (KZT),customer id,order id\n2026-01-05,A,B,C,D,1,5,C1,O1');
+  eq(r.rows.length,1);
+});
+test('CSV','нет обязательных колонок — ошибка со списком',()=>{
+  const r=W.parseCSV('Date,Product\n2026-01-01,A');
+  eq(r.error,'err.missing'); ok(r.params.cols.includes('Quantity')&&r.params.cols.includes('Order ID'),r.params.cols);
+});
+test('CSV','пустой файл',()=>{ eq(W.parseCSV('').rows.length,0); eq(W.parseCSV('\n\n').rows.length,0) });
+
+// ---------------------------------------------------------------------
+// Отчёт о качестве данных
+// ---------------------------------------------------------------------
+test('Качество','номера строк по каждой проблеме',()=>{
+  const csv=[HEAD,
+    '2026-01-05,A,B,C,D,1,10,C1,O1',      // 2 — ок
+    'вчера,A,B,C,D,1,10,C1,O2',           // 3 — дата
+    '2026-01-05,A,B,C,D,0,10,C1,O3',      // 4 — количество
+    '2026-01-05,A,B,C,D,1,abc,C1,O4',     // 5 — цена
+    '2026-01-05,A,B,C,D,1,10,C1,O1',      // 6 — дубликат строки 2
+    '',                                    // пустая строка — не считается
+    '2026-01-05,A,B,C,D,1,10,,',          // 8 — нет заказа и клиента
+    '2026-01-05,,B,C,D,1,10,C9,O9',       // 9 — пустой товар
+  ].join('\n');
+  const q=W.parseCSV(csv).quality;
+  eq(q.total,7,'всего строк'); eq(q.ok,4,'принято');
+  eq(q.bad.date,[3]); eq(q.bad.qty,[4]); eq(q.bad.price,[5]);
+  eq(q.dup,[6]); eq(q.noOrder,[8]); eq(q.noCust,[8]); eq(q.blank,[9]);
+});
+test('Качество','строка без номера заказа получает уникальный id',()=>{
+  const r=W.parseCSV(HEAD+'\n2026-01-05,A,B,C,D,1,10,C1,\n2026-01-06,A,B,C,D,1,10,C1,');
+  ok(r.rows[0].order!==r.rows[1].order,'заказы не должны слиться');
+});
+
+// ---------------------------------------------------------------------
+// Excel (.xlsx): собираем настоящий zip прямо в тесте
+// ---------------------------------------------------------------------
+async function deflateRaw(bytes){
+  const s=new Blob([bytes]).stream().pipeThrough(new CompressionStream('deflate-raw'));
+  return new Uint8Array(await new Response(s).arrayBuffer());
+}
+async function makeZip(files,compress){
+  const enc=new TextEncoder(), parts=[], central=[]; let off=0;
+  for(const [name,text] of Object.entries(files)){
+    const nb=enc.encode(name), raw=enc.encode(text), data=compress?await deflateRaw(raw):raw, m=compress?8:0;
+    const lh=new DataView(new ArrayBuffer(30));
+    lh.setUint32(0,0x04034b50,true); lh.setUint16(4,20,true); lh.setUint16(8,m,true);
+    lh.setUint32(18,data.length,true); lh.setUint32(22,raw.length,true); lh.setUint16(26,nb.length,true);
+    parts.push(new Uint8Array(lh.buffer),nb,data);
+    const ch=new DataView(new ArrayBuffer(46));
+    ch.setUint32(0,0x02014b50,true); ch.setUint16(4,20,true); ch.setUint16(6,20,true); ch.setUint16(10,m,true);
+    ch.setUint32(20,data.length,true); ch.setUint32(24,raw.length,true); ch.setUint16(28,nb.length,true); ch.setUint32(42,off,true);
+    central.push(new Uint8Array(ch.buffer),nb);
+    off+=30+nb.length+data.length;
+  }
+  const csize=central.reduce((s,p)=>s+p.length,0), n=Object.keys(files).length;
+  const end=new DataView(new ArrayBuffer(22));
+  end.setUint32(0,0x06054b50,true); end.setUint16(8,n,true); end.setUint16(10,n,true); end.setUint32(12,csize,true); end.setUint32(16,off,true);
+  return await new Blob([...parts,...central,new Uint8Array(end.buffer)]).arrayBuffer();
+}
+function xlsxFiles(){
+  const hdr=['Date','Product','Category','Region','Channel','Quantity','Unit price','Customer ID','Order ID'];
+  const ss=[...hdr,'Phone','Tech','Almaty','Online','C1','O1','Case','Acc','Astana','Retail','C2','O2'];
+  const si=s=>ss.indexOf(s);
+  const cell=(ref,v,t,s)=>`<c r="${ref}"${t?` t="${t}"`:''}${s!=null?` s="${s}"`:''}><v>${v}</v></c>`;
+  const cols='ABCDEFGHI';
+  const row1=hdr.map((h,i)=>cell(cols[i]+1,si(h),'s')).join('');
+  // дата — число Excel с форматом даты (стиль 1), цена — с форматом доллара (стиль 2)
+  const row2=[cell('A2',46027,null,1),cell('B2',si('Phone'),'s'),cell('C2',si('Tech'),'s'),cell('D2',si('Almaty'),'s'),cell('E2',si('Online'),'s'),
+    cell('F2',2),cell('G2',100.5,null,2),cell('H2',si('C1'),'s'),cell('I2',si('O1'),'s')].join('');
+  const row4=[`<c r="A4" t="inlineStr"><is><t>2026-01-07</t></is></c>`,cell('B4',si('Case'),'s'),cell('C4',si('Acc'),'s'),cell('D4',si('Astana'),'s'),cell('E4',si('Retail'),'s'),
+    cell('F4',1),cell('G4',20,null,2),cell('H4',si('C2'),'s'),cell('I4',si('O2'),'s')].join('');
+  return {
+    '[Content_Types].xml':'<?xml version="1.0"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"/>',
+    'xl/workbook.xml':'<?xml version="1.0"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Sales" sheetId="1" r:id="rId1"/></sheets></workbook>',
+    'xl/_rels/workbook.xml.rels':'<?xml version="1.0"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/></Relationships>',
+    'xl/sharedStrings.xml':'<?xml version="1.0"?><sst xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'+ss.map(s=>`<si><t>${s}</t></si>`).join('')+'</sst>',
+    'xl/styles.xml':'<?xml version="1.0"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="1"><numFmt numFmtId="164" formatCode="&quot;$&quot;#,##0.00"/></numFmts><cellXfs count="3"><xf numFmtId="0"/><xf numFmtId="14"/><xf numFmtId="164"/></cellXfs></styleSheet>',
+    // строка 3 пропущена — пустые строки в листе не должны ломать разбор
+    'xl/worksheets/sheet1.xml':`<?xml version="1.0"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData><row r="1">${row1}</row><row r="2">${row2}</row><row r="4">${row4}</row></sheetData></worksheet>`,
+  };
+}
+for(const compress of [false,true]) test('Excel',compress?'сжатый zip (deflate)':'zip без сжатия',async()=>{
+  const r=await W.readXlsx(await makeZip(xlsxFiles(),compress));
+  ok(!r.error,'ошибка разбора: '+(r.error||''));
+  eq(r.rows.length,2);
+  eq(ymd(r.rows[0].t),'2026-01-05','дата из числа Excel');
+  eq(ymd(r.rows[1].t),'2026-01-07','дата строкой');
+  eq(r.rows[0].rev,201); eq(r.usd,true,'валюта из формата ячейки');
+  eq(r.quality.bad.date,[],'нет битых дат');
+});
+test('Excel','не zip — понятная ошибка',async()=>{
+  let err=null; try{ await W.readXlsx(new TextEncoder().encode('hello').buffer) }catch(e){ err=e }
+  ok(err,'ожидалось исключение');
+});
+
+// ---------------------------------------------------------------------
+// Понимание вопросов ассистентом (ru / kk / en)
+// ---------------------------------------------------------------------
+let D; // демо-набор
+const U=q=>{ G('lastCtx=null'); return W.understand(q,D) };
+const UF=(q1,q2)=>{ G('lastCtx=null'); const a=W.understand(q1,D); W.__ctx=a; G('lastCtx=window.__ctx'); return W.understand(q2,D) };
+const intents=[
+  ['Покажи продажи по дням недели','weekday'],['Апта күндері бойынша сатылым','weekday'],['Sales by day of week','weekday'],
+  ['Какие лучшие товары?','top'],['Ең танымал тауарлар','top'],['Best selling products','top'],
+  ['Динамика по месяцам','trend'],['Ай бойынша динамика','trend'],['Monthly trend','trend'],
+  ['Выручка по регионам','region'],['Өңірлер бойынша','region'],['Revenue by region','region'],
+  ['Каналы продаж','channel'],['Сату арналары','channel'],['Sales channels','channel'],
+  ['Прогноз на следующий месяц','forecast'],['Келесі айға болжам','forecast'],['Forecast next month','forecast'],
+  ['Средний чек','aov'],['Орташа чек','aov'],['Average order value','aov'],
+  ['Постоянные клиенты','customers'],['Тұрақты тұтынушылар','customers'],['Repeat customers','customers'],
+  ['Дай совет','advice'],['Кеңес беріңіз','advice'],['Any advice?','advice'],
+  ['Регионы по категориям','matrix'],['Regions by category','matrix'],
+  ['Привет','help'],['Hello','help'],
+];
+for(const [q,want] of intents) test('Ассистент: намерения',`«${q}» → ${want}`,()=>eq(U(q).intent,want));
+test('Ассистент: параметры','«топ 5 товаров» → n = 5',()=>{ const r=U('топ 5 товаров'); eq(r.intent,'top'); eq(r.args.n,5) });
+test('Ассистент: параметры','«top 3 products» → n = 3',()=>eq(U('top 3 products').args.n,3));
+test('Ассистент: параметры','«худшие товары» → worst',()=>{ const r=U('худшие товары'); eq(r.intent,'top'); eq(r.args.worst,true) });
+test('Ассистент: параметры','«worst 3» без других слов → top, worst, n',()=>{ const r=U('worst 3'); eq(r.intent,'top'); eq(r.args.worst,true) });
+test('Ассистент: периоды','«последние 3 месяца» → 3 полных месяца до последней даты',()=>{
+  const r=U('выручка за последние 3 месяца'), p=r.args.period, mx=W.stats(D).max;
+  eq(p.kind,'last'); eq(p.n,3); eq(ymd(p.to),ymd(new Date(mx.getFullYear(),mx.getMonth()+1,1)));
+});
+test('Ассистент: периоды','«2 квартал 2026» и «Q2»',()=>{
+  const a=U('продажи за 2 квартал 2026').args.period; eq([a.kind,a.q,a.y],['quarter',2,2026]);
+  eq(ymd(a.from),'2026-04-01'); eq(ymd(a.to),'2026-07-01');
+  eq(U('revenue in Q2').args.period.q,2);
+});
+test('Ассистент: периоды','месяц на трёх языках',()=>{
+  eq(U('продажи в марте').args.period.m,2); eq(U('наурыз айындағы сатылым').args.period.m,2); eq(U('sales in March').args.period.m,2);
+});
+test('Ассистент: периоды','только период → обзор',()=>eq(U('за 2026 год').intent,'overview'));
+test('Ассистент: сущности','название региона → карточка региона',()=>{
+  const reg=W.group(D,'region')[0].name, r=U(reg);
+  eq(r.intent,'entity'); eq(r.args.entity,{dim:'region',name:reg});
+});
+test('Ассистент: сущности','тема + сущность → тема в разрезе сущности',()=>{
+  const reg=W.group(D,'region')[0].name, r=U('динамика '+reg);
+  eq(r.intent,'trend'); eq(r.args.scope,{dim:'region',name:reg});
+});
+test('Ассистент: сущности','два региона → сравнение',()=>{
+  const g=W.group(D,'region'), r=U('сравни '+g[0].name+' и '+g[1].name);
+  eq(r.intent,'compare'); eq(r.args.dim,'region'); eq(r.args.names,[g[0].name,g[1].name]);
+});
+test('Ассистент: уточнения','«а в <регионе>?» после вопроса о товарах',()=>{
+  const reg=W.group(D,'region')[1].name, r=UF('лучшие товары','а в '+reg+'?');
+  eq(r.intent,'top'); eq(r.args.scope.name,reg);
+});
+test('Ассистент: уточнения','«а за март?» сохраняет тему',()=>{
+  const r=UF('выручка по каналам','а за март?'); eq(r.intent,'channel'); eq(r.args.period.m,2);
+});
+test('Ассистент: ответы','каждое намерение строит ответ без ошибок',()=>{
+  for(const i of ['overview','top','trend','category','region','channel','aov','customers','forecast','advice','weekday','matrix','help','welcome']){
+    const blocks=W.answer({intent:i,args:{},ds:D}); ok(Array.isArray(blocks)&&blocks.length,'пустой ответ: '+i);
+  }
+});
+
+// ---------------------------------------------------------------------
+// Фильтры дашборда и сравнение периодов
+// ---------------------------------------------------------------------
+const F0={period:'all',from:'',to:'',region:'',channel:'',category:'',cmp:'prev'};
+test('Фильтры','«весь период» — без интервала',()=>eq(W.rangeOf(D,{...F0}),null));
+test('Фильтры','3 месяца — от последней даты в данных',()=>{
+  const r=W.rangeOf(D,{...F0,period:'m3'}), mx=W.stats(D).max;
+  eq(ymd(r.to-1),ymd(mx),'конец — последний день данных');
+  const end=new Date(mx.getFullYear(),mx.getMonth(),mx.getDate()+1);
+  eq(ymd(r.from),ymd(new Date(end.getFullYear(),end.getMonth()-3,end.getDate())),'начало — тот же день три месяца назад');
+});
+test('Фильтры','с начала года',()=>{ const r=W.rangeOf(D,{...F0,period:'ytd'}), mx=W.stats(D).max; eq(ymd(r.from),mx.getFullYear()+'-01-01') });
+test('Фильтры','произвольные даты включают последний день',()=>{
+  const r=W.rangeOf(D,{...F0,period:'custom',from:'2026-02-01',to:'2026-02-28'});
+  eq(ymd(r.from),'2026-02-01'); eq(ymd(r.to),'2026-03-01');
+});
+test('Фильтры','регион + канал оставляют только подходящие строки',()=>{
+  const reg=W.group(D,'region')[0].name, ch=W.group(D,'channel')[0].name;
+  const v=W.applyFilters(D,{...F0,region:reg,channel:ch},null);
+  ok(v.rows.length>0&&v.rows.length<D.rows.length,'размер выборки');
+  ok(v.rows.every(r=>r.region===reg&&r.channel===ch),'чужие строки');
+});
+test('Фильтры','фильтр по периоду + сумма частей = целое',()=>{
+  const r=W.rangeOf(D,{...F0,period:'m6'}), v=W.applyFilters(D,{...F0},r);
+  ok(v.rows.every(x=>x.t>=r.from&&x.t<r.to));
+  const byCh=W.group(D,'channel').reduce((s,g)=>s+W.applyFilters(D,{...F0,channel:g.name},null).rows.length,0);
+  eq(byCh,D.rows.length);
+});
+test('Фильтры','предыдущий период той же длины и год назад',()=>{
+  const r={from:+new Date(2026,3,1),to:+new Date(2026,6,1)};
+  const p=G('prevRange')(r,'prev'); eq(p.to,r.from); eq(p.to-p.from,r.to-r.from);
+  const y=G('prevRange')(r,'year'); eq([ymd(y.from),ymd(y.to)],['2025-04-01','2025-07-01']);
+});
+test('Фильтры','фильтр не меняет исходный набор',()=>{
+  const n=D.rows.length; W.applyFilters(D,{...F0,region:'нет такого'},null); eq(D.rows.length,n);
+});
+
+// ---------------------------------------------------------------------
+// Маршрутизация (неизвестный адрес → страница 404 во фрейме)
+// ---------------------------------------------------------------------
+test('Маршруты','известные разделы',()=>{ for(const id of ['home','analysis','ai','about']) eq(G('validRoute')(id),true,id) });
+test('Маршруты','неизвестные адреса',()=>{ for(const id of ['nope','admin','analysis2','']) eq(G('validRoute')(id),false,id) });
+test('Маршруты','#nope показывает 404 и сохраняет адрес',async()=>{
+  W.location.hash='nope'; await new Promise(r=>setTimeout(r,300));
+  ok(W.document.getElementById('lost404'),'фрейм 404 не появился'); eq(W.location.hash,'#nope');
+  W.location.hash='analysis'; await new Promise(r=>setTimeout(r,300));
+  ok(!W.document.getElementById('lost404'),'фрейм 404 не убран');
+});
+
+// ---------------------------------------------------------------------
+// Запуск
+// ---------------------------------------------------------------------
+async function run(){
+  const t0=performance.now(), res=[];
+  for(const t of tests){
+    try{ await t.fn(); res.push({...t,ok:true}) }catch(e){ res.push({...t,ok:false,err:e&&e.message||String(e)}) }
+  }
+  const out=document.getElementById('out'), groups=[...new Set(res.map(r=>r.group))];
+  for(const g of groups){
+    const h=document.createElement('h2'), ul=document.createElement('ul'), rs=res.filter(r=>r.group===g);
+    h.textContent=`${g} — ${rs.filter(r=>r.ok).length}/${rs.length}`;
+    for(const r of rs){ const li=document.createElement('li'); li.className=r.ok?'ok':'bad'; li.textContent=r.name;
+      if(!r.ok){ const p=document.createElement('pre'); p.textContent=r.err; li.append(p) } ul.append(li) }
+    out.append(h,ul);
+  }
+  const pass=res.filter(r=>r.ok).length, sum=document.getElementById('sum');
+  sum.className='sum '+(pass===res.length?'ok':'bad');
+  sum.textContent=`${pass} из ${res.length} тестов пройдено · ${Math.round(performance.now()-t0)} мс`;
+  document.title=`${pass===res.length?'✓':'✗'} ${pass}/${res.length} — тесты`;
+  window.RESULTS={pass,total:res.length,failed:res.filter(r=>!r.ok).map(r=>r.group+': '+r.name+' — '+r.err)};
+}
+const frame=document.createElement('iframe');
+frame.src='../index.html#analysis'; frame.setAttribute('aria-hidden','true'); frame.tabIndex=-1;
+frame.onload=()=>{
+  W=frame.contentWindow;
+  // ждём, пока приложение соберёт данные, затем тестируем на демо-наборе (а не на загруженном файле)
+  const wait=()=>{ try{ if(G('DS')&&W.understand){ G('lang="ru"'); D=G('makeDemo()'); run(); return } }catch{} setTimeout(wait,50) };
+  wait();
+};
+document.body.append(frame);
+</script>
+</body>
+</html>
