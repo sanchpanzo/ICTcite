@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Промо-ролик — Орбита продаж</title>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600&family=Oranienbaum&display=swap" rel="stylesheet">
+<style>
+  :root{color-scheme:dark;--sun:#f0b45a;--line:rgba(159,176,203,.22);--muted:#9fb0cb}
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;background:#02060f;color:#eef1f6;font:15px/1.5 "IBM Plex Sans",system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:16px}
+  .stage{position:relative;width:min(100%,calc((100vh - 120px)*16/9));aspect-ratio:16/9;background:#000;border-radius:10px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+  canvas{width:100%;height:100%;display:block}
+  .big{position:absolute;inset:0;margin:auto;width:96px;height:96px;border-radius:50%;border:0;background:var(--sun);color:#1c1405;cursor:pointer;display:grid;place-items:center;box-shadow:0 0 0 12px rgba(240,180,90,.16);transition:transform .2s,opacity .3s}
+  .big:hover{transform:scale(1.06)}
+  .big svg{width:36px;height:36px;margin-left:5px}
+  .stage.playing .big{opacity:0;pointer-events:none}
+  .bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;width:min(100%,1100px)}
+  .bar button,.bar a{font:500 14px "IBM Plex Sans",sans-serif;color:#eef1f6;background:rgba(16,35,68,.9);border:1px solid var(--line);border-radius:8px;padding:9px 14px;cursor:pointer;text-decoration:none}
+  .bar button:hover,.bar a:hover{border-color:var(--sun);color:var(--sun)}
+  .bar button.rec{background:var(--sun);color:#1c1405;border-color:var(--sun)}
+  .bar button:disabled{opacity:.5;cursor:default}
+  .bar input{flex:1;min-width:160px;accent-color:var(--sun)}
+  #time{font-variant-numeric:tabular-nums;color:var(--muted);min-width:90px;text-align:right}
+  #status{color:var(--muted);font-size:13px;min-height:20px;text-align:center}
+</style>
+</head>
+<body>
+<div class="stage" id="stage">
+  <canvas id="c" width="1920" height="1080" aria-label="Промо-ролик «Орбита продаж», 30 секунд"></canvas>
+  <button class="big" id="bigPlay" type="button" aria-label="Смотреть со звуком"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.2-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5z"/></svg></button>
+</div>
+<div class="bar">
+  <button id="play" type="button">▶ Смотреть</button>
+  <input id="scrub" type="range" min="0" max="30000" value="5800" step="10" aria-label="Перемотка">
+  <span id="time">5.8 / 30.0 с</span>
+  <button id="full" type="button">⛶ Во весь экран</button>
+  <button id="rec" class="rec" type="button">● Записать видео</button>
+  <a href="../#media">← На сайт</a>
+</div>
+<div id="status"></div>
+
+<script src="../blackhole.js"></script>
+<script>
+'use strict';
+// =====================================================================
+// Промо-ролик «Орбита продаж» — 30 секунд, без голоса, со звуковыми эффектами.
+// Весь ролик — функция render(t): кадр в момент t рисуется заново, поэтому его можно
+// смотреть, перематывать и записывать в видеофайл (MediaRecorder: canvas + Web Audio).
+// Звуки синтезируются в браузере (Web Audio), фоном — музыка сайта.
+// =====================================================================
+const DUR=30, W=1920, H=1080;
+const $=id=>document.getElementById(id);
+const cv=$('c'); let g=cv.getContext('2d');
+const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+const seg=(t,a,b)=>clamp((t-a)/(b-a));
+const lerp=(a,b,k)=>a+(b-a)*k;
+const eio=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
+const eo=x=>1-Math.pow(1-x,3);
+const eob=x=>{ const c1=1.70158,c3=c1+1; return 1+c3*Math.pow(x-1,3)+c1*Math.pow(x-1,2) };
+function rng(seed){ return ()=>{ seed|=0; seed=seed+0x6D2B79F5|0; let t=Math.imul(seed^seed>>>15,1|seed); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296 } }
+const hex=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16));
+const rgba=(c,a)=>{ const [r,gg,b]=hex(c); return `rgba(${r},${gg},${b},${a})` };
+const mixc=(c,d,k)=>{ const a=hex(c),b=hex(d); return `rgb(${a.map((v,i)=>Math.round(v+(b[i]-v)*k))})` };
+const SUN='#f0b45a', PANEL='#102344', LINE='rgba(159,176,203,.22)', MUTED='#9fb0cb', TEXT='#eef1f6';
+const PAL=['#f0b45a','#9b8cf0','#6fb7c9','#8fbf8a','#c98aa6','#e8895c'];
+const DISPLAY='"Oranienbaum", Georgia, serif', SANS='"IBM Plex Sans", system-ui, sans-serif';
+const nf=n=>Math.round(n).toLocaleString('ru-RU');
+
+// ---------- фон: звёзды ----------
+const R=rng(7), STARS=Array.from({length:460},()=>({x:R()*W,y:R()*H,r:R()*1.5+.3,a:R()*.7+.25,p:R()*6.28,z:R()}));
+function background(t,k=1){
+  const bg=g.createRadialGradient(W/2,H*.55,80,W/2,H*.55,W*.75);
+  bg.addColorStop(0,'#0f2547'); bg.addColorStop(.55,'#081630'); bg.addColorStop(1,'#030914');
+  g.fillStyle=bg; g.fillRect(0,0,W,H);
+  for(const s of STARS){
+    const tw=.65+.35*Math.sin(t*1.7+s.p*3), x=((s.x-t*(4+s.z*10))%W+W)%W;
+    g.globalAlpha=s.a*tw*k; g.fillStyle=s.z>.85?'#ffe3b0':'#dfe8ff';
+    g.beginPath(); g.arc(x,s.y,s.r,0,7); g.fill();
+  }
+  g.globalAlpha=1;
+}
+
+// ---------- Солнце и планеты ----------
+function sun(x,y,r,t,k=1){
+  if(r<=.5) return;
+  g.save(); g.globalCompositeOperation='lighter'; g.globalAlpha=k;
+  const glow=g.createRadialGradient(x,y,r*.6,x,y,r*5.5);
+  glow.addColorStop(0,'rgba(255,190,90,.55)'); glow.addColorStop(.25,'rgba(255,140,50,.18)'); glow.addColorStop(1,'rgba(255,110,40,0)');
+  g.fillStyle=glow; g.beginPath(); g.arc(x,y,r*5.5,0,7); g.fill();
+  // лучи короны
+  g.fillStyle='rgba(255,210,140,.10)';
+  for(let i=0;i<16;i++){ const a=i/16*6.283+t*.05, L=r*(2.1+.5*Math.sin(t*1.3+i*1.7));
+    g.beginPath(); g.moveTo(x+Math.cos(a-.08)*r,y+Math.sin(a-.08)*r); g.lineTo(x+Math.cos(a)*L,y+Math.sin(a)*L); g.lineTo(x+Math.cos(a+.08)*r,y+Math.sin(a+.08)*r); g.fill() }
+  g.restore();
+  g.save(); g.globalAlpha=k;
+  const core=g.createRadialGradient(x-r*.25,y-r*.25,r*.05,x,y,r);
+  core.addColorStop(0,'#fff6dc'); core.addColorStop(.45,'#ffd27a'); core.addColorStop(.85,'#f0a040'); core.addColorStop(1,'#d9752a');
+  g.fillStyle=core; g.beginPath(); g.arc(x,y,r,0,7); g.fill();
+  g.restore();
+}
+function planet(x,y,r,col,sx,sy,ring,k=1){
+  if(r<=.4) return;
+  const d=Math.hypot(sx-x,sy-y)||1, lx=(sx-x)/d, ly=(sy-y)/d;
+  g.save(); g.globalAlpha=k;
+  const halo=g.createRadialGradient(x,y,r*.9,x,y,r*1.7); halo.addColorStop(0,rgba(col,.35)); halo.addColorStop(1,rgba(col,0));
+  g.fillStyle=halo; g.beginPath(); g.arc(x,y,r*1.7,0,7); g.fill();
+  const ringPath=(from,to)=>{ g.save(); g.translate(x,y); g.rotate(-.35); g.strokeStyle=mixc(col,'#f3dfbd',.55);
+    for(const [s,w,a] of [[1.55,.1,.75],[1.85,.16,.55],[2.15,.07,.4]]){ g.globalAlpha=k*a; g.lineWidth=r*w; g.beginPath(); g.ellipse(0,0,r*s,r*s*.3,0,from,to); g.stroke() }
+    g.restore(); g.globalAlpha=k };
+  if(ring) ringPath(Math.PI,2*Math.PI);
+  const body=g.createRadialGradient(x+lx*r*.45,y+ly*r*.45,r*.08,x+lx*r*.15,y+ly*r*.15,r*1.08);
+  body.addColorStop(0,mixc(col,'#ffffff',.55)); body.addColorStop(.5,col); body.addColorStop(1,'#08101f');
+  g.fillStyle=body; g.beginPath(); g.arc(x,y,r,0,7); g.fill();
+  if(r>14){ g.save(); g.beginPath(); g.arc(x,y,r,0,7); g.clip(); g.globalAlpha=k*.16; g.fillStyle='#fff';
+    for(let i=-3;i<=3;i++){ g.fillRect(x-r,y+i*r*.28-r*.05,r*2,r*.07) } g.restore() }
+  if(ring) ringPath(0,Math.PI);
+  g.restore();
+}
+const TILT=-.12, PLANETS=[
+  {c:'#6fb7c9',r:20,rx:250,sp:.9,a0:.6},{c:'#d9c27a',r:16,rx:350,sp:.7,a0:2.4},{c:'#8fbf8a',r:20,rx:455,sp:.55,a0:4.1},
+  {c:'#c98aa6',r:15,rx:565,sp:.45,a0:1.3},{c:'#e8895c',r:40,rx:690,sp:.33,a0:3.3,ring:1},{c:'#9b8cf0',r:34,rx:830,sp:.26,a0:5.4}];
+function system(t,cx,cy,s,k){
+  const cT=Math.cos(TILT), sT=Math.sin(TILT);
+  const pos=(p,a)=>{ const ex=Math.cos(a)*p.rx*s, ey=Math.sin(a)*p.rx*.33*s; return [cx+ex*cT-ey*sT, cy+ex*sT+ey*cT] };
+  const items=PLANETS.map((p,i)=>{
+    const t0=.9+i*.22, pr=eio(seg(t,t0,t0+1.3)), a=p.a0+pr*6.283+Math.max(0,t-t0-1.3)*p.sp*.35;
+    return {p,i,pr,a,ap:eob(seg(t,t0,t0+.55)),xy:pos(p,a)};
+  });
+  // орбиты прорисовываются вслед за планетой
+  g.save(); g.lineWidth=1.6;
+  for(const it of items){ if(it.pr<=0) continue;
+    g.strokeStyle=`rgba(159,176,203,${.28*k})`; g.beginPath();
+    const n=Math.ceil(120*it.pr); for(let j=0;j<=n;j++){ const a=it.p.a0+j/n*it.pr*6.283; const [x,y]=pos(it.p,a); j?g.lineTo(x,y):g.moveTo(x,y) }
+    if(it.pr>=1){ g.closePath() } g.stroke() }
+  g.restore();
+  const sr=70*s*eob(seg(t,.5,1.5));
+  const behind=items.filter(it=>Math.sin(it.a)<0), front=items.filter(it=>Math.sin(it.a)>=0);
+  for(const it of behind) planet(it.xy[0],it.xy[1],it.p.r*s*it.ap,it.p.c,cx,cy,it.p.ring,k);
+  sun(cx,cy,sr,t,k);
+  for(const it of front) planet(it.xy[0],it.xy[1],it.p.r*s*it.ap,it.p.c,cx,cy,it.p.ring,k);
+}
+
+// ---------- текст ----------
+function text(s,x,y,font,color,align='left',alpha=1){ g.save(); g.globalAlpha=alpha; g.font=font; g.fillStyle=color; g.textAlign=align; g.textBaseline='alphabetic'; g.fillText(s,x,y); g.restore() }
+// подпись шага в левом верхнем углу: «01 · Загрузка данных»
+function kicker(num,label,t,a,b){
+  const k=eo(seg(t,a,a+.5))*(1-seg(t,b-.4,b)); if(k<=0) return;
+  const x=135-(1-k)*30;
+  text(num,x,128,`600 30px ${SANS}`,SUN,'left',k);
+  g.save(); g.globalAlpha=k; g.fillStyle=SUN; g.fillRect(x+52,114,34*k,2); g.restore();
+  text(label,x+100,128,`500 34px ${SANS}`,TEXT,'left',k);
+}
+// буквы появляются по одной: подъём + проявление из размытия
+function lettersIn(str,cx,y,font,color,t,t0,step,dur){
+  g.save(); g.font=font; const total=g.measureText(str).width; let x=cx-total/2;
+  for(let i=0;i<str.length;i++){
+    const ch=str[i], w=g.measureText(ch).width, k=eo(seg(t,t0+i*step,t0+i*step+dur));
+    if(k>0){ g.globalAlpha=k; g.filter=k<1?`blur(${((1-k)*14).toFixed(1)}px)`:'none'; g.fillStyle=color; g.fillText(ch,x,y+(1-k)*46) }
+    x+=w;
+  }
+  g.restore();
+}
+function panel(x,y,w,h,k,r=16){
+  if(k<=0) return false;
+  g.save(); g.globalAlpha=k; g.translate(0,(1-k)*40);
+  g.fillStyle='rgba(16,35,68,.94)'; g.strokeStyle=LINE; g.lineWidth=1.5;
+  g.beginPath(); g.roundRect(x,y,w,h,r); g.fill(); g.stroke();
+  return true;   // вызывающий делает g.restore()
+}
+
+// ---------- сцена 3: загрузка файла и ракета ----------
+const curve=u=>[lerp(600,1320,u), lerp(800,450,u)-Math.sin(u*Math.PI*2.2)*26*(1-u)-u*u*40];
+function rocket(x,y,ang,t){
+  g.save(); g.translate(x,y); g.rotate(ang);
+  const fl=26+Math.sin(t*40)*6+Math.sin(t*23)*4;
+  const flame=g.createLinearGradient(-20-fl,0,-16,0); flame.addColorStop(0,'rgba(255,120,40,0)'); flame.addColorStop(.5,'rgba(255,170,60,.85)'); flame.addColorStop(1,'#fff2c8');
+  g.fillStyle=flame; g.beginPath(); g.moveTo(-16,-8); g.quadraticCurveTo(-20-fl,0,-16,8); g.closePath(); g.fill();
+  g.fillStyle='#e8895c'; g.beginPath(); g.moveTo(-14,-9); g.lineTo(-24,-20); g.lineTo(-2,-10); g.closePath(); g.fill();
+  g.beginPath(); g.moveTo(-14,9); g.lineTo(-24,20); g.lineTo(-2,10); g.closePath(); g.fill();
+  const body=g.createLinearGradient(0,-12,0,12); body.addColorStop(0,'#ffffff'); body.addColorStop(1,'#b9c4d6');
+  g.fillStyle=body; g.beginPath(); g.moveTo(30,0); g.quadraticCurveTo(14,-14,-16,-11); g.lineTo(-16,11); g.quadraticCurveTo(14,14,30,0); g.fill();
+  g.fillStyle='#1b3a6b'; g.beginPath(); g.arc(6,0,5.5,0,7); g.fill(); g.strokeStyle=SUN; g.lineWidth=2; g.stroke();
+  g.restore();
+}
+function sceneUpload(t){
+  const kIn=eo(seg(t,8.2,8.8)), kOut=1-seg(t,12.6,13.1);
+  if(kIn*kOut<=0) return;
+  kicker('01','Загрузка данных',t,8.3,13.1);
+  const zx=560,zy=340,zw=800,zh=520;
+  g.save(); g.globalAlpha=kIn*kOut;
+  // зона перетаскивания: подсвечивается, когда файл над ней
+  const hot=seg(t,8.9,9.25)*(1-seg(t,9.6,10.2));
+  g.fillStyle=`rgba(16,35,68,${.75+hot*.15})`; g.strokeStyle=hot>0?`rgba(240,180,90,${.45+hot*.5})`:LINE; g.lineWidth=2.5; g.setLineDash([14,10]);
+  g.beginPath(); g.roundRect(zx,zy,zw,zh,22); g.fill(); g.stroke(); g.setLineDash([]);
+  const hint=1-seg(t,9.3,9.6);
+  if(hint>0){ text('Перетащите файл продаж сюда',W/2,zy+zh/2+70,`400 30px ${SANS}`,MUTED,'center',hint*kIn*kOut);
+    g.globalAlpha=hint*kIn*kOut; g.strokeStyle=SUN; g.lineWidth=4; g.lineCap='round';
+    g.beginPath(); g.moveTo(W/2,zy+zh/2-60); g.lineTo(W/2,zy+zh/2+10); g.moveTo(W/2-26,zy+zh/2-14); g.lineTo(W/2,zy+zh/2+12); g.lineTo(W/2+26,zy+zh/2-14); g.stroke() }
+  g.restore();
+  // карточка файла: прилетает слева по дуге и «падает» в зону
+  const fk=eio(seg(t,8.4,9.3)), fade=1-seg(t,9.45,9.75);
+  if(fk>0&&fade>0){
+    const x=lerp(-420,W/2-170,fk), y=lerp(250,zy+zh/2-60,fk)-Math.sin(fk*Math.PI)*120, s=1-seg(t,9.3,9.7)*.35;
+    g.save(); g.globalAlpha=fade*kOut; g.translate(x+170,y+60); g.rotate((1-fk)*-.25); g.scale(s,s); g.translate(-170,-60);
+    g.shadowColor='rgba(0,0,0,.5)'; g.shadowBlur=30; g.shadowOffsetY=12;
+    g.fillStyle='#16305a'; g.beginPath(); g.roundRect(0,0,340,120,14); g.fill(); g.shadowColor='transparent';
+    g.strokeStyle=SUN; g.lineWidth=2; g.stroke();
+    g.fillStyle='#2f9e63'; g.beginPath(); g.roundRect(22,22,58,76,8); g.fill();
+    text('CSV',51,68,`600 20px ${SANS}`,'#fff','center');
+    text('sales_2026.csv',100,56,`600 26px ${SANS}`,TEXT); text('1 175 строк · 9 колонок',100,90,`400 20px ${SANS}`,MUTED);
+    g.restore();
+  }
+  // график роста и ракета
+  const ck=seg(t,9.7,11.7), axisK=seg(t,9.55,9.9)*kOut;
+  if(axisK>0){
+    g.save(); g.globalAlpha=axisK; g.strokeStyle='rgba(159,176,203,.18)'; g.lineWidth=1.5;
+    for(let i=0;i<5;i++){ const y=zy+70+i*95; g.beginPath(); g.moveTo(zx+40,y); g.lineTo(zx+zw-40,y); g.stroke() }
+    g.restore();
+  }
+  if(ck>0){
+    const u=eio(ck), N=90, pts=[]; for(let i=0;i<=N*u;i++) pts.push(curve(i/N)); pts.push(curve(u));
+    g.save(); g.globalAlpha=kOut;
+    const area=g.createLinearGradient(0,zy,0,zy+zh); area.addColorStop(0,'rgba(240,180,90,.32)'); area.addColorStop(1,'rgba(240,180,90,0)');
+    g.fillStyle=area; g.beginPath(); g.moveTo(pts[0][0],zy+zh-40); pts.forEach(p=>g.lineTo(p[0],p[1])); g.lineTo(pts.at(-1)[0],zy+zh-40); g.fill();
+    g.shadowColor='rgba(255,190,90,.9)'; g.shadowBlur=24; g.strokeStyle=SUN; g.lineWidth=6; g.lineCap='round'; g.lineJoin='round';
+    g.beginPath(); pts.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1])); g.stroke(); g.shadowBlur=0;
+    const [x,y]=curve(u), [x2,y2]=curve(Math.min(1,u+.01)), ang=Math.atan2(y2-y,x2-x);
+    // искры за ракетой
+    const RR=rng(11); for(let i=0;i<26;i++){ const age=(t*2.2+RR())%1, back=age*.12, [px,py]=curve(Math.max(0,u-back));
+      g.globalAlpha=kOut*(1-age)*.9; g.fillStyle=i%3?'#ffd38a':'#fff'; g.beginPath(); g.arc(px+(RR()-.5)*30*age,py+(RR()-.5)*30*age+age*20,2.4*(1-age)+.6,0,7); g.fill() }
+    g.globalAlpha=kOut*(1-seg(t,11.75,12.05));
+    rocket(x,y,ang,t);
+    g.restore();
+  }
+  // успех
+  const ok=t>11.8?eob(seg(t,11.8,12.25)):0;
+  if(ok>0){
+    const [x,y]=curve(1);
+    g.save(); g.globalAlpha=kOut*clamp(ok);
+    g.fillStyle='#2f9e63'; g.beginPath(); g.arc(x,y,34*ok,0,7); g.fill();
+    g.strokeStyle='#fff'; g.lineWidth=7; g.lineCap='round'; g.lineJoin='round';
+    g.beginPath(); g.moveTo(x-14*ok,y); g.lineTo(x-3*ok,y+11*ok); g.lineTo(x+16*ok,y-12*ok); g.stroke();
+    for(let i=0;i<12;i++){ const a=i/12*6.283, d=40+ok*60; g.globalAlpha=kOut*(1-seg(t,11.8,12.6)); g.fillStyle=SUN; g.beginPath(); g.arc(x+Math.cos(a)*d,y+Math.sin(a)*d,4,0,7); g.fill() }
+    g.restore();
+    text('Файл загружен — 1 175 строк',W/2,zy+zh+70,`500 34px ${SANS}`,TEXT,'center',kOut*clamp(ok));
+  }
+}
+
+// ---------- сцены 4–5: дашборд, фильтр, ассистент ----------
+const KPI=[['Выручка',64147060,19561610,' ₸'],['Заказы',952,290,''],['Средний чек',67381,67454,' ₸'],['Клиенты',345,118,'']];
+const AREA0=[3.1,3.6,3.3,4.2,4.9,4.5,5.3,6.1,5.6,6.6,7.4,8.1], AREA1=[1.2,1.0,1.5,1.4,1.9,1.6,2.2,2.0,2.6,2.4,2.9,3.3];
+const MON=['янв','фев','мар','апр','май','июн','июл','авг','сен','окт','ноя','дек'];
+const RING=[['Розничный магазин',.35,.27],['Маркетплейс',.32,.41],['Интернет-магазин',.31,.26],['Соцсети',.02,.06]];
+const REG=[['Алматы',1],['Астана',.82],['Шымкент',.61],['Караганда',.47],['Актобе',.33]];
+function smooth(pts){ g.moveTo(pts[0][0],pts[0][1]); for(let i=1;i<pts.length-1;i++){ const mx=(pts[i][0]+pts[i+1][0])/2, my=(pts[i][1]+pts[i+1][1])/2; g.quadraticCurveTo(pts[i][0],pts[i][1],mx,my) } g.lineTo(pts.at(-1)[0],pts.at(-1)[1]) }
+function dashboard(t){
+  const kIn=seg(t,13,13.2), out=1-seg(t,24.9,25);   // сцена 6 берёт снимок этого кадра
+  if(kIn<=0||out<=0) return;
+  const m=eio(seg(t,20.75,21.9));                    // переход к отфильтрованным данным
+  const dim=eio(seg(t,22,22.6));                     // дашборд уходит на второй план, открывается чат
+  g.save(); g.translate(-dim*70,0); g.globalAlpha=1-dim*.6;
+  // KPI
+  KPI.forEach(([lab,a,b,suf],i)=>{
+    const x=135+i*(400+27), k=eo(seg(t,13.2+i*.12,13.75+i*.12));
+    if(!panel(x,190,400,150,k)) return;
+    text(lab,x+28,238,`500 24px ${SANS}`,MUTED);
+    const cnt=eo(seg(t,13.4+i*.12,15.1)), v=lerp(lerp(0,a,cnt),b,m);
+    text(nf(v)+suf,x+28,306,`400 50px ${DISPLAY}`,'#fff');
+    g.restore();
+  });
+  // выручка по месяцам
+  const ax=135,ay=370,aw=1080,ah=530, k1=eo(seg(t,13.8,14.4));
+  if(panel(ax,ay,aw,ah,k1)){
+    text('Выручка по месяцам',ax+30,ay+52,`600 28px ${SANS}`,TEXT);
+    const px=ax+70, pw=aw-110, py=ay+90, ph=ah-160;
+    g.strokeStyle='rgba(159,176,203,.14)'; g.lineWidth=1.2;
+    for(let i=0;i<=4;i++){ const y=py+ph*i/4; g.beginPath(); g.moveTo(px,y); g.lineTo(px+pw,y); g.stroke() }
+    MON.forEach((s,i)=>text(s,px+i*pw/11,py+ph+38,`400 20px ${SANS}`,MUTED,'center'));
+    const top=8.5, d=seg(t,14.4,16.2), pts=AREA0.map((v,i)=>[px+i*pw/11, py+ph-lerp(v,AREA1[i],m)/top*ph]);
+    if(d>0){
+      g.save(); g.beginPath(); g.rect(px-10,py-20,(pw+20)*eio(d),ph+40); g.clip();
+      const fill=g.createLinearGradient(0,py,0,py+ph); fill.addColorStop(0,'rgba(240,180,90,.34)'); fill.addColorStop(1,'rgba(240,180,90,0)');
+      g.fillStyle=fill; g.beginPath(); smooth(pts); g.lineTo(px+pw,py+ph); g.lineTo(px,py+ph); g.fill();
+      g.strokeStyle=SUN; g.lineWidth=5; g.lineJoin='round'; g.beginPath(); smooth(pts); g.stroke();
+      g.restore();
+    }
+    g.restore();
+  }
+  // каналы продаж — кольцо
+  const rx=1245,ry=370,rw=540,rh=255, k2=eo(seg(t,14,14.6));
+  if(panel(rx,ry,rw,rh,k2)){
+    text('Каналы продаж',rx+30,ry+48,`600 26px ${SANS}`,TEXT);
+    const cx=rx+120, cy=ry+150, R1=78, R0=50; let a=-Math.PI/2; const sw=eio(seg(t,15.6,17));
+    RING.forEach(([lab,s0,s1],i)=>{
+      const s=lerp(s0,s1,m), a1=a+s*6.283*sw;
+      if(a1>a+.01){ g.fillStyle=PAL[i]; g.beginPath(); g.arc(cx,cy,R1,a+.02,a1-.02); g.arc(cx,cy,R0,a1-.02,a+.02,true); g.closePath(); g.fill() }
+      a+=s*6.283*sw;
+      const ly=ry+100+i*38, lk=seg(t,15.8+i*.15,16.2+i*.15);
+      g.globalAlpha=lk; g.fillStyle=PAL[i]; g.fillRect(rx+250,ly-12,14,14);
+      text(lab,rx+276,ly,`400 20px ${SANS}`,TEXT,'left',lk); text(Math.round(s*100)+' %',rx+rw-30,ly,`500 20px ${SANS}`,MUTED,'right',lk);
+      g.globalAlpha=1;
+    });
+    g.restore();
+  }
+  // регионы — столбики; клик по «Алматы» фильтрует дашборд
+  const bx=1245,by=645,bw=540,bh=255, k3=eo(seg(t,14.2,14.8));
+  if(panel(bx,by,bw,bh,k3)){
+    text('Выручка по регионам',bx+30,by+48,`600 26px ${SANS}`,TEXT);
+    REG.forEach(([lab,v],i)=>{
+      const y=by+78+i*34, gk=eo(seg(t,16.2+i*.15,16.9+i*.15)), on=i===0;
+      const vv=on?v:lerp(v,0,m), w=300*vv*gk;
+      text(lab,bx+30,y+20,`400 20px ${SANS}`,on||m<.5?TEXT:MUTED,'left',on?1:1-m*.6);
+      g.globalAlpha=on?1:1-m*.75;
+      const gr=g.createLinearGradient(bx+170,0,bx+170+300,0); gr.addColorStop(0,rgba(SUN,.6)); gr.addColorStop(1,SUN);
+      g.fillStyle=gr; g.beginPath(); g.roundRect(bx+170,y+4,Math.max(0,w),20,6); g.fill(); g.globalAlpha=1;
+      if(on&&m>0){ g.strokeStyle=`rgba(255,255,255,${.9*m})`; g.lineWidth=2.5; g.beginPath(); g.roundRect(bx+166,y,w+8,28,8); g.stroke() }
+    });
+    g.restore();
+  }
+  // чип фильтра
+  const ck=t>20.8?eob(seg(t,20.8,21.2)):0;
+  if(ck>0){ g.save(); g.globalAlpha=clamp(ck); g.translate(1785,128); g.scale(ck,ck);
+    g.fillStyle='rgba(240,180,90,.16)'; g.strokeStyle=SUN; g.lineWidth=2; g.beginPath(); g.roundRect(-330,-36,330,52,26); g.fill(); g.stroke();
+    text('Регион: Алматы   ✕',-165,-2,`500 24px ${SANS}`,SUN,'center'); g.restore() }
+  g.restore();
+  // курсор: подлетает к столбику «Алматы» и кликает
+  const cp=eio(seg(t,19.6,20.5)), cOut=1-seg(t,21.3,21.6);
+  if(cp>0&&cOut>0){
+    const x=lerp(1500,bx+330,cp), y=lerp(1000,by+90,cp), press=seg(t,20.55,20.62)*(1-seg(t,20.7,20.8));
+    if(t>20.6){ const rk=seg(t,20.6,21.1); g.save(); g.globalAlpha=(1-rk)*cOut; g.strokeStyle='#fff'; g.lineWidth=3; g.beginPath(); g.arc(x,y,10+rk*50,0,7); g.stroke(); g.restore() }
+    g.save(); g.globalAlpha=cOut; g.translate(x,y); g.scale(1-press*.15,1-press*.15);
+    g.fillStyle='#fff'; g.strokeStyle='#08152b'; g.lineWidth=2.5;
+    g.beginPath(); g.moveTo(0,0); g.lineTo(0,40); g.lineTo(10,30); g.lineTo(18,48); g.lineTo(25,45); g.lineTo(17,27); g.lineTo(31,27); g.closePath(); g.fill(); g.stroke(); g.restore();
+  }
+}
+function chat(t){
+  const k=eio(seg(t,22,22.6)); if(k<=0) return;
+  const x=lerp(W+40,1150,k), y=230, w=650, h=650;
+  g.save(); g.shadowColor='rgba(0,0,0,.55)'; g.shadowBlur=50;
+  g.fillStyle='rgba(16,35,68,.98)'; g.strokeStyle='rgba(240,180,90,.45)'; g.lineWidth=2; g.beginPath(); g.roundRect(x,y,w,h,20); g.fill(); g.shadowBlur=0; g.stroke();
+  g.fillStyle=SUN; g.beginPath(); g.arc(x+40,y+46,9,0,7); g.fill();
+  text('AI-ассистент',x+62,y+55,`600 28px ${SANS}`,TEXT);
+  g.strokeStyle=LINE; g.beginPath(); g.moveTo(x,y+92); g.lineTo(x+w,y+92); g.stroke();
+  // вопрос печатается
+  const Q='Какой товар продаётся лучше всего?', n=Math.floor(Q.length*seg(t,22.5,23.4));
+  if(n>0){ g.font=`400 24px ${SANS}`; const qs=Q.slice(0,n), qw=Math.min(w-120,g.measureText(Q).width+44);
+    g.fillStyle='rgba(240,180,90,.2)'; g.beginPath(); g.roundRect(x+w-30-qw,y+124,qw,62,16); g.fill();
+    text(qs+(t<23.45&&Math.floor(t*6)%2?'|':''),x+w-30-qw+22,y+164,`400 24px ${SANS}`,TEXT) }
+  // ассистент «печатает»
+  if(t>23.5&&t<24){ for(let i=0;i<3;i++){ g.fillStyle=MUTED; g.globalAlpha=.4+.6*Math.abs(Math.sin(t*8+i)); g.beginPath(); g.arc(x+60+i*22,y+238,7,0,7); g.fill() } g.globalAlpha=1 }
+  const ak=t>24?eob(seg(t,24,24.35)):0;
+  if(ak>0){
+    g.save(); g.globalAlpha=clamp(ak); g.translate(x+30,y+210); g.scale(clamp(ak,0,1.2),clamp(ak,0,1.2));
+    g.fillStyle='#16305a'; g.beginPath(); g.roundRect(0,0,w-80,360,16); g.fill();
+    text('Лучше всего продаются смартфоны —',24,48,`400 24px ${SANS}`,TEXT); text('25 % всей выручки.',24,84,`600 24px ${SANS}`,SUN);
+    [['Смартфон',.25],['Кроссовки',.13],['Ноутбук',.12],['Велосипед',.081]].forEach(([lab,v],i)=>{
+      const yy=130+i*52, gk=eo(seg(t,24.25+i*.1,24.75+i*.1));
+      text(lab,24,yy+22,`400 22px ${SANS}`,MUTED);
+      g.fillStyle=PAL[i%PAL.length]; g.beginPath(); g.roundRect(170,yy+4,Math.max(0,300*v/.25*gk),24,6); g.fill();
+      text(Math.round(v*100)+' %',170+300*v/.25*gk+12,yy+24,`500 20px ${SANS}`,TEXT,'left',gk);
+    });
+    g.restore();
+  }
+  g.restore();
+}
+
+// ---------- сцена 6: чёрная дыра и финал ----------
+const bhCanvas=document.createElement('canvas'); bhCanvas.width=960; bhCanvas.height=540;
+const BHR=window.BH?BH.create(bhCanvas,{mini:true}):null;
+function blackHole(t,ppu,pull,k){
+  if(k<=0) return;
+  if(BHR){ BHR.draw({time:t,ppu,pull,spin:1+pull*5,hover:.6+pull}); g.save(); g.globalAlpha=k; g.drawImage(bhCanvas,0,0,W,H); g.restore(); return }
+  const r=ppu*2*2.6*1.1;   // запасной вариант без WebGL
+  g.save(); g.globalAlpha=k; const gl=g.createRadialGradient(W/2,H/2,r*.9,W/2,H/2,r*3); gl.addColorStop(0,'rgba(255,170,80,.8)'); gl.addColorStop(1,'rgba(255,120,40,0)');
+  g.fillStyle=gl; g.beginPath(); g.ellipse(W/2,H/2,r*3,r*.6,0,0,7); g.fill(); g.fillStyle='#000'; g.beginPath(); g.arc(W/2,H/2,r,0,7); g.fill(); g.restore();
+}
+let snap=null;
+function snapshot(){ // кадр 24.99 с — то, что затянет в дыру
+  if(snap) return snap;
+  snap=document.createElement('canvas'); snap.width=W; snap.height=H;
+  const old=g; g=snap.getContext('2d'); drawMain(24.99); g=old; return snap;
+}
+function finale(t){
+  const e=eio(seg(t,25,27.1));
+  if(t<27.4){
+    background(t);
+    const s=snapshot();
+    g.save(); g.globalAlpha=1-seg(t,26.3,27.1); g.translate(W/2,H/2); g.rotate(e*e*2.4); g.scale(1-e*.96,1-e*.96); g.drawImage(s,-W/2,-H/2); g.restore();
+    blackHole(t,lerp(6,58,Math.pow(e,1.6)),e,seg(t,25,25.5));
+    g.fillStyle=`rgba(0,0,0,${seg(t,26.9,27.35)})`; g.fillRect(0,0,W,H);
+    return;
+  }
+  // из темноты — финальный кадр
+  background(t,seg(t,27.4,28.4));
+  const k=seg(t,27.4,28);
+  sun(W/2,330,lerp(0,46,eob(seg(t,27.5,28.2))),t,k);
+  lettersIn('Орбита продаж',W/2,560,`400 150px ${DISPLAY}`,'#fff',t,27.6,.045,.6);
+  text('Анализ продаж и бизнес-показателей — прямо в браузере',W/2,640,`300 36px ${SANS}`,MUTED,'center',seg(t,28.2,28.8));
+  const uk=seg(t,28.5,29);
+  if(uk>0){ g.save(); g.globalAlpha=uk; g.font=`500 34px ${SANS}`; const u='sanchpanzo.github.io/ICTcite', uw=g.measureText(u).width+60;
+    g.fillStyle='rgba(240,180,90,.14)'; g.strokeStyle=SUN; g.lineWidth=2; g.beginPath(); g.roundRect(W/2-uw/2,700,uw,68,34); g.fill(); g.stroke(); g.restore();
+    text(u,W/2,746,`500 34px ${SANS}`,SUN,'center',uk) }
+  text('Ырысбек Санжар · Акылбаев Карим · RUS-1 · Университет Нархоз',W/2,850,`400 26px ${SANS}`,MUTED,'center',seg(t,28.8,29.3));
+  g.fillStyle=`rgba(0,0,0,${seg(t,29.6,30)})`; g.fillRect(0,0,W,H);
+}
+
+// ---------- весь ролик ----------
+function drawMain(t){
+  background(t);
+  // сцена 1–2: система; затем она уходит на фон и гаснет
+  const sk=1-seg(t,8,8.8);
+  if(sk>0){ const b=eio(seg(t,4.2,5.2)); system(t,W/2,lerp(600,700,b),lerp(1,.8,b),lerp(1,.3,b)*sk) }
+  // логотип
+  const lo=1-seg(t,7.6,8.2);
+  if(t>4.6&&lo>0){
+    g.save(); g.globalAlpha=lo; g.translate(0,-seg(t,7.6,8.2)*70);
+    const kk=eo(seg(t,4.7,5.3)); text('ВЕБ-ПЛАТФОРМА ДЛЯ АНАЛИЗА ПРОДАЖ',W/2,330,`500 28px ${SANS}`,SUN,'center',kk);
+    lettersIn('Орбита продаж',W/2,480,`400 170px ${DISPLAY}`,'#fff',t,4.8,.05,.65);
+    const lk=eio(seg(t,5.5,6.2)); g.fillStyle=SUN; g.fillRect(W/2-260*lk,515,520*lk,3);
+    text('Все продажи вашего бизнеса на одной орбите',W/2,590,`300 44px ${SANS}`,TEXT,'center',seg(t,5.8,6.4));
+    g.restore();
+  }
+  sceneUpload(t);
+  if(t>=13){ kicker('02','Дашборд за секунды',t,13.1,19.4); kicker('03','Фильтр в один клик',t,19.5,21.9); kicker('04','AI-ассистент отвечает',t,22,25) }
+  dashboard(t);
+  chat(t);
+}
+function render(t){
+  t=clamp(t,0,DUR);
+  g.setTransform(1,0,0,1,0,0); g.globalAlpha=1; g.filter='none';
+  if(t>=25) finale(t); else drawMain(t);
+  // мягкое появление из темноты в начале
+  if(t<1.2){ g.fillStyle=`rgba(0,0,0,${1-seg(t,0,1.2)})`; g.fillRect(0,0,W,H) }
+}
+
+// =====================================================================
+// ЗВУК: синтезированные эффекты + музыка сайта. Всё планируется по часам AudioContext,
+// поэтому звук и картинка совпадают и при показе, и при записи.
+// =====================================================================
+let ac=null, master=null, recDest=null, musicBuf=null, noiseBuf=null, nodes=[];
+async function audioInit(){
+  if(ac) return;
+  ac=new AudioContext();
+  const comp=ac.createDynamicsCompressor(); comp.threshold.value=-14; comp.ratio.value=4;
+  master=ac.createGain(); master.gain.value=.9; master.connect(comp); comp.connect(ac.destination);
+  recDest=ac.createMediaStreamDestination(); comp.connect(recDest);
+  noiseBuf=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate); const d=noiseBuf.getChannelData(0); for(let i=0;i<d.length;i++) d[i]=Math.random()*2-1;
+  try{ const r=await fetch('../audio/background-music.mp3'); musicBuf=await ac.decodeAudioData(await r.arrayBuffer()) }catch{ musicBuf=null }
+}
+const keep=n=>{ nodes.push(n); return n };
+function env(gain,T,a,peak,d,end=.0001){ gain.setValueAtTime(.0001,T); gain.exponentialRampToValueAtTime(peak,T+a); gain.exponentialRampToValueAtTime(end,T+a+d) }
+function noise(T,dur,type,f0,f1,peak,a=.02,q=1){
+  const s=keep(ac.createBufferSource()); s.buffer=noiseBuf; s.loop=true;
+  const f=ac.createBiquadFilter(); f.type=type; f.Q.value=q; f.frequency.setValueAtTime(f0,T); f.frequency.exponentialRampToValueAtTime(f1,T+dur);
+  const gn=ac.createGain(); env(gn.gain,T,a,peak,dur-a);
+  s.connect(f); f.connect(gn); gn.connect(master); s.start(T); s.stop(T+dur+.05);
+}
+function tone(T,dur,type,f0,f1,peak,a=.005){
+  const o=keep(ac.createOscillator()); o.type=type; o.frequency.setValueAtTime(f0,T); if(f1!==f0) o.frequency.exponentialRampToValueAtTime(f1,T+dur);
+  const gn=ac.createGain(); env(gn.gain,T,a,peak,dur-a);
+  o.connect(gn); gn.connect(master); o.start(T); o.stop(T+dur+.05);
+}
+const SFX={
+  whoosh:(T,d=.6,up=true,v=.35)=>noise(T,d,'bandpass',up?300:2800,up?2800:300,v,d*.45,1.2),
+  chime:(T,f=880,v=.18)=>{ [1,2.01,3.02,4.2].forEach((m,i)=>tone(T,1.8-i*.3,'sine',f*m,f*m,v/(i+1),.004)) },
+  boom:(T,v=.9)=>{ tone(T,1.6,'sine',90,32,v,.01); noise(T,.9,'lowpass',600,80,v*.5,.005) },
+  thud:(T,v=.6)=>{ tone(T,.35,'sine',150,48,v,.004); noise(T,.12,'lowpass',900,200,v*.4,.003) },
+  click:(T,v=.35)=>{ noise(T,.04,'highpass',2500,2500,v,.002,.7); tone(T,.05,'square',1800,900,v*.15,.002) },
+  tick:(T,v=.07)=>tone(T,.035,'sine',2200,1800,v,.002),
+  pop:(T,f=600,v=.25)=>tone(T,.14,'sine',f,f*.45,v,.003),
+  ding:(T,v=.25)=>{ tone(T,1.2,'sine',1046,1046,v,.004); tone(T+.09,1.4,'sine',1568,1568,v*.8,.004) },
+  rumble:(T,d,v=.4)=>{ noise(T,d,'lowpass',180,1400,v,d*.6,.8); tone(T,d,'sawtooth',55,110,v*.12,d*.5) },
+  riser:(T,d,v=.25)=>{ noise(T,d,'bandpass',200,4000,v,d*.9,2); tone(T,d,'sine',120,520,v*.4,d*.9) },
+  pad:(T,d,v=.18)=>{ [55,82.4,110,164.8].forEach((f,i)=>{ const o=keep(ac.createOscillator()); o.type='sine'; o.frequency.value=f;
+    const gn=ac.createGain(); gn.gain.setValueAtTime(.0001,T); gn.gain.exponentialRampToValueAtTime(v/(i+1),T+d*.5); gn.gain.exponentialRampToValueAtTime(.0001,T+d);
+    o.connect(gn); gn.connect(master); o.start(T); o.stop(T+d+.05) }) },
+};
+function schedule(T0){
+  const at=t=>T0+t;
+  if(musicBuf){ const s=keep(ac.createBufferSource()); s.buffer=musicBuf; const gn=ac.createGain();
+    gn.gain.setValueAtTime(.0001,at(0)); gn.gain.exponentialRampToValueAtTime(.32,at(2.2)); gn.gain.setValueAtTime(.32,at(27.6)); gn.gain.exponentialRampToValueAtTime(.0001,at(30));
+    s.connect(gn); gn.connect(master); s.start(at(0)); s.stop(at(30.1)) }
+  SFX.pad(at(0),5);                                 // космос «просыпается»
+  SFX.chime(at(.95),660,.16);                       // вспыхивает Солнце
+  PLANETS.forEach((p,i)=>SFX.whoosh(at(.9+i*.22),.55,true,.12));
+  SFX.boom(at(4.75),.7); SFX.chime(at(4.8),1320,.08); // логотип
+  SFX.tick(at(5.8),.12);
+  SFX.whoosh(at(7.6),.6,false,.22);
+  SFX.whoosh(at(8.4),.85,true,.3);                  // файл летит
+  SFX.thud(at(9.25));                               // падает в зону
+  SFX.rumble(at(9.65),2.15,.32);                    // ракета
+  SFX.ding(at(11.82)); SFX.chime(at(11.9),1760,.05);
+  SFX.whoosh(at(12.7),.7,false,.22);
+  [0,1,2,3].forEach(i=>SFX.pop(at(13.2+i*.12),520+i*60,.18));
+  for(let x=13.45;x<15.05;x+=.075) SFX.tick(at(x),.045); // числа «досчитываются»
+  SFX.riser(at(14.4),1.8,.1);                      // рисуется линия
+  [0,1,2,3].forEach(i=>SFX.pop(at(15.65+i*.32),700+i*90,.14));
+  [0,1,2,3,4].forEach(i=>SFX.pop(at(16.25+i*.15),400+i*70,.15));
+  SFX.whoosh(at(19.6),.9,true,.1);                  // курсор
+  SFX.click(at(20.6),.45);
+  SFX.whoosh(at(20.75),1.1,false,.22);              // дашборд перестраивается
+  SFX.whoosh(at(22),.7,true,.25);                   // открывается чат
+  for(let i=0;i<34;i++) if(i%2===0||i%5===0) SFX.tick(at(22.5+i*.9/34),.05+Math.random()*.02);
+  SFX.pop(at(24.02),880,.22);
+  SFX.riser(at(25),2.1,.32); SFX.whoosh(at(25.3),1.8,false,.3);  // затягивание в дыру
+  SFX.boom(at(27.05),.95);
+  SFX.chime(at(27.7),523,.16); SFX.chime(at(28.55),784,.08);
+}
+function stopAudio(){ nodes.forEach(n=>{ try{ n.stop() }catch{} }); nodes=[] }
+
+// =====================================================================
+// ПОКАЗ, ПЕРЕМОТКА, ЗАПИСЬ
+// =====================================================================
+let playing=false, T0=0, raf=0, recorder=null;
+const stage=$('stage'), scrub=$('scrub'), timeEl=$('time'), status=$('status');
+const showTime=t=>{ timeEl.textContent=t.toFixed(1)+' / 30.0 с'; scrub.value=Math.round(t*1000) };
+async function play(){
+  await audioInit(); if(ac.state==='suspended') await ac.resume();
+  stopAudio(); snap=null;
+  T0=ac.currentTime+.15; schedule(T0);
+  playing=true; stage.classList.add('playing'); $('play').textContent='■ Стоп';
+  cancelAnimationFrame(raf);
+  const loop=()=>{ if(!playing) return; const t=ac.currentTime-T0; render(Math.max(0,t)); showTime(clamp(t,0,DUR));
+    if(t>=DUR){ finish(); return } raf=requestAnimationFrame(loop) };
+  raf=requestAnimationFrame(loop);
+  return new Promise(res=>{ finish.res=res });
+}
+function finish(){ playing=false; stopAudio(); stage.classList.remove('playing'); $('play').textContent='▶ Смотреть'; render(DUR); showTime(DUR);
+  if(recorder&&recorder.state==='recording') recorder.stop(); const r=finish.res; finish.res=null; r&&r() }
+$('play').onclick=()=>playing?finish():play();
+$('bigPlay').onclick=play;
+scrub.oninput=()=>{ if(playing) return; snap=null; const t=scrub.value/1000; render(t); showTime(t) };
+$('full').onclick=()=>stage.requestFullscreen?.();
+
+// запись: картинка с канваса (60 кадров/с) + звук из Web Audio → файл MP4 (или WebM, если MP4 браузер не пишет)
+function pickType(){
+  for(const m of ['video/mp4;codecs="avc1.640028,mp4a.40.2"','video/mp4;codecs=avc1,mp4a','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'])
+    if(window.MediaRecorder&&MediaRecorder.isTypeSupported(m)) return m;
+  return '';
+}
+async function record(){
+  if(playing||!window.MediaRecorder){ status.textContent='Запись не поддерживается этим браузером.'; return }
+  await audioInit(); if(ac.state==='suspended') await ac.resume();
+  const type=pickType(), ext=type.startsWith('video/mp4')?'mp4':'webm';
+  const stream=new MediaStream([...cv.captureStream(60).getVideoTracks(),...recDest.stream.getAudioTracks()]);
+  recorder=new MediaRecorder(stream,{mimeType:type,videoBitsPerSecond:6e6,audioBitsPerSecond:192e3});
+  const chunks=[]; recorder.ondataavailable=e=>e.data.size&&chunks.push(e.data);
+  const done=new Promise(res=>recorder.onstop=res);
+  $('rec').disabled=true; status.textContent='Идёт запись… (30 секунд, не переключайте вкладку)';
+  render(0); recorder.start(250);
+  await play();
+  await done;
+  const blob=new Blob(chunks,{type:type.split(';')[0]});
+  window.lastVideo={blob,ext};
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='orbita-promo.'+ext; a.textContent='⬇ Скачать видео ('+(blob.size/1048576).toFixed(1)+' МБ, '+ext.toUpperCase()+')';
+  status.replaceChildren('Готово: ',a);
+  $('rec').disabled=false;
+  // ?upload=<адрес> — отправить файл локальному серверу (используется при сборке сайта)
+  const up=new URLSearchParams(location.search).get('upload');
+  if(up){ try{ const r=await fetch(up+'?ext='+ext,{method:'POST',body:await blob.arrayBuffer()}); status.append(' · отправлено: '+r.status) }catch(e){ status.append(' · не отправлено') } }
+  return {size:blob.size,ext};
+}
+$('rec').onclick=record;
+window.promo={render,play,record};
+
+// первый кадр — после загрузки шрифтов
+Promise.all([document.fonts.load(`400 150px ${DISPLAY}`),document.fonts.load(`500 30px ${SANS}`),document.fonts.load(`300 30px ${SANS}`),document.fonts.load(`600 30px ${SANS}`)]).finally(()=>{ render(5.8); showTime(5.8) });
+</script>
+</body>
+</html>
