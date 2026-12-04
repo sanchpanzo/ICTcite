@@ -1386,17 +1386,19 @@ var pkeys=(()=>{
 // ---------- наведение на планету: она «подаётся» к зрителю ----------
 // p.h — плавное значение 0…1 (считается в loop), здесь — сглаженное smoothstep;
 // рисуем копию планеты с бо́льшим радиусом и небольшим смещением вниз (к зрителю по наклонной плоскости орбит)
-const HOVER_GROW=.17, HOVER_DROP=.07;
+const HOVER_GROW=.17, HOVER_DROP=.07, FOCUS_GROW=.055;
+let focusHover=false;   // курсор над приближенной планетой (или над кнопкой «Открыть раздел»)
+const isFocusP=p=>p===focusP&&mode!=='orbit';
 const hoverE=p=>{ const h=p.h||0; return h*h*(3-2*h) };
 function lifted(p){
   const e=hoverE(p); if(e<.002) return p;
-  const q=Object.create(p); q.r=p.r*(1+HOVER_GROW*e); q.y=p.y+p.r*HOVER_DROP*e; q.x=p.x; return q;
+  const q=Object.create(p); q.r=p.r*(1+(p.ga??HOVER_GROW)*e); q.y=p.y+p.r*(p.da??HOVER_DROP)*e; q.x=p.x; return q;
 }
 const hexA=a=>Math.round(Math.max(0,Math.min(1,a))*255).toString(16).padStart(2,'0');
 function hoverGlow(p,q,e,behind){
   ctx.save(); ctx.globalCompositeOperation='lighter';
   if(behind){ // ореол цвета атмосферы вокруг планеты
-    const R=q.r*(p.ring?2.5:2.15), k=p.type===2?.55:1, g=ctx.createRadialGradient(q.x,q.y,q.r*.8,q.x,q.y,R);
+    const R=q.r*(p.ring?2.5:2.15), k=(p.type===2?.55:1)*(isFocusP(p)?.8:1), g=ctx.createRadialGradient(q.x,q.y,q.r*.8,q.x,q.y,R);
     g.addColorStop(0,p.color+hexA(.42*e*k)); g.addColorStop(.35,p.color+hexA(.16*e*k)); g.addColorStop(1,p.color+'00');
     ctx.fillStyle=g; ctx.beginPath(); ctx.arc(q.x,q.y,R,0,7); ctx.fill();
   }else{ // подсветка края диска: планета ярче, атмосфера светится изнутри
@@ -1486,13 +1488,13 @@ function enterPreview(p){ // орбита → приближенная план�
 }
 function goTo(q){ // приближенная планета → соседняя
   if(mode!=='preview'||q===focusP) return;
-  const from=focusP; focusP=q; mode='fly'; F.classList.remove('on');
+  const from=focusP; focusP=q; mode='fly'; focusHover=false; F.classList.remove('on');
   go({p:from},{p:q},.95,()=>arrive(q));
 }
 const step=d=>{ if(mode==='preview'){ const n=ORDER.length; goTo(byId(ORDER[(ORDER.indexOf(focusP.id)+d+n)%n])) } };
 function exitPreview(){ // приближенная планета → орбита
   if(mode!=='preview') return;
-  const p=focusP; mode='fly'; F.classList.remove('on'); $('home').style.opacity=1;
+  const p=focusP; mode='fly'; focusHover=false; F.classList.remove('on'); $('home').style.opacity=1;
   go({p},ORB,1,()=>idle());
 }
 function openPage(p){ // → страница раздела
@@ -1543,7 +1545,12 @@ function loop(now){
       if(!hover&&mode==='orbit') planets.forEach(p=>p.angle+=p.speed*dt);
     }
     // без анимаций (prefers-reduced-motion) — сразу конечное состояние, без «наезда»
-    planets.forEach(p=>{ const to=p===hover&&mode==='orbit'?1:0, h=p.h||0; p.h=still?to:Math.abs(to-h)<.002?to:h+(to-h)*(1-Math.exp(-dt*7)) });
+    planets.forEach(p=>{
+      const fp=isFocusP(p), to=(p===hover&&mode==='orbit')||(fp&&mode==='preview'&&focusHover)?1:0, h=p.h||0, r=1-Math.exp(-dt*7);
+      p.h=still?to:Math.abs(to-h)<.002?to:h+(to-h)*r;
+      const ga=fp?FOCUS_GROW:HOVER_GROW, da=fp?0:HOVER_DROP;
+      p.ga=still||p.ga==null?ga:p.ga+(ga-p.ga)*r; p.da=still||p.da==null?da:p.da+(da-p.da)*r;
+    });
     if(cam.t<1){
       cam.t=Math.min(1,cam.t+dt/cam.dur);
       if(cam.t>=1){ const f=cam.done; cam.done=null; cam.a=cam.b; if(f) f() }
@@ -1557,9 +1564,9 @@ function loop(now){
 
 const at=e=>planets.map(p=>{ const q=lifted(p); return [p,Math.hypot(q.x-e.clientX,q.y-e.clientY),q.r] })
   .filter(([p,d,r])=>d<r+14).sort((a,b)=>a[1]-b[1]).map(x=>x[0])[0]||null;
-const onFocused=e=>mode==='preview'&&Math.hypot(e.clientX-W/2,e.clientY-H*FY)<=focusR(focusP);
+const onFocused=e=>mode==='preview'&&Math.hypot(e.clientX-W/2,e.clientY-H*FY)<=focusR(focusP)*(1+(focusP.ga??0)*hoverE(focusP));
 $('system').addEventListener('pointermove',e=>{
-  if(mode==='preview'){ $('system').style.cursor=onFocused(e)?'pointer':'default'; return }
+  if(mode==='preview'){ const on=onFocused(e); focusHover=on; $('system').style.cursor=on?'pointer':'default'; return }
   if(mode!=='orbit') return;
   hover=at(e); $('system').style.cursor=hover?'pointer':'default';
 });
@@ -1568,6 +1575,10 @@ $('system').addEventListener('click',e=>{
   else if(onFocused(e)) location.hash=focusP.id;                       // 2-й клик: открыть страницу
 });
 $('fback').onclick=exitPreview;
+$('system').addEventListener('pointerleave',()=>{ focusHover=false });
+// наведение на «Открыть раздел» тоже «подаёт» планету к зрителю — кнопка и планета ведут в одно место
+['pointerenter','focus'].forEach(ev=>$('fgo').addEventListener(ev,()=>{ if(mode==='preview') focusHover=true }));
+['pointerleave','blur'].forEach(ev=>$('fgo').addEventListener(ev,()=>{ focusHover=false }));
 $('fgo').onclick=()=>{ if(mode==='preview') location.hash=focusP.id };
 $('fprev').onclick=()=>step(-1);
 $('fnext').onclick=()=>step(1);
