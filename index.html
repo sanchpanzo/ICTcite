@@ -180,7 +180,8 @@
   .fblist p{margin:0;color:var(--text);font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere}
   .fblist .none{color:var(--muted);border-style:dashed;background:none}
   .vid{width:100%;aspect-ratio:16/10;border-radius:4px;margin-bottom:12px;background:#0b1a36;display:block}
-  #media .grid{grid-template-columns:repeat(auto-fit,minmax(280px,560px))}
+  #media .grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));align-items:stretch}
+  #videoCard .vid,#musicCard .viz{aspect-ratio:16/9}
   /* галерея: картинка, под ней — промпт, по клику — просмотр крупно */
   .ggrid{grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px}
   .gcard{margin:0;background:var(--panel);border:1px solid var(--line);border-radius:8px;overflow:hidden;display:flex;flex-direction:column;min-width:0;transition:border-color .25s,transform .25s}
@@ -1059,7 +1060,7 @@ const DICT={
   'fb.save':["Сохранить изменения","Өзгерістерді сақтау","Save changes"],
   'fb.cancel':["Отмена","Болдырмау","Cancel"],
   'fb.empty':["Пока нет сообщений.","Әзірге хабарлама жоқ.","No messages yet."],
-  'md.lead':["Мультимедиа проекта: фоновая музыка сайта с визуализатором.","Жобаның мультимедиасы: визуализаторы бар сайттың фондық музыкасы.","Project media: the site’s background music with a visualiser."],
+  'md.lead':["Мультимедиа проекта: промо-ролик платформы и фоновая музыка сайта с визуализатором.","Жобаның мультимедиасы: платформаның промо-ролигі және визуализаторы бар сайттың фондық музыкасы.","Project media: the platform promo video and the site’s background music with a visualiser."],
   'md.v.p':["30 секунд о главном: загрузка данных, дашборд, фильтр в один клик и AI-ассистент. Ролик нарисован кодом, звуки синтезированы в браузере.","Басты мүмкіндіктер 30 секундта: деректерді жүктеу, дашборд, бір рет басып сүзу және AI-көмекші. Ролик кодпен салынған, дыбыстар браузерде синтезделген.","30 seconds on the essentials: data upload, the dashboard, one-click filtering and the AI assistant. Drawn in code, with sounds synthesised in the browser."],
   'pd.about':["Тема, цель, аудитория, как создавался сайт и вклад каждого участника.","Тақырып, мақсат, аудитория, сайттың қалай жасалғаны және әр қатысушының үлесі.","Topic, goal, audience, how the site was built and each member’s contribution."],
   'pd.contacts':["Контакты команды и форма обратной связи.","Команда байланыстары және кері байланыс формасы.","Team contacts and a feedback form."],
