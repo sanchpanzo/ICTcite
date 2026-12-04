@@ -1371,7 +1371,7 @@ var pkeys=(()=>{
       return b });
     box.replaceChildren(...btns); labels();
   }
-  const place1=(b,p)=>{ const s=p.r*2+14; b.style.cssText=`left:${p.x}px;top:${p.y}px;width:${s}px;height:${s}px` };
+  const place1=(b,p)=>{ const q=lifted(p), s=q.r*2+14; b.style.cssText=`left:${q.x}px;top:${q.y}px;width:${s}px;height:${s}px` };
   function labels(){ btns.forEach((b,i)=>b.setAttribute('aria-label',L('pk.open',planets[i]))) }
   return {
     labels,
@@ -1382,6 +1382,31 @@ var pkeys=(()=>{
     },
   };
 })();
+
+// ---------- наведение на планету: она «подаётся» к зрителю ----------
+// p.h — плавное значение 0…1 (считается в loop), здесь — сглаженное smoothstep;
+// рисуем копию планеты с бо́льшим радиусом и небольшим смещением вниз (к зрителю по наклонной плоскости орбит)
+const HOVER_GROW=.17, HOVER_DROP=.07;
+const hoverE=p=>{ const h=p.h||0; return h*h*(3-2*h) };
+function lifted(p){
+  const e=hoverE(p); if(e<.002) return p;
+  const q=Object.create(p); q.r=p.r*(1+HOVER_GROW*e); q.y=p.y+p.r*HOVER_DROP*e; q.x=p.x; return q;
+}
+const hexA=a=>Math.round(Math.max(0,Math.min(1,a))*255).toString(16).padStart(2,'0');
+function hoverGlow(p,q,e,behind){
+  ctx.save(); ctx.globalCompositeOperation='lighter';
+  if(behind){ // ореол цвета атмосферы вокруг планеты
+    const R=q.r*(p.ring?2.5:2.15), k=p.type===2?.55:1, g=ctx.createRadialGradient(q.x,q.y,q.r*.8,q.x,q.y,R);
+    g.addColorStop(0,p.color+hexA(.42*e*k)); g.addColorStop(.35,p.color+hexA(.16*e*k)); g.addColorStop(1,p.color+'00');
+    ctx.fillStyle=g; ctx.beginPath(); ctx.arc(q.x,q.y,R,0,7); ctx.fill();
+  }else{ // подсветка края диска: планета ярче, атмосфера светится изнутри
+    ctx.beginPath(); ctx.arc(q.x,q.y,q.r,0,7); ctx.clip();
+    const g=ctx.createRadialGradient(q.x,q.y,q.r*.45,q.x,q.y,q.r);
+    g.addColorStop(0,'rgba(255,255,255,'+(.05*e).toFixed(3)+')'); g.addColorStop(1,p.color+hexA(.38*e));
+    ctx.fillStyle=g; ctx.fillRect(q.x-q.r,q.y-q.r,q.r*2,q.r*2);
+  }
+  ctx.restore();
+}
 
 function draw(){
   ctx.clearRect(0,0,W,H);
@@ -1397,14 +1422,19 @@ function draw(){
   ctx.globalAlpha=1;
   if(vis(c,cx,cy,planets.sunR*2.6)) sun(cx,cy,planets.sunR,k);
   const top=cam.b.p||cam.a.p;
-  [...planets].sort((a,b)=>(a===top)-(b===top)||a.y-b.y).forEach(p=>{
-    if(vis(c,p.x,p.y,p.r*2.4)) planet(p,cx,cy,k);
+  // наведённая планета рисуется поверх соседей (кроме планеты, к которой летит камера)
+  [...planets].sort((a,b)=>(a===top)-(b===top)||hoverE(a)-hoverE(b)||a.y-b.y).forEach(p=>{
+    const q=lifted(p), e=hoverE(p);
+    if(!vis(c,q.x,q.y,q.r*2.6)) return;
+    if(e>.002) hoverGlow(p,q,e,true);
+    planet(q,cx,cy,k);
+    if(e>.002) hoverGlow(p,q,e,false);
   });
   if(!c) planets.forEach(p=>{ // подписи поверх всех планет
     ctx.lineWidth=4; ctx.strokeStyle='rgba(8,21,43,.85)'; ctx.lineJoin='round';
     ctx.font=(p===hover?'600 15px':'500 14px')+' "IBM Plex Sans",sans-serif'; ctx.textAlign='center';
     ctx.fillStyle=p===hover?'#f0b45a':'#eef1f6';
-    const half=ctx.measureText(p.name).width/2;
+    const half=ctx.measureText(p.name).width/2;   // подпись не сдвигается при наведении — не наезжает на соседние
     const tx=Math.max(half+4,Math.min(W-half-4,p.x)), ty=p.y+p.r+(p.ring?28:20);
     ctx.strokeText(p.name,tx,ty); ctx.fillText(p.name,tx,ty);
   });
@@ -1512,6 +1542,8 @@ function loop(now){
       time+=dt;
       if(!hover&&mode==='orbit') planets.forEach(p=>p.angle+=p.speed*dt);
     }
+    // без анимаций (prefers-reduced-motion) — сразу конечное состояние, без «наезда»
+    planets.forEach(p=>{ const to=p===hover&&mode==='orbit'?1:0, h=p.h||0; p.h=still?to:Math.abs(to-h)<.002?to:h+(to-h)*(1-Math.exp(-dt*7)) });
     if(cam.t<1){
       cam.t=Math.min(1,cam.t+dt/cam.dur);
       if(cam.t>=1){ const f=cam.done; cam.done=null; cam.a=cam.b; if(f) f() }
@@ -1523,8 +1555,8 @@ function loop(now){
   requestAnimationFrame(loop);
 }
 
-const at=e=>planets.map(p=>[p,Math.hypot(p.x-e.clientX,p.y-e.clientY)])
-  .filter(([p,d])=>d<p.r+14).sort((a,b)=>a[1]-b[1]).map(x=>x[0])[0]||null;
+const at=e=>planets.map(p=>{ const q=lifted(p); return [p,Math.hypot(q.x-e.clientX,q.y-e.clientY),q.r] })
+  .filter(([p,d,r])=>d<r+14).sort((a,b)=>a[1]-b[1]).map(x=>x[0])[0]||null;
 const onFocused=e=>mode==='preview'&&Math.hypot(e.clientX-W/2,e.clientY-H*FY)<=focusR(focusP);
 $('system').addEventListener('pointermove',e=>{
   if(mode==='preview'){ $('system').style.cursor=onFocused(e)?'pointer':'default'; return }
@@ -1600,34 +1632,137 @@ function showTip(title,rows,e){
   tip.style.left=Math.max(8,x)+'px'; tip.style.top=y+'px';
 }
 function hideTip(){ tip.hidden=true }
-function yAxis(svg,ticks,y,x0,x1,fmt){
-  ticks.forEach(v=>{ sv('line',{x1:x0,x2:x1,y1:y(v),y2:y(v),class:'grid-l'},svg); txt(svg,{x:x0-8,y:y(v)+4,'text-anchor':'end',class:'tick'},fmt(v)) });
+// ---------- плавные переходы графиков ----------
+// Каждый элемент графика (столбик, точка линии, сектор, клетка, деление оси) имеет ключ и набор чисел-параметров.
+// При перерисовке с новыми данными элемент с тем же ключом «перетекает» из текущего положения на экране в новое,
+// новые элементы вырастают из нуля, ушедшие — сжимаются и гаснут. Если перерисовка случилась посреди перехода,
+// следующий стартует с промежуточного состояния, а не с нуля.
+const MORPH_MS=720;
+const easeMorph=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+function lerpP(a,b,k){
+  const o={};
+  for(const key in b){ const x=a[key], y=b[key];
+    if(typeof y==='number'&&typeof x==='number') o[key]=x+(y-x)*k;
+    else if(Array.isArray(y)&&Array.isArray(x)&&x.length===y.length) o[key]=y.map((v,i)=>x[i]+(v-x[i])*k);
+    else o[key]=y }
+  return o;
+}
+function morpher(host){
+  const on=!!host._morph, prev=(on&&host._cur)||{}, next={}, tws=[];
+  if(host._mraf){ cancelAnimationFrame(host._mraf); host._mraf=0 }
+  return {
+    on, prev,
+    // элемент с ключом: конечные параметры to, функция отрисовки apply; from — откуда появляется новый элемент
+    add(key,to,apply,from,end){
+      next[key]=end||to;
+      const f=on?(prev[key]||from):null;
+      if(f){ tws.push({key,f,to,apply,end}); apply(f) } else apply(end||to);
+    },
+    // ключи с префиксом, которые были в прошлом состоянии, но исчезли в новом
+    gone(prefix){ return on?Object.keys(prev).filter(k=>k.startsWith(prefix)&&!(k in next)).map(k=>[k,prev[k]]):[] },
+    exit(el,from,to,apply){ el.style.pointerEvents='none'; tws.push({f:from,to,apply,el}); apply(from) },
+    meta(key,val){ next[key]=val },              // служебные данные без анимации (прежний масштаб оси и т. п.)
+    run(){
+      host._cur=next;
+      if(!tws.length) return;
+      tws.forEach(t=>{ if(t.key) next[t.key]=t.f });
+      const t0=performance.now();
+      const step=now=>{
+        const k=Math.min(1,(now-t0)/MORPH_MS), e=easeMorph(k);
+        for(const t of tws){ const p=k>=1?(t.end||t.to):lerpP(t.f,t.to,e); t.apply(p); if(t.key) next[t.key]=p }
+        if(k<1) host._mraf=requestAnimationFrame(step);
+        else{ host._mraf=0; tws.forEach(t=>t.el&&t.el.remove()) }
+      };
+      host._mraf=requestAnimationFrame(step);
+    },
+  };
+}
+const setA=(el,a)=>{ for(const k in a) el.setAttribute(k,a[k]) };
+// высота SVG тоже меняется плавно (горизонтальные столбики, тепловая карта)
+function morphSize(mo,svg,Wd,Hd){
+  mo.add('_svg',{h:Hd},p=>setA(svg,{height:p.h,viewBox:`0 0 ${Wd} ${p.h}`}));
+}
+// ось Y: деления «съезжают» вместе с масштабом; новые появляются там, где были бы на старой шкале
+function yAxis(mo,svg,ticks,top,base,ih,x0,x1,fmt){
+  const old=mo.prev._y, y=v=>base-(v/top)*ih, yOld=v=>old?old.base-(v/old.top)*old.ih:y(v);
+  mo.meta('_y',{top,base,ih});
+  const tick=(v,s)=>{
+    const g=sv('g',{},svg);
+    sv('line',{x1:x0,x2:x1,y1:0,y2:0,class:'grid-l'},g);
+    txt(g,{x:x0-8,y:4,'text-anchor':'end',class:'tick'},s);
+    return g;
+  };
+  const put=g=>p=>setA(g,{transform:`translate(0,${p.y.toFixed(2)})`,opacity:p.o.toFixed(3)});
+  ticks.forEach(v=>mo.add('t:'+v,{y:y(v),o:1,v},put(tick(v,fmt(v))),{y:yOld(v),o:0,v}));
+  mo.gone('t:').forEach(([,p])=>{ const g=tick(p.v,fmt(p.v)); mo.exit(g,p,{y:y(p.v),o:0,v:p.v},put(g)) });
+  return y;
 }
 const tickList=(top,step)=>{ const a=[]; for(let v=0;v<=top+step/2;v+=step) a.push(v); return a };
+// Переход линии между рядами с разными датами (сменился период): объединяем даты старого и нового рядов.
+// Точка, которая есть в обоих, едет из старого положения в новое; приходящая стартует там, где её дата была бы
+// на старой шкале (обычно за краем — и «въезжает»), уходящая — уезжает туда, где её дата на новой шкале.
+// Высота отсутствующей точки — по ломаной соседнего ряда (за краем — значение крайней точки).
+function linePair(a,b){
+  if(a.ts.length<2||b.ts.length<2||a.ts.some(isNaN)||b.ts.some(isNaN)) return null;
+  const map=s=>{ const n=s.ts.length, k=(s.xs[n-1]-s.xs[0])/(s.ts[n-1]-s.ts[0]||1); return t=>s.xs[0]+(t-s.ts[0])*k };
+  const yAt=(s,t)=>{ const T=s.ts, n=T.length; if(t<=T[0]) return s.ys[0]; if(t>=T[n-1]) return s.ys[n-1];
+    let i=1; while(T[i]<t) i++; const f=(t-T[i-1])/(T[i]-T[i-1]); return s.ys[i-1]+(s.ys[i]-s.ys[i-1])*f };
+  const ia=new Map(a.ts.map((t,i)=>[t,i])), ib=new Map(b.ts.map((t,i)=>[t,i]));
+  const U=[...new Set([...a.ts,...b.ts])].sort((p,q)=>p-q), ma=map(a), mb=map(b);
+  const from={ts:U,xs:[],ys:[]}, to={ts:U,xs:[],ys:[]};
+  for(const t of U){
+    const i=ia.get(t), j=ib.get(t);
+    from.xs.push(i!=null?a.xs[i]:ma(t)); from.ys.push(i!=null?a.ys[i]:yAt(a,t));
+    to.xs.push(j!=null?b.xs[j]:mb(t)); to.ys.push(j!=null?b.ys[j]:yAt(b,t));
+  }
+  return {from,to};
+}
+// старая кривая, растянутая на новое число точек (для плавного перехода между рядами разной длины)
+function resample(arr,n){
+  if(!arr||!arr.length) return null;
+  if(arr.length===n) return arr.slice();
+  return Array.from({length:n},(_,i)=>{ const f=n<2?0:i/(n-1)*(arr.length-1), a=Math.floor(f), b=Math.min(arr.length-1,a+1); return arr[a]+(arr[b]-arr[a])*(f-a) });
+}
 
 // Area chart: o.points=[{label,full,v,f?}] (f — точка прогноза, рисуется пунктиром)
 function areaChart(host,o,anim){
   const Wd=host.clientWidth, Hd=o.h||(Wd<520?200:250), c=o.color||PALETTE[0], n=o.points.length;
   const {top,step}=nice(Math.max(0,...o.points.map(p=>p.v))), ticks=tickList(top,step);
   const m={t:14,r:16,b:28,l:Math.max(...ticks.map(v=>compact(v).length))*6.4+14};
-  const iw=Wd-m.l-m.r, ih=Hd-m.t-m.b;
-  const x=i=>m.l+(n<2?iw/2:i*iw/(n-1)), y=v=>m.t+ih-(v/top)*ih;
+  const iw=Wd-m.l-m.r, ih=Hd-m.t-m.b, base=m.t+ih;
+  const x=i=>m.l+(n<2?iw/2:i*iw/(n-1)), y=v=>base-(v/top)*ih;
+  const mo=morpher(host);
   const svg=sv('svg',{width:Wd,height:Hd,viewBox:`0 0 ${Wd} ${Hd}`,role:'img'},host);
-  yAxis(svg,ticks,y,m.l,Wd-m.r,compact);
+  yAxis(mo,svg,ticks,top,base,ih,m.l,Wd-m.r,compact);
+  // подписи оси X: совпадающие месяцы сдвигаются, новые проявляются
   const every=Math.max(1,Math.ceil(n/Math.max(1,Math.floor(iw/64))));
-  o.points.forEach((p,i)=>{ if(i%every===0) txt(svg,{x:x(i),y:Hd-8,'text-anchor':n<2?'middle':i===0?'start':'middle',class:'tick'},p.label) });
-  const pts=o.points.map((p,i)=>[x(i),y(p.v),p]), act=pts.filter(q=>!q[2].f), fc=pts.filter(q=>q[2].f);
-  const g=sv('g',anim?{class:'reveal'}:{},svg);
-  const line=monotone(act.map(q=>[q[0],q[1]]));
-  if(act.length>1) sv('path',{d:line+`L${act.at(-1)[0]},${m.t+ih}L${act[0][0]},${m.t+ih}Z`,fill:gradient(svg,c,true)},g);
-  sv('path',{d:line,fill:'none',stroke:c,'stroke-width':2.4,'stroke-linecap':'round','stroke-linejoin':'round'},g);
-  if(act.length===1) sv('circle',{cx:act[0][0],cy:act[0][1],r:4,fill:c},g);
-  if(fc.length&&act.length){
-    const l=act.at(-1);
-    sv('path',{d:monotone([[l[0],l[1]],...fc.map(q=>[q[0],q[1]])]),fill:'none',stroke:c,'stroke-width':2,'stroke-dasharray':'5 5',opacity:.85},g);
-    fc.forEach(q=>sv('circle',{cx:q[0],cy:q[1],r:4.5,fill:'#0d1f3c',stroke:c,'stroke-width':2},g));
-  }
-  const cross=sv('line',{y1:m.t,y2:m.t+ih,class:'cross',visibility:'hidden'},svg);
+  const xl=(s,anchor)=>txt(svg,{y:Hd-8,'text-anchor':anchor,class:'tick'},s);
+  const putX=el=>p=>setA(el,{x:p.x.toFixed(2),opacity:p.o.toFixed(3)});
+  o.points.forEach((p,i)=>{ if(i%every===0){ const el=xl(p.label,n<2?'middle':i===0?'start':'middle'); mo.add('x:'+p.full,{x:x(i),o:1,s:p.label},putX(el),{x:x(i),o:0,s:p.label}) } });
+  mo.gone('x:').forEach(([,p])=>{ const el=xl(p.s,'middle'); mo.exit(el,p,{...p,o:0},putX(el)) });
+  // линия: координаты всех точек анимируются вместе — точки поднимаются и опускаются к новым значениям
+  const fcFrom=o.points.findIndex(p=>p.f), nAct=fcFrom<0?n:fcFrom;
+  const clipId='c'+(++gid), cp=sv('clipPath',{id:clipId},sv('defs',{},svg));
+  sv('rect',{x:m.l-6,y:0,width:iw+12,height:Hd},cp);
+  const cl='url(#'+clipId+')', g=sv('g',anim?{class:'reveal','clip-path':cl}:{'clip-path':cl},svg), fillId=gradient(svg,c,true);
+  const area=sv('path',{fill:fillId},g), line=sv('path',{fill:'none',stroke:c,'stroke-width':2.4,'stroke-linecap':'round','stroke-linejoin':'round'},g);
+  const one=nAct===1?sv('circle',{r:4,fill:c},g):null;
+  const fcLine=nAct&&nAct<n?sv('path',{fill:'none',stroke:c,'stroke-width':2,'stroke-dasharray':'5 5',opacity:.85},g):null;
+  const fcDots=nAct?o.points.slice(nAct).map(()=>sv('circle',{r:4.5,fill:'#0d1f3c',stroke:c,'stroke-width':2},g)):[];
+  // во время перехода число точек может отличаться от итогового (уходящие/приходящие месяцы) — тогда без деления на прогноз
+  const drawLine=p=>{
+    const P=p.xs.map((vx,i)=>[vx,p.ys[i]]), k=P.length===n?nAct:P.length, act=P.slice(0,k), d=monotone(act);
+    area.setAttribute('d',act.length>1?d+`L${act.at(-1)[0]},${base}L${act[0][0]},${base}Z`:'');
+    line.setAttribute('d',d);
+    if(one) setA(one,{cx:act[0][0],cy:act[0][1]});
+    if(fcLine) fcLine.setAttribute('d',k<P.length?monotone([act.at(-1),...P.slice(k)]):'');
+    fcDots.forEach((el,j)=>{ const q=P[k+j]; if(q) setA(el,{cx:q[0],cy:q[1],visibility:'visible'}); else el.setAttribute('visibility','hidden') });
+  };
+  const fin={ts:o.points.map(p=>p.t?+p.t:NaN),xs:o.points.map((p,i)=>x(i)),ys:o.points.map(p=>y(p.v))}, old=mo.prev.line;
+  const pair=old&&mo.on?linePair(old,fin):null;
+  if(pair){ mo.prev.line=pair.from; mo.add('line',pair.to,drawLine,null,fin) }
+  else{ if(old&&mo.on) mo.prev.line={ts:fin.ts,xs:resample(old.xs,n),ys:resample(old.ys,n)}; mo.add('line',fin,drawLine,null) }
+  const cross=sv('line',{y1:m.t,y2:base,class:'cross',visibility:'hidden'},svg);
   const dot=sv('circle',{r:5,fill:c,stroke:'#08152b','stroke-width':2,visibility:'hidden'},svg);
   const hit=sv('rect',{x:m.l-8,y:0,width:iw+16,height:Hd,fill:'transparent'},svg);
   hit.addEventListener('pointermove',e=>{
@@ -1637,6 +1772,7 @@ function areaChart(host,o,anim){
     showTip(p.full,[[p.f?L('tt.forecast'):(o.valueLabel||L('kpi.revenue')),M(p.v),c]],e);
   });
   hit.addEventListener('pointerleave',()=>{ cross.setAttribute('visibility','hidden'); dot.setAttribute('visibility','hidden'); hideTip() });
+  mo.run();
 }
 
 function rbar(x,y,w,h,r,dir){ // столбик со скруглением только на конце
@@ -1644,41 +1780,60 @@ function rbar(x,y,w,h,r,dir){ // столбик со скруглением то
   r=Math.max(0,Math.min(r,h/2,w)); return `M${x},${y}H${x+w-r}Q${x+w},${y} ${x+w},${y+r}V${y+h-r}Q${x+w},${y+h} ${x+w-r},${y+h}H${x}Z`;
 }
 // Bar chart: o.items=[{label,v}], o.horizontal, o.fmt, o.share (показывать долю в подсказке)
+// Столбики с ключом-подписью: при сортировке и смене данных они растут, сжимаются и переезжают на новые места
 function barChart(host,o,anim){
-  const Wd=host.clientWidth, items=o.items, n=items.length, c=o.color||PALETTE[0], fmt=o.fmt||M;
+  const Wd=host.clientWidth, items=o.items, n=items.length, c=o.color||PALETTE[0], fmt=o.fmt||M, short=o.fmtShort||compact;
   const total=items.reduce((s,d)=>s+d.v,0), max=Math.max(0,...items.map(d=>d.v));
+  const mo=morpher(host);
   let svg, bars=[];
   const tipFor=(d,e)=>showTip(d.label,[[o.valueLabel||L('kpi.revenue'),fmt(d.v),c],...(o.share&&total?[[L('tt.share'),P(d.v/total),'transparent']]:[]),...(o.onPick&&!d.other?[[L(o.picked===d.label?'tt.unfilter':'tt.filter'),'','transparent']]:[])],e);
   if(o.horizontal){
-    const rowH=o.rowH||30, Hd=n*rowH+4;
+    const rowH=o.rowH||30, Hd=n*rowH+4, bh=rowH*.6;
     const lw=Math.min(Wd*.36,Math.max(...items.map(d=>d.label.length))*7+10), vw=Math.max(...items.map(d=>compact(d.v).length))*7+14;
     const iw=Math.max(10,Wd-lw-vw);
     svg=sv('svg',{width:Wd,height:Hd,viewBox:`0 0 ${Wd} ${Hd}`,role:'img'},host);
+    morphSize(mo,svg,Wd,Hd);
     const fill=gradient(svg,c,false,.55,1);
+    const row=(label,cls)=>{ const g=sv('g',{},svg);
+      const lt=txt(g,{'text-anchor':'end',class:'lbl'},trunc(label,Math.floor((lw-10)/6.8)));
+      const b=sv('path',{fill,class:'bar'+cls},g), vt=txt(g,{class:'val'},''); return {g,lt,b,vt} };
+    const put=r=>p=>{
+      setA(r.g,{opacity:p.o.toFixed(3)});
+      setA(r.lt,{x:(p.lw-10).toFixed(2),y:(p.y+bh/2+4).toFixed(2)});
+      r.b.setAttribute('d',rbar(p.lw,p.y,Math.max(0,p.w),bh,5,'right'));
+      setA(r.vt,{x:(p.lw+p.w+8).toFixed(2),y:(p.y+bh/2+4).toFixed(2)}); r.vt.textContent=(o.fmtShort?o.fmtShort(p.v):compact(p.v));
+    };
     items.forEach((d,i)=>{
-      const y=i*rowH+rowH*.2, bh=rowH*.6, w=max?Math.max(2,d.v/max*iw):2;
-      txt(svg,{x:lw-10,y:y+bh/2+4,'text-anchor':'end',class:'lbl'},trunc(d.label,Math.floor((lw-10)/6.8)));
-      const b=sv('path',{d:rbar(lw,y,w,bh,5,'right'),fill,class:'bar'+(anim?' gx':''),style:anim?`animation-delay:${i*55}ms`:''},svg);
-      txt(svg,{x:lw+w+8,y:y+bh/2+4,class:'val'},o.fmtShort?o.fmtShort(d.v):compact(d.v));
+      const y=i*rowH+rowH*.2, w=max?Math.max(2,d.v/max*iw):2, r=row(d.label,anim?' gx':'');
+      if(anim) r.b.style.animationDelay=`${i*55}ms`;
+      mo.add('b:'+d.label,{y,w,lw,o:1,v:d.v,s:d.label},put(r),{y,w:0,lw,o:0,v:0,s:d.label});
       const hit=sv('rect',{x:0,y:i*rowH,width:Wd,height:rowH,fill:'transparent'},svg);
-      bars.push([hit,b,d]);
+      bars.push([hit,r.b,d]);
     });
+    mo.gone('b:').forEach(([,p])=>{ const r=row(p.s,''); mo.exit(r.g,p,{...p,w:0,o:0},put(r)) });
   }else{
     const Hd=o.h||(Wd<520?210:250);
     const {top,step}=nice(max), ticks=tickList(top,step);
-    const m={t:12,r:8,b:30,l:Math.max(...ticks.map(v=>(o.fmtShort||compact)(v).length))*6.4+14};
-    const iw=Wd-m.l-m.r, ih=Hd-m.t-m.b, band=iw/Math.max(1,n), bw=Math.min(band*.62,64);
-    const y=v=>m.t+ih-(v/top)*ih;
+    const m={t:12,r:8,b:30,l:Math.max(...ticks.map(v=>short(v).length))*6.4+14};
+    const iw=Wd-m.l-m.r, ih=Hd-m.t-m.b, base=m.t+ih, band=iw/Math.max(1,n), bw=Math.min(band*.62,64);
     svg=sv('svg',{width:Wd,height:Hd,viewBox:`0 0 ${Wd} ${Hd}`,role:'img'},host);
     const fill=gradient(svg,c,true,1,.5);
-    yAxis(svg,ticks,y,m.l,Wd-m.r,o.fmtShort||compact);
+    const y=yAxis(mo,svg,ticks,top,base,ih,m.l,Wd-m.r,short);
+    const col=(label,cls)=>{ const g=sv('g',{},svg);
+      const b=sv('path',{fill,class:'bar'+cls},g), lt=txt(g,{y:Hd-10,'text-anchor':'middle',class:'tick'},trunc(label,Math.max(3,Math.floor(band/6.6)))); return {g,b,lt} };
+    const put=r=>p=>{
+      setA(r.g,{opacity:p.o.toFixed(3)});
+      const h=Math.max(0,p.h); r.b.setAttribute('d',rbar(p.x,base-h,p.bw,h,6,'top'));
+      r.lt.setAttribute('x',(p.x+p.bw/2).toFixed(2));
+    };
     items.forEach((d,i)=>{
-      const x=m.l+band*i+(band-bw)/2, h=Math.max(2,m.t+ih-y(d.v));
-      const b=sv('path',{d:rbar(x,m.t+ih-h,bw,h,6,'top'),fill,class:'bar'+(anim?' gy':''),style:anim?`animation-delay:${i*55}ms`:''},svg);
-      txt(svg,{x:x+bw/2,y:Hd-10,'text-anchor':'middle',class:'tick'},trunc(d.label,Math.max(3,Math.floor(band/6.6))));
+      const x=m.l+band*i+(band-bw)/2, h=Math.max(2,base-y(d.v)), r=col(d.label,anim?' gy':'');
+      if(anim) r.b.style.animationDelay=`${i*55}ms`;
+      mo.add('b:'+d.label,{x,bw,h,o:1,s:d.label},put(r),{x,bw,h:0,o:0,s:d.label});
       const hit=sv('rect',{x:m.l+band*i,y:0,width:band,height:Hd,fill:'transparent'},svg);
-      bars.push([hit,b,d]);
+      bars.push([hit,r.b,d]);
     });
+    mo.gone('b:').forEach(([,p])=>{ const r=col(p.s,''); mo.exit(r.g,p,{...p,h:0,o:0},put(r)) });
   }
   bars.forEach(([hit,b,d])=>{
     if(o.onPick&&!d.other){ hit.style.cursor='pointer'; hit.addEventListener('click',()=>{ hideTip(); o.onPick(d) }) }
@@ -1686,6 +1841,7 @@ function barChart(host,o,anim){
     hit.addEventListener('pointermove',e=>tipFor(d,e));
     hit.addEventListener('pointerleave',()=>{ svg.classList.remove('hl'); b.classList.remove('on'); hideTip() });
   });
+  mo.run();
 }
 
 function arcPath(cx,cy,R,r,a0,a1){
@@ -1693,8 +1849,10 @@ function arcPath(cx,cy,R,r,a0,a1){
   return `M${p(R,a0)}A${R},${R} 0 ${big} 1 ${p(R,a1)}L${p(r,a1)}A${r},${r} 0 ${big} 0 ${p(r,a0)}Z`;
 }
 // Ring chart: o.items=[{label,v}], легенда справа (или снизу на узком экране)
+// Секторы анимируются по углам (а не по точкам пути) — дуги остаются дугами; цвет перетекает при пересортировке
 function ringChart(host,o,anim){
   const Wd=host.clientWidth, items=o.items, total=items.reduce((s,d)=>s+d.v,0)||1, fmt=o.fmt||M;
+  const mo=morpher(host);
   const wrap=document.createElement('div'); wrap.className='ring-wrap'+(Wd<400?' col':''); host.append(wrap);
   const size=Math.min(210,Wd<400?Wd*.64:Wd*.46), push=Math.max(5,size*.04), R=size/2-push-3, r=R*.68, cx=size/2, cy=size/2;
   const svg=sv('svg',{width:size,height:size,viewBox:`0 0 ${size} ${size}`,role:'img',style:'overflow:visible'},wrap);
@@ -1702,22 +1860,31 @@ function ringChart(host,o,anim){
   const vT=txt(ctr,{x:cx,y:cy+2,'text-anchor':'middle',style:`font:400 ${Math.round(size*.13)}px var(--display);fill:#fff;font-variant-numeric:tabular-nums`},compact(total)+' ₸');
   const lT=txt(ctr,{x:cx,y:cy+size*.11,'text-anchor':'middle',class:'tick'},o.centerLabel||L('ring.total'));
   const ul=document.createElement('ul'); ul.className='legend'; wrap.append(ul);
-  const gap=items.length>1?.03:0; let a=-Math.PI/2; const segs=[];
+  const gap=items.length>1?.03:0, TAU=Math.PI*2; let a=-Math.PI/2; const segs=[];
+  const slice=(cls,before)=>{ const g=sv('g',{class:'slice'}); svg.insertBefore(g,before||ctr); const path=sv('path',{class:'seg'+cls},g); return {g,path} };
+  const put=s=>p=>{
+    const s0=p.a0+gap/2, s1=Math.max(s0+1e-4,Math.min(p.a1-gap/2,p.a0+TAU-1e-4)), mid=(p.a0+p.a1)/2;
+    s.path.setAttribute('d',arcPath(cx,cy,R,r,s0,s1));
+    s.path.setAttribute('fill',`rgb(${p.c.map(Math.round)})`);
+    s.g.style.setProperty('--dx',(Math.cos(mid)*push).toFixed(2)+'px'); s.g.style.setProperty('--dy',(Math.sin(mid)*push).toFixed(2)+'px');
+    s.path.setAttribute('opacity',p.o.toFixed(3));
+  };
   items.forEach((d,i)=>{
-    const sweep=d.v/total*Math.PI*2, a1=Math.min(a+sweep-gap,a+Math.PI*2-1e-4), col=PALETTE[i%PALETTE.length];
-    // сектор в своей группе: группа выдвигается по биссектрисе сектора, путь — анимация появления
-    const mid=a+sweep/2, g=sweep>gap?sv('g',{class:'slice',style:`--dx:${(Math.cos(mid)*push).toFixed(2)}px;--dy:${(Math.sin(mid)*push).toFixed(2)}px`},svg):null;
-    const dPath=arcPath(cx,cy,R,r,a+gap/2,Math.max(a+gap/2+1e-4,a1+gap/2));
-    if(g) sv('path',{d:dPath,fill:col,class:'seg'+(anim?' pop':''),style:anim?`animation-delay:${i*70}ms`:''},g);
+    const sweep=d.v/total*TAU, col=PALETTE[i%PALETTE.length];
+    const s=slice(anim?' pop':''); if(anim) s.path.style.animationDelay=`${i*70}ms`;
+    mo.add('s:'+d.label,{a0:a,a1:a+sweep,c:rgb(col),o:1},put(s),{a0:a,a1:a,c:rgb(col),o:0});
     // неподвижная невидимая зона наведения: сектор уезжает, а курсор не «соскальзывает» с него
-    const hit=g?sv('path',{d:dPath,fill:'transparent',class:'hit'},svg):null;
-    const seg=g;
+    const hit=sweep>gap?sv('path',{d:arcPath(cx,cy,R,r,a+gap/2,Math.max(a+gap/2+1e-4,Math.min(a+sweep-gap/2,a+TAU-1e-4))),fill:'transparent',class:'hit'},svg):null;
     a+=sweep;
     const li=document.createElement('li'); li.innerHTML=`<i style="background:${col}"></i><span>${esc(d.label)}</span><em>${P(d.v/total)}</em>`; ul.append(li);
-    segs.push([seg,li,d,hit]);
+    segs.push([s.g,li,d,hit]);
   });
+  // ушедшие секторы схлопываются к своей середине
+  mo.gone('s:').forEach(([,p])=>{ const s=slice('',svg.firstChild), m=(p.a0+p.a1)/2; mo.exit(s.g,p,{...p,a0:m,a1:m,o:0},put(s)) });
   // центр: мягкое затухание/появление подписи + плавный счёт процентов между секторами
   let active=null, offT=0, swapT=0, raf=0, shown=0; // shown — текущая доля на экране (0 = показан итог)
+  // итог в центре плавно «досчитывает» до нового значения
+  mo.add('_tot',{v:total},p=>{ if(!active&&!shown) vT.textContent=compact(p.v)+' ₸' },null);
   const ease=x=>1-Math.pow(1-x,3);
   const tween=(from,to)=>{ cancelAnimationFrame(raf); const t0=performance.now(), dur=420;
     const step=now=>{ const k=Math.min(1,(now-t0)/dur); shown=from+(to-from)*ease(k); vT.textContent=P(shown); if(k<1) raf=requestAnimationFrame(step) };
@@ -1751,40 +1918,66 @@ function ringChart(host,o,anim){
     li.addEventListener('pointerenter',()=>on(seg,li,d)); li.addEventListener('pointerleave',()=>off(seg,li));
     if(o.onPick&&!d.other){ const pick=()=>{ hideTip(); o.onPick(d) }; [hit,li].forEach(x=>{ if(!x) return; x.style.cursor='pointer'; x.addEventListener('click',pick) }) }
   });
+  mo.run();
 }
 
 // Heatmap: o.rows/o.cols — подписи, o.values[row][col], o.rowsFull/o.colsFull — для подсказки
+// Клетки с ключом «строка|столбец»: цвет и положение перетекают, новые строки проявляются, ушедшие гаснут
 function heatChart(host,o,anim){
   const Wd=host.clientWidth, R=o.rows.length, C=o.cols.length; if(!R||!C) return;
   const lw=Math.min(Wd*.3,Math.max(...o.rows.map(r=>r.length))*6.8+12), gap=2;
   const cw=(Wd-lw)/C, ch=Math.max(18,Math.min(36,cw*.8)), top=2, Hd=top+R*ch+48;
+  const mo=morpher(host);
   const svg=sv('svg',{width:Wd,height:Hd,viewBox:`0 0 ${Wd} ${Hd}`,role:'img'},host);
+  morphSize(mo,svg,Wd,Hd);
   let max=0,total=0; o.values.forEach(r=>r.forEach(v=>{ total+=v; if(v>max) max=v }));
-  const col=t=>{ const c=t<.6?mix([22,44,82],[214,120,62],t/.6):mix([214,120,62],[255,228,156],(t-.6)/.4); return `rgb(${c.map(Math.round)})` };
-  o.rows.forEach((r,i)=>txt(svg,{x:lw-8,y:top+i*ch+ch/2+4,'text-anchor':'end',class:'lbl'},trunc(r,Math.floor((lw-8)/6.6))));
-  const every=Math.max(1,Math.ceil(C/Math.max(1,Math.floor((Wd-lw)/42))));
-  o.cols.forEach((c,j)=>{ if(j%every===0) txt(svg,{x:lw+j*cw+cw/2,y:top+R*ch+15,'text-anchor':'middle',class:'tick'},trunc(c,Math.max(3,Math.floor(cw*every/6.4)))) });
+  const colA=t=>t<.6?mix([22,44,82],[214,120,62],t/.6):mix([214,120,62],[255,228,156],(t-.6)/.4);
+  const col=t=>`rgb(${colA(t).map(Math.round)})`;
+  const cells=sv('g',{},svg), labels=sv('g',{},svg), every=Math.max(1,Math.ceil(C/Math.max(1,Math.floor((Wd-lw)/42))));
+  const putY=el=>p=>setA(el,{y:(p.y+ch/2+4).toFixed(2),opacity:p.o.toFixed(3)});
+  const putX=el=>p=>setA(el,{x:p.x.toFixed(2),opacity:p.o.toFixed(3)});
+  const rowT=s=>txt(labels,{x:lw-8,'text-anchor':'end',class:'lbl'},trunc(s,Math.floor((lw-8)/6.6)));
+  const colT=s=>txt(labels,{y:top+R*ch+15,'text-anchor':'middle',class:'tick'},trunc(s,Math.max(3,Math.floor(cw*every/6.4))));
+  o.rows.forEach((r,i)=>{ const y=top+i*ch; mo.add('r:'+r,{y,o:1,s:r},putY(rowT(r)),{y,o:0,s:r}) });
+  mo.gone('r:').forEach(([,p])=>{ const el=rowT(p.s); mo.exit(el,p,{...p,o:0},putY(el)) });
+  o.cols.forEach((c,j)=>{ if(j%every===0){ const x=lw+j*cw+cw/2; mo.add('k:'+c,{x,o:1,s:c},putX(colT(c)),{x,o:0,s:c}) } });
+  mo.gone('k:').forEach(([,p])=>{ const el=colT(p.s); mo.exit(el,p,{...p,o:0},putX(el)) });
+  const putC=el=>p=>setA(el,{x:p.x.toFixed(2),y:p.y.toFixed(2),width:Math.max(1,p.w).toFixed(2),height:Math.max(1,p.h).toFixed(2),fill:`rgb(${p.c.map(Math.round)})`,opacity:p.o.toFixed(3)});
   o.values.forEach((row,i)=>row.forEach((v,j)=>{
-    const cell=sv('rect',{x:lw+j*cw+gap/2,y:top+i*ch+gap/2,width:Math.max(1,cw-gap),height:ch-gap,rx:3,fill:col(max?v/max:0),class:'cell'+(anim?' fade':''),style:anim?`animation-delay:${j*22+i*12}ms`:''},svg);
+    const cell=sv('rect',{rx:3,class:'cell'+(anim?' fade':''),style:anim?`animation-delay:${j*22+i*12}ms`:''},cells);
+    const to={x:lw+j*cw+gap/2,y:top+i*ch+gap/2,w:Math.max(1,cw-gap),h:ch-gap,c:colA(max?v/max:0),o:1};
+    mo.add('h:'+o.rows[i]+'|'+o.cols[j],to,putC(cell),{...to,o:0});
     cell.addEventListener('pointerenter',()=>{ svg.classList.add('hl'); cell.classList.add('on') });
     cell.addEventListener('pointermove',e=>showTip((o.rowsFull||o.rows)[i]+' · '+(o.colsFull||o.cols)[j],[[o.valueLabel||L('kpi.revenue'),M(v),col(max?v/max:0)],[L('tt.share'),P(total?v/total:0),'transparent']],e));
     cell.addEventListener('pointerleave',()=>{ svg.classList.remove('hl'); cell.classList.remove('on'); hideTip() });
   }));
-  // легенда: шкала от меньшего к большему
-  const lg=Math.min(180,Wd-lw), ly=Hd-14, gid2=gradient(svg,'#000',false);
-  const g=svg.querySelector(gid2.slice(4,-1)); g.replaceChildren();
-  [0,.3,.6,.8,1].forEach(s=>sv('stop',{offset:s*100+'%','stop-color':col(s)},g));
-  const lx=Math.max(lw,58), lbw=Math.max(24,Math.min(lg,Wd-lx-60));
-  txt(svg,{x:lx-8,y:ly+4,'text-anchor':'end',class:'tick'},L('heat.less'));
-  sv('rect',{x:lx,y:ly-4,width:lbw,height:8,rx:4,fill:gid2},svg);
-  txt(svg,{x:lx+lbw+8,y:ly+4,class:'tick'},L('heat.more'));
+  mo.gone('h:').forEach(([,p])=>{ const el=sv('rect',{rx:3},cells); el.style.pointerEvents='none'; mo.exit(el,p,{...p,o:0},putC(el)) });
+  // легенда: шкала от меньшего к большему (едет вниз-вверх вместе с высотой карты)
+  const lg=Math.min(180,Wd-lw), gid2=gradient(svg,'#000',false);
+  const gg=svg.querySelector(gid2.slice(4,-1)); gg.replaceChildren();
+  [0,.3,.6,.8,1].forEach(s=>sv('stop',{offset:s*100+'%','stop-color':col(s)},gg));
+  const lx=Math.max(lw,58), lbw=Math.max(24,Math.min(lg,Wd-lx-60)), leg=sv('g',{},svg);
+  txt(leg,{x:lx-8,y:4,'text-anchor':'end',class:'tick'},L('heat.less'));
+  sv('rect',{x:lx,y:-4,width:lbw,height:8,rx:4,fill:gid2},leg);
+  txt(leg,{x:lx+lbw+8,y:4,class:'tick'},L('heat.more'));
+  mo.add('_leg',{y:Hd-14},p=>leg.setAttribute('transform',`translate(0,${p.y.toFixed(2)})`),null);
+  mo.run();
 }
 const KINDS={area:areaChart,bars:barChart,ring:ringChart,heat:heatChart};
-function mount(host,spec){ host.classList.add('chart'); host._spec=spec; drawChart(host,true) }
-function drawChart(host,anim){
+// mount: первый показ — анимация появления; повторный с новыми данными того же вида — плавный переход
+function mount(host,spec){
+  const morph=!still&&!!host._cur&&!!host._spec&&host._spec.kind===spec.kind&&host.clientWidth>0&&host.clientWidth===host._w;
+  host.classList.add('chart'); host._spec=spec; drawChart(host,!morph,morph);
+}
+function drawChart(host,anim,morph=false){
+  if(host._mraf){ cancelAnimationFrame(host._mraf); host._mraf=0 }
+  if(!morph) host._cur=null;          // без перехода: появление с нуля (anim) или мгновенно (смена ширины)
+  host._morph=morph;
   host.replaceChildren(); host._w=host.clientWidth;
   if(host._w) KINDS[host._spec.kind](host,host._spec,anim&&!still);
 }
+// забыть прошлое состояние графиков (смена языка или набора данных — это не «изменение данных», а новый показ)
+function chartsFresh(root=document){ root.querySelectorAll('.chart').forEach(h=>h._cur=null) }
 function refreshCharts(root,anim){
   root.querySelectorAll('.chart').forEach(h=>{ if(h._spec&&h.clientWidth&&(anim||h.clientWidth!==h._w)) drawChart(h,anim) });
 }
@@ -2225,7 +2418,7 @@ async function chartPng(host,title){
 });
 
 function setDataset(d,announce){
-  DS=d; resetFilters(); renderDashboard(); renderDsInfo();
+  DS=d; resetFilters(); chartsFresh(); renderDashboard(); renderDsInfo();
   if(announce) pushBot('loaded',{});
 }
 function renderDsInfo(){ $('dsInfo').textContent=L('ai.ds',{name:dsName(DS),n:DS.rows.length,usd:DS.fx.usd}) }
@@ -2783,7 +2976,7 @@ function setLang(l){
   if(lastCtx&&DS.demo){ const a=lastCtx.args||{}, tr=(dim,name)=>{ const i=DS.rows.findIndex(r=>r[dim]===name); return i<0?name:nd.rows[i][dim] };
     if(a.scope) a.scope={...a.scope,name:tr(a.scope.dim,a.scope.name)}; if(a.entity) a.entity={...a.entity,name:tr(a.entity.dim,a.entity.name)} }
   if(DS.demo){ FDIMS.forEach(k=>{ if(FLT[k]){ const i=DS.rows.findIndex(r=>r[k]===FLT[k]); if(i>=0) FLT[k]=nd.rows[i][k] } }); DS=nd }
-  renderDashboard(); renderDsInfo(); renderHint(); renderChips(); renderChat();
+  chartsFresh(); renderDashboard(); renderDsInfo(); renderHint(); renderChips(); renderChat();
   if(mode==='preview'&&focusP) fill(focusP);
   if(current==='home') draw();
   if(current!=='home') refreshCharts($(current),false);
