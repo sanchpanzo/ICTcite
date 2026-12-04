@@ -6,3 +6,6 @@ Desktop.ini
 .DS_Store
 *.bak
 node_modules/
+
+# original full-size AI images (web copies live in gallery/)
+images/
