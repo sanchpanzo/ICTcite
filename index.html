@@ -46,6 +46,7 @@
   #home{position:relative;z-index:1;width:min(1280px,100% - 40px);margin:0 auto;height:calc(100svh - 90px);min-height:520px;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:24px;pointer-events:none;transition:opacity .3s}
   .intro{align-self:center;pointer-events:auto}
   #stage{position:relative}
+  #pkeys{position:absolute;left:0;top:0;width:0;height:0}  /* вне сетки #home: не занимает ячейку */
   #pkeys button{position:fixed;left:0;top:0;transform:translate(-50%,-50%);border-radius:50%;border:0;background:transparent;pointer-events:none;opacity:0}
   #pkeys button:focus-visible{opacity:1;outline:2px solid var(--sun);outline-offset:5px;box-shadow:0 0 0 9px rgba(240,180,90,.18)}
   /* миниатюрная чёрная дыра на краю системы — вход на страницу 404 */
