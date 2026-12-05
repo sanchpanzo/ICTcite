@@ -109,22 +109,21 @@
   input.rng::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;background:#fff;border:0;box-shadow:0 0 0 3px rgba(240,180,90,.35)}
   input.rng::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:#fff;border:0;box-shadow:0 0 0 3px rgba(240,180,90,.35)}
   input.rng:focus-visible{outline:2px solid var(--sun);outline-offset:4px}
-  #dock{position:fixed;right:18px;bottom:18px;z-index:40;display:flex;align-items:center;gap:6px;padding:6px;border-radius:999px;background:rgba(12,26,52,.82);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid var(--line);box-shadow:0 10px 30px rgba(0,0,0,.35)}
-  #dock .play{width:40px;height:40px;border-radius:50%;border:0;background:var(--sun);color:#1c1405;display:grid;place-items:center;cursor:pointer;flex:none;position:relative}
-  #dock .play:focus-visible{outline:2px solid #fff;outline-offset:2px}
-  #dock .eq{display:flex;align-items:flex-end;gap:2px;height:16px}
-  #dock .eq i{width:3px;height:100%;background:currentColor;border-radius:1px;transform-origin:bottom;transform:scaleY(.3)}
-  #dock.on .eq i{animation:eq .9s ease-in-out infinite}
-  #dock.on .eq i:nth-child(2){animation-duration:.7s;animation-delay:-.3s}
-  #dock.on .eq i:nth-child(3){animation-duration:1.1s;animation-delay:-.5s}
-  #dock.on .eq i:nth-child(4){animation-duration:.8s;animation-delay:-.2s}
-  @keyframes eq{0%,100%{transform:scaleY(.3)}50%{transform:scaleY(1)}}
-  #dock .more{display:flex;align-items:center;gap:6px;max-width:0;overflow:hidden;opacity:0;transition:max-width .35s cubic-bezier(.2,.8,.2,1),opacity .25s ease}
-  #dock:hover .more,#dock:focus-within .more{max-width:200px;opacity:1}
-  #dock .more input{width:90px;margin-right:6px}
-  #dock .lbl{font:500 12px/1.2 "IBM Plex Sans",sans-serif;color:var(--muted);white-space:nowrap;padding-left:4px}
-  @media(max-width:760px){ #dock{right:12px;bottom:12px} #dock .more input,#dock .lbl{display:none} #dock:hover .more,#dock:focus-within .more{max-width:44px} }
-  @media(prefers-reduced-motion:reduce){ #dock.on .eq i{animation:none;transform:scaleY(.8)} }
+  /* музыка: круглая кнопка в правом нижнем углу стоит на месте; громкость — вертикальная шкала над ней */
+  #dock{position:fixed;right:18px;bottom:18px;z-index:40;width:52px;height:52px}
+  #dock .play{width:52px;height:52px;border-radius:50%;border:0;background:var(--sun);color:#1c1405;display:grid;place-items:center;cursor:pointer;padding:0;
+    box-shadow:0 8px 24px rgba(0,0,0,.45),inset 0 0 0 1px rgba(255,255,255,.12);transition:background-color .2s,box-shadow .2s}
+  #dock .play:hover{background:#f6c57a;box-shadow:0 8px 24px rgba(0,0,0,.45),0 0 0 6px rgba(240,180,90,.18)}
+  #dock .play:focus-visible{outline:2px solid #fff;outline-offset:3px}
+  #dock .play svg{width:24px;height:24px;fill:currentColor}
+  #dock .vol{position:absolute;left:50%;bottom:100%;width:46px;margin-left:-23px;padding-bottom:10px;opacity:0;visibility:hidden;transition:opacity .2s ease,visibility 0s .2s}
+  #dock:hover .vol,#dock:focus-within .vol,#dock.open .vol{opacity:1;visibility:visible;transition:opacity .2s ease}
+  #dock .volbox{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 0 6px;border-radius:23px;background:rgba(12,26,52,.9);
+    backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid var(--line);box-shadow:0 10px 30px rgba(0,0,0,.35)}
+  #dock .vtrack{position:relative;width:46px;height:116px}
+  #dock .vtrack input{position:absolute;left:50%;top:50%;width:104px;transform:translate(-50%,-50%) rotate(-90deg)}
+  #dock .vpct{font:500 11px/1 "IBM Plex Sans",sans-serif;color:var(--muted);font-variant-numeric:tabular-nums}
+  @media(max-width:760px){ #dock{right:12px;bottom:12px} }
   /* О проекте / Контакты */
   .card.topic{margin-bottom:16px;border-color:rgba(240,180,90,.35);background:linear-gradient(135deg,rgba(240,180,90,.1),transparent 60%),var(--panel)}
   .card.topic .dir{color:var(--muted);font-size:14px;margin:0 0 6px}
@@ -797,8 +796,12 @@ try{ const t=+sessionStorage.getItem('bh-emerge'); if(t&&Date.now()-t<20000) doc
 
 <div id="tip" hidden></div>
 <div id="dock" role="group" data-i18n-aria="mu.dock">
-  <button class="play mplay" type="button"><span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span></button>
-  <div class="more"><span class="lbl" data-i18n="mu.short"></span><button class="ibtn mmute" type="button"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path class="i-wave" d="M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path class="i-mute" d="M16 9.5l5 5M21 9.5l-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" style="display:none"/></svg></button><input class="rng mvolr" type="range" min="0" max="100" step="1" value="50" data-i18n-aria="mu.vol"></div>
+  <div class="vol"><div class="volbox">
+    <span class="vpct" aria-hidden="true">50%</span>
+    <div class="vtrack"><input class="rng mvolr" type="range" min="0" max="100" step="1" value="50" data-i18n-aria="mu.vol"></div>
+    <button class="ibtn mmute" type="button"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path class="i-wave" d="M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path class="i-mute" d="M16 9.5l5 5M21 9.5l-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" style="display:none"/></svg></button>
+  </div></div>
+  <button class="play mplay" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-play" d="M8 5.5v13a.8.8 0 0 0 1.2.7l10.4-6.5a.8.8 0 0 0 0-1.4L9.2 4.8A.8.8 0 0 0 8 5.5z"/><path class="i-pause" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" style="display:none"/></svg></button>
 </div>
 
 <script src="blackhole.js"></script>
@@ -3412,6 +3415,7 @@ var music=(()=>{
     $$('.mmute').forEach(b=>{ const off=muted||vol===0; b.setAttribute('aria-label',L(off?'mu.unmute':'mu.mute'));
       b.querySelector('.i-wave').style.display=off?'none':''; b.querySelector('.i-mute').style.display=off?'':'none' });
     $$('.mvolr').forEach(r=>{ const v=Math.round((muted?0:vol)*100); r.value=v; r.style.setProperty('--p',v+'%') });
+    $('dock').querySelector('.vpct').textContent=Math.round((muted?0:vol)*100)+'%';
     time();
   }
   function time(){
@@ -3440,6 +3444,9 @@ var music=(()=>{
   const kickViz=()=>{ if(!vizRaf&&current==='media') vizRaf=requestAnimationFrame(drawViz) };
   // элементы управления
   $$('.mplay').forEach(b=>b.addEventListener('click',e=>{ e.stopPropagation(); toggle() }));
+  // на телефоне нет наведения: после касания кнопки шкала громкости открывается, касание мимо — закрывает
+  addEventListener('pointerdown',e=>{ const d=$('dock'), inside=d.contains(e.target);
+    if(e.pointerType!=='mouse') d.classList.toggle('open',inside); else if(!inside) d.classList.remove('open') },true);
   $$('.mmute').forEach(b=>b.addEventListener('click',()=>{
     if(muted||vol===0){ muted=false; if(vol===0) vol=.5 } else muted=true;
     store.set('music.mute',muted?'1':'0'); store.set('music.vol',vol); if(want) fadeTo(level()); sync() }));
