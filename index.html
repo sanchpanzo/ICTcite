@@ -1767,7 +1767,10 @@ function openPage(p){ // → страница раздела
   hover=null; F.classList.remove('on');
   const from=(mode==='preview'&&focusP===p)?{p}:ORB;
   mode='fly'; document.body.classList.add('preview'); $('home').style.opacity=0;
-  go(from,{p,big:true},from===ORB?1.1:.8,()=>{ idle(); show(p.id) });
+  go(from,{p,big:true},from===ORB?1.1:.8,()=>{ idle();
+    if(location.hash.slice(1)===p.id) show(p.id);
+    else{ $('home').style.opacity=1; F.classList.remove('on') } // адрес успел смениться во время полёта — остаёмся на орбите
+  });
 }
 
 // Неизвестный раздел (#что-то): страница 404 открывается поверх сайта во фрейме,
@@ -1788,11 +1791,13 @@ function route(){
   const id=location.hash.slice(1)||'home', p=byId(id);
   if(!validRoute(id)){ show404(); return }
   hide404();
+  // камера ещё летит — переход выполним, когда она долетит (иначе запрос терялся, и орбита оставалась «погасшей»)
+  if(current==='home'&&mode==='fly'){ reroute=true; return }
   if(p){
     if(current!=='home') show(id);
-    else if(mode==='orbit'||mode==='preview') openPage(p);
+    else openPage(p);
   }else{ // возврат на орбиту
-    if(current==='home'&&mode!=='orbit') return;
+    if(current==='home'&&mode==='preview') return;
     const from=byId(current);
     F.classList.remove('on'); idle();
     $('home').style.opacity=1; show('home'); layout();
@@ -1802,6 +1807,7 @@ function route(){
 }
 
 let last=performance.now(), warpOn=false;
+var reroute=false; // переход, запрошенный во время полёта камеры
 function loop(now){
   if(lost) return;               // поверх открыта страница 404 — орбиты на паузе (продолжатся в hide404)
   const dt=Math.max(0,Math.min((now-last)/1000,.05)); last=now;
@@ -1819,7 +1825,7 @@ function loop(now){
     });
     if(cam.t<1){
       cam.t=Math.min(1,cam.t+dt/cam.dur);
-      if(cam.t>=1){ const f=cam.done; cam.done=null; cam.a=cam.b; if(f) f() }
+      if(cam.t>=1){ const f=cam.done; cam.done=null; cam.a=cam.b; if(f) f(); if(reroute&&mode!=='fly'){ reroute=false; route() } }
     }
     const warp=cam.t<1?Math.sin(cam.t*Math.PI):0;
     if(warp>.001||warpOn){ renderStars(warp); warpOn=warp>.001 }
