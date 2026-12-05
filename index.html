@@ -482,6 +482,7 @@
   @media(max-width:880px){
     #home{grid-template-columns:1fr;grid-template-rows:auto minmax(320px,1fr);height:auto;min-height:calc(100svh - 130px)}
     .intro{padding-top:24px}.lead{font-size:16px;margin-bottom:16px}
+    #home{padding-bottom:64px}   /* место под кнопкой музыки внизу справа — не перекрывает планеты и подписи */
     .head canvas{width:90px;height:90px}
     .dash{grid-template-columns:minmax(0,1fr)}
   }
@@ -510,6 +511,14 @@
   @media(max-width:360px){
     .logo{font-size:20px}
     .lang button{padding:6px 8px}
+  }
+  /* невысокий телефон (например, 375×667): плотнее текст, чтобы вся система помещалась на первом экране */
+  @media(max-width:880px) and (max-height:760px) and (orientation:portrait){
+    #home{grid-template-rows:auto minmax(250px,1fr);gap:12px;padding-bottom:58px}
+    .intro{padding-top:14px}
+    h1{font-size:clamp(28px,8vw,36px);margin-bottom:10px}
+    .lead{font-size:14.5px;line-height:1.5;margin-bottom:14px}
+    .intro .btn{padding:10px 20px}
   }
   @media(max-height:520px) and (orientation:landscape){
     #home{min-height:auto;height:auto;grid-template-columns:minmax(0,5fr) minmax(0,6fr);grid-template-rows:none}
@@ -1504,7 +1513,7 @@ const byId=id=>planets.find(p=>p.id===id);
 const TILT=-.2;                      // наклон орбит (рад)
 const ORBIT=[0,.16,.33,.49,.74,1];   // положение орбит между min и max радиусом
 
-let ctx,W,H,cx,cy,time=0,hover=null;
+let ctx,W,H,cx,cy,time=0,hover=null,stageTop=0;
 // камера: mode = orbit (общий вид) | preview (приближенная планета) | fly (идёт перелёт)
 const ORB={p:null};
 let mode='orbit',focusP=null,cam={a:ORB,b:ORB,t:1,dur:1,done:null};
@@ -1549,8 +1558,10 @@ function renderStars(warp){
 
 function layout(){
   if($('home').hidden) return;
-  const b=$('stage').getBoundingClientRect(), top=b.top+scrollY;
-  const w=b.width, h=Math.min(b.height,innerHeight-Math.max(top,0));
+  // холст системы закреплён на экране (position:fixed), поэтому всё считается в координатах окна;
+  // при прокрутке система сдвигается вместе со страницей (см. stageTop ниже)
+  const b=$('stage').getBoundingClientRect(), top=b.top; stageTop=top;
+  const w=b.width, h=Math.min(b.height,innerHeight);
   cx=b.left+w/2; cy=top+Math.max(h,300)/2;
   const k=Math.min(1,w/640), cT=Math.cos(TILT), sT=Math.sin(TILT), sq0=w<500?1:.78;
   const maxR=(w/2-44*k-8)/Math.hypot(cT,sq0*sT);
@@ -3580,6 +3591,10 @@ if(location.hash){ const h=location.hash.slice(1);
   if(!validRoute(h)) show404(); // неизвестный раздел — 404 без смены адреса
   else show(h) }
 document.fonts.ready.then(()=>{layout()});
+// главная длиннее окна (узкий экран): при прокрутке система едет вместе с текстом, а не стоит на месте
+addEventListener('scroll',()=>{ if(current!=='home'||$('home').hidden) return; const t=$('stage').getBoundingClientRect().top; if(t!==stageTop){ cy+=t-stageTop; stageTop=t; draw() } },{passive:true});
+// высота текста меняется (шрифты загрузились, сменился язык) — пересчитываем сцену
+if(window.ResizeObserver) new ResizeObserver(()=>{ if(current==='home'&&mode==='orbit') layout() }).observe($('stage'));
 requestAnimationFrame(loop);
 // ---------- выход из чёрной дыры: главная проступает из темноты ----------
 // Темнота раскрывается «зрачком» от Солнца, звёзды сначала тянутся штрихами (как после прыжка),
