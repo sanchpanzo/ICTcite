@@ -181,6 +181,24 @@
   .vid{width:100%;aspect-ratio:16/10;border-radius:4px;margin-bottom:12px;background:#0b1a36;display:block}
   #media .grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));align-items:stretch}
   #videoCard .vid,#musicCard .viz{aspect-ratio:16/9}
+  /* видео: карточка видна сразу (кадр из ролика + прогресс), сам ролик показывается только когда скачан целиком */
+  #videoCard .vbox{position:relative;aspect-ratio:16/9;border-radius:4px;overflow:hidden;margin-bottom:12px;background:#0b1a36 url(video/poster.jpg) center/cover}
+  #videoCard .vbox .vid{position:absolute;inset:0;width:100%;height:100%;margin:0;aspect-ratio:auto;opacity:0;transition:opacity .5s ease}
+  #videoCard.ready .vbox .vid{opacity:1}
+  .vload{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;gap:8px;padding:16px 18px;
+    background:linear-gradient(to top,rgba(5,12,26,.94),rgba(5,12,26,.6) 55%,rgba(5,12,26,.3));transition:opacity .4s ease,visibility 0s .4s}
+  #videoCard.ready .vload{opacity:0;visibility:hidden}
+  .vl-top{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+  .vl-pct{font:400 32px/1 var(--display);color:#fff;font-variant-numeric:tabular-nums}
+  .vl-eta{font:500 13px/1.3 "IBM Plex Sans",sans-serif;color:var(--sun);text-align:right}
+  #videoCard.failed .vl-eta{color:#f0a090}
+  .vl-bar{height:6px;border-radius:3px;background:rgba(159,176,203,.25);overflow:hidden}
+  .vl-bar i{display:block;height:100%;width:0;border-radius:3px;background:linear-gradient(90deg,#e0993f,var(--sun),#ffd894);transition:width .3s linear}
+  .vl-bar.ind i{width:30%;animation:vind 1.3s ease-in-out infinite}
+  @keyframes vind{from{transform:translateX(-100%)}to{transform:translateX(340%)}}
+  .vl-sub{display:flex;justify-content:space-between;gap:8px;font:400 12px/1.3 "IBM Plex Sans",sans-serif;color:var(--muted);font-variant-numeric:tabular-nums;min-height:16px}
+  .vl-retry{align-self:flex-start;padding:7px 14px;font-size:13px}
+  @media(prefers-reduced-motion:reduce){ .vl-bar.ind i{animation:none;width:100%;opacity:.5} .vl-bar i,.vload,#videoCard .vbox .vid{transition:none} }
   /* галерея: картинка, под ней — промпт, по клику — просмотр крупно */
   .ggrid{grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px}
   .gcard{margin:0;background:var(--panel);border:1px solid var(--line);border-radius:8px;overflow:hidden;display:flex;flex-direction:column;min-width:0;transition:border-color .25s,transform .25s}
@@ -669,7 +687,18 @@ try{ const t=+sessionStorage.getItem('bh-emerge'); if(t&&Date.now()-t<20000) doc
   <a class="back" href="#home" data-i18n="back"></a>
   <div class="head"><div><h2 data-i18n="pl.media"></h2><p class="lead" data-i18n="md.lead"></p></div><canvas></canvas></div>
   <div class="grid">
-    <article class="card" id="videoCard" hidden><video class="vid" controls preload="metadata" playsinline poster="gallery/1-sm.jpg"><source data-src="video/demo.mp4" type="video/mp4"></video><h3 data-i18n="md.v.h"></h3><p data-i18n="md.v.p"></p></article>
+    <article class="card" id="videoCard" data-src="video/demo.mp4">
+      <div class="vbox">
+        <video class="vid" controls preload="none" playsinline poster="video/poster.jpg" hidden></video>
+        <div class="vload" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-i18n-aria="md.v.loading">
+          <div class="vl-top"><span class="vl-pct">0%</span><span class="vl-eta" data-i18n="md.v.wait"></span></div>
+          <div class="vl-bar"><i></i></div>
+          <div class="vl-sub"><span class="vl-mb"></span><span class="vl-spd"></span></div>
+          <button class="btn vl-retry" type="button" hidden data-i18n="md.v.retry"></button>
+        </div>
+      </div>
+      <h3 data-i18n="md.v.h"></h3><p data-i18n="md.v.p"></p>
+    </article>
     <article class="card" id="musicCard">
       <div class="viz" id="viz"><canvas aria-hidden="true"></canvas><button class="big mplay" type="button"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path class="i-play" d="M8 5.5v13a.8.8 0 0 0 1.2.7l10.4-6.5a.8.8 0 0 0 0-1.4L9.2 4.8A.8.8 0 0 0 8 5.5z"/><path class="i-pause" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" style="display:none"/></svg></button></div>
       <h3 data-i18n="mu.h"></h3><p data-i18n="mu.p"></p>
@@ -982,6 +1011,18 @@ const DICT={
   'chip.advice':['Что улучшить?','Нені жақсартуға болады?','What to improve?'],
   'md.video':['Видео','Бейне','Video'],
   'md.v.h':['Промо-ролик платформы','Платформаның промо-ролигі','Platform promo video'],
+  'md.v.loading':['Загрузка видео','Бейне жүктелуде','Loading video'],
+  'md.v.wait':['Подготовка…','Дайындалуда…','Preparing…'],
+  'md.v.est':['Оцениваем время…','Уақыт есептелуде…','Estimating time…'],
+  'md.v.eta':['Осталось ≈ {t}','Қалды ≈ {t}','≈ {t} left'],
+  'md.v.of':['{a} из {b} МБ','{a} / {b} МБ','{a} of {b} MB'],
+  'md.v.mb':['{a} МБ загружено','{a} МБ жүктелді','{a} MB loaded'],
+  'md.v.mbs':['{a} МБ/с','{a} МБ/с','{a} MB/s'],
+  'md.v.prep':['Почти готово…','Дерлік дайын…','Almost ready…'],
+  'md.v.err':['Не удалось загрузить видео','Бейнені жүктеу мүмкін болмады','Couldn’t load the video'],
+  'md.v.retry':['Повторить','Қайталау','Try again'],
+  'u.sec':['с','с','s'],
+  'u.min':['мин','мин','min'],
   'mu.h':['Фоновая музыка','Фондық музыка','Background music'],
   'mu.p':['Играет на всех страницах сайта. Управлять ею можно и здесь, и кнопкой в правом нижнем углу.','Сайттың барлық бетінде ойнайды. Оны осы жерден де, оң жақ төменгі бұрыштағы батырмамен де басқаруға болады.','Plays across every page of the site. Control it here or with the button in the bottom-right corner.'],
   'mu.short':['Фоновая музыка','Фондық музыка','Background music'],
@@ -3341,13 +3382,63 @@ const feedback=(()=>{
   count(); render();
   return {render,count};
 })();
-// видео на странице «Медиа» показывается, только если файл video/demo.mp4 действительно есть
-// (проверяется при первом открытии страницы, а не при каждой загрузке сайта)
+// ВИДЕО на странице «Медиа»: карточка видна сразу, ролик скачивается целиком с индикатором
+// (проценты, мегабайты, скорость, оставшееся время) и показывается, только когда загружен полностью.
+// Скачивание начинается при первом открытии страницы, после того как блоки уже нарисованы.
 function videoCheck(){ const card=$('videoCard'); if(!card||card.dataset.tried) return; card.dataset.tried=1;
-  const v=card.querySelector('video'), s=v.querySelector('source');
-  v.addEventListener('loadedmetadata',()=>{ card.hidden=false },{once:true});
-  s.addEventListener('error',()=>card.remove(),{once:true});
-  s.src=s.dataset.src; v.load(); }
+  requestAnimationFrame(()=>setTimeout(()=>videoLoad(card),120)); }
+async function videoLoad(card){
+  const v=card.querySelector('video'), box=card.querySelector('.vload'), q=c=>box.querySelector(c);
+  const pct=q('.vl-pct'), eta=q('.vl-eta'), bar=q('.vl-bar'), fill=bar.firstElementChild, mb=q('.vl-mb'), spd=q('.vl-spd'), retry=q('.vl-retry');
+  const url=card.dataset.src;
+  const MB=b=>(b/1048576).toLocaleString(NLOC[lang],{minimumFractionDigits:1,maximumFractionDigits:1});
+  const T=sec=>{ sec=Math.max(1,Math.ceil(sec)); return sec<60?sec+' '+L('u.sec'):Math.floor(sec/60)+' '+L('u.min')+' '+String(sec%60).padStart(2,'0')+' '+L('u.sec') };
+  const say=(el,k,p)=>{ el.removeAttribute('data-i18n'); el.textContent=k?L(k,p):'' };
+  let got=0, total=0, rate=0;
+  function paint(){
+    const p=total?Math.min(100,Math.floor(got/total*100)):0;
+    pct.textContent=total?p+'%':MB(got)+' '+(lang==='en'?'MB':'МБ');
+    fill.style.width=p+'%'; box.setAttribute('aria-valuenow',p);
+    say(mb,total?'md.v.of':'md.v.mb',{a:MB(got),b:MB(total)});
+    say(spd,rate?'md.v.mbs':'',{a:MB(rate)});
+    if(total&&got>=total) say(eta,'md.v.prep'); else if(!rate) say(eta,'md.v.est'); else if(total) say(eta,'md.v.eta',{t:T((total-got)/rate)}); else say(eta,'');
+  }
+  function fail(){
+    card.classList.add('failed'); bar.classList.remove('ind');
+    eta.dataset.i18n='md.v.err'; eta.textContent=L('md.v.err'); retry.hidden=false;
+  }
+  function show(src){
+    v.addEventListener('loadeddata',()=>{ v.hidden=false; requestAnimationFrame(()=>card.classList.add('ready')) },{once:true});
+    v.addEventListener('error',fail,{once:true});
+    v.preload='auto'; v.src=src; v.load();
+  }
+  card.classList.remove('failed','ready'); retry.hidden=true; retry.onclick=()=>videoLoad(card);
+  pct.textContent='0%'; fill.style.width='0'; eta.dataset.i18n='md.v.wait'; eta.textContent=L('md.v.wait'); mb.textContent=spd.textContent='';
+  // открыт как файл с диска — fetch не работает: показываем, когда браузер сам накопит видео
+  if(location.protocol==='file:'||!window.ReadableStream){
+    bar.classList.add('ind');
+    v.addEventListener('progress',()=>{ if(v.duration&&v.buffered.length){ total=1; got=v.buffered.end(v.buffered.length-1)/v.duration; paint(); say(mb,''); } });
+    v.addEventListener('canplaythrough',()=>{ v.hidden=false; card.classList.add('ready') },{once:true});
+    v.addEventListener('error',fail,{once:true}); v.preload='auto'; v.src=url; v.load(); return;
+  }
+  try{
+    const res=await fetch(url);
+    if(res.status===404){ card.remove(); return }       // ролика нет — карточку не показываем
+    if(!res.ok||!res.body) throw new Error('HTTP '+res.status);
+    total=+res.headers.get('content-length')||0; bar.classList.toggle('ind',!total);
+    const rd=res.body.getReader(), parts=[]; let t1=performance.now(), b1=0;
+    paint();
+    for(;;){
+      const {done,value}=await rd.read(); if(done) break;
+      parts.push(value); got+=value.length;
+      const now=performance.now();
+      if(now-t1>=400){ const inst=(got-b1)/((now-t1)/1000); rate=rate?rate*.75+inst*.25:inst; t1=now; b1=got; paint() } // скорость сглаживается
+    }
+    if(total&&got<total) throw new Error('incomplete');
+    total=total||got; paint();
+    show(URL.createObjectURL(new Blob(parts,{type:'video/mp4'})));
+  }catch(e){ fail() }
+}
 
 // =====================================================================
 // ГАЛЕРЕЯ: копирование промпта, просмотр крупно (стрелки ← →, Esc, свайп)
