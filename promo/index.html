@@ -293,14 +293,14 @@ function dashboard(t){
   const rx=1245,ry=370,rw=540,rh=255, k2=eo(seg(t,14,14.6));
   if(panel(rx,ry,rw,rh,k2)){
     text('Каналы продаж',rx+30,ry+48,`600 26px ${SANS}`,TEXT);
-    const cx=rx+120, cy=ry+150, R1=78, R0=50; let a=-Math.PI/2; const sw=eio(seg(t,15.6,17));
+    const cx=rx+105, cy=ry+150, R1=74, R0=48; let a=-Math.PI/2; const sw=eio(seg(t,15.6,17));
     RING.forEach(([lab,s0,s1],i)=>{
       const s=lerp(s0,s1,m), a1=a+s*6.283*sw;
       if(a1>a+.01){ g.fillStyle=PAL[i]; g.beginPath(); g.arc(cx,cy,R1,a+.02,a1-.02); g.arc(cx,cy,R0,a1-.02,a+.02,true); g.closePath(); g.fill() }
       a+=s*6.283*sw;
       const ly=ry+100+i*38, lk=seg(t,15.8+i*.15,16.2+i*.15);
-      g.globalAlpha=lk; g.fillStyle=PAL[i]; g.fillRect(rx+250,ly-12,14,14);
-      text(lab,rx+276,ly,`400 20px ${SANS}`,TEXT,'left',lk); text(Math.round(s*100)+' %',rx+rw-30,ly,`500 20px ${SANS}`,MUTED,'right',lk);
+      g.globalAlpha=lk; g.fillStyle=PAL[i]; g.fillRect(rx+204,ly-12,14,14);
+      text(lab,rx+228,ly,`400 19px ${SANS}`,TEXT,'left',lk); text(Math.round(s*100)+' %',rx+rw-26,ly,`500 19px ${SANS}`,MUTED,'right',lk);
       g.globalAlpha=1;
     });
     g.restore();
@@ -514,7 +514,7 @@ function stopAudio(){ nodes.forEach(n=>{ try{ n.stop() }catch{} }); nodes=[] }
 // =====================================================================
 // ПОКАЗ, ПЕРЕМОТКА, ЗАПИСЬ
 // =====================================================================
-let playing=false, T0=0, raf=0, recorder=null;
+let playing=false, T0=0, raf=0, recorder=null, recCopy=null;
 const stage=$('stage'), scrub=$('scrub'), timeEl=$('time'), status=$('status');
 const showTime=t=>{ timeEl.textContent=t.toFixed(1)+' / 30.0 с'; scrub.value=Math.round(t*1000) };
 async function play(){
@@ -523,7 +523,7 @@ async function play(){
   T0=ac.currentTime+.15; schedule(T0);
   playing=true; stage.classList.add('playing'); $('play').textContent='■ Стоп';
   cancelAnimationFrame(raf);
-  const loop=()=>{ if(!playing) return; const t=ac.currentTime-T0; render(Math.max(0,t)); showTime(clamp(t,0,DUR));
+  const loop=()=>{ if(!playing) return; const t=ac.currentTime-T0; render(Math.max(0,t)); if(recCopy) recCopy(); showTime(clamp(t,0,DUR));
     if(t>=DUR){ finish(); return } raf=requestAnimationFrame(loop) };
   raf=requestAnimationFrame(loop);
   return new Promise(res=>{ finish.res=res });
@@ -545,14 +545,19 @@ async function record(){
   if(playing||!window.MediaRecorder){ status.textContent='Запись не поддерживается этим браузером.'; return }
   await audioInit(); if(ac.state==='suspended') await ac.resume();
   const type=pickType(), ext=type.startsWith('video/mp4')?'mp4':'webm';
-  const stream=new MediaStream([...cv.captureStream(60).getVideoTracks(),...recDest.stream.getAudioTracks()]);
-  recorder=new MediaRecorder(stream,{mimeType:type,videoBitsPerSecond:6e6,audioBitsPerSecond:192e3});
+  // для сайта пишем 1280×720, 30 кадров/с (файл в 4–5 раз меньше); ?hd — полный 1920×1080, 60 кадров/с
+  const hd=new URLSearchParams(location.search).has('hd'), RW=hd?1920:1280, RH=hd?1080:720, FPS=hd?60:30;
+  const rc=document.createElement('canvas'); rc.width=RW; rc.height=RH; const rg=rc.getContext('2d'); rg.imageSmoothingQuality='high';
+  recCopy=()=>rg.drawImage(cv,0,0,RW,RH); recCopy();
+  const stream=new MediaStream([...rc.captureStream(FPS).getVideoTracks(),...recDest.stream.getAudioTracks()]);
+  recorder=new MediaRecorder(stream,{mimeType:type,videoBitsPerSecond:hd?6e6:1.6e6,audioBitsPerSecond:128e3});
   const chunks=[]; recorder.ondataavailable=e=>e.data.size&&chunks.push(e.data);
   const done=new Promise(res=>recorder.onstop=res);
   $('rec').disabled=true; status.textContent='Идёт запись… (30 секунд, не переключайте вкладку)';
   render(0); recorder.start(250);
   await play();
   await done;
+  recCopy=null;
   const blob=new Blob(chunks,{type:type.split(';')[0]});
   window.lastVideo={blob,ext};
   const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='orbita-promo.'+ext; a.textContent='⬇ Скачать видео ('+(blob.size/1048576).toFixed(1)+' МБ, '+ext.toUpperCase()+')';
