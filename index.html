@@ -172,7 +172,7 @@
   .fblist li{border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:rgba(8,21,43,.4);animation:fade .4s ease-out both}
   .fblist .meta{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:12px;color:var(--muted);margin-bottom:6px}
   .fblist .meta b{color:var(--text);font-weight:600}
-  .fblist .meta .st{color:var(--sun);letter-spacing:1px}
+  .fblist .meta .rated{color:var(--sun);letter-spacing:1px} /* не .st — этот класс занят состояниями зоны загрузки */
   .fblist .meta .acts{margin-left:auto;display:flex;gap:6px}
   .fblist .meta button,.fblist .meta a{font:500 12px/1 "IBM Plex Sans",sans-serif;color:var(--muted);background:transparent;border:1px solid var(--line);border-radius:4px;padding:5px 8px;cursor:pointer;text-decoration:none}
   .fblist .meta button:hover,.fblist .meta a:hover{color:var(--sun);border-color:var(--sun)}
@@ -491,10 +491,15 @@
     .hright{display:contents}
     .lang{margin-left:auto}
     .menu{display:grid}
-    nav{display:none;order:3;width:100%;flex-direction:column;gap:0}
-    header.open nav{display:flex}
+    /* открытое меню — выпадающая панель поверх страницы: не сдвигает контент (на главной текст уезжал под планеты) */
+    nav{display:none;position:absolute;top:calc(100% + 8px);left:0;right:0;z-index:5;flex-direction:column;gap:0;padding:4px 16px;
+      background:#0b1a33;border:1px solid var(--line);border-radius:14px;box-shadow:0 18px 40px rgba(0,0,0,.45)}
+    header.open nav{display:flex;animation:menuIn .18s ease-out}
     nav a{padding:12px 2px;border-top:1px solid var(--line);font-size:16px}
+    nav a:first-child{border-top:0}
   }
+  @keyframes menuIn{from{opacity:0;transform:translateY(-6px)}}
+  @media(prefers-reduced-motion:reduce){header.open nav{animation:none}}
   @media(max-width:760px){
     .actions .btn{flex:1 1 auto;text-align:center}
     .drop{grid-template-columns:auto 1fr;padding:16px}
@@ -1081,7 +1086,7 @@ const DICT={
   'ab.how.1':["Lovable (No-Code + ИИ) — каркас сайта: структура, разделы, первый дизайн.","Lovable (No-Code + ЖИ) — сайт қаңқасы: құрылымы, бөлімдері, алғашқы дизайны.","Lovable (No-Code + AI): the site skeleton, i.e. structure, sections and the first design."],
   'ab.how.2':["Claude Code (ИИ) — код перенесён сюда: логика, разбор файлов, графики, фильтры, ассистент, страница 404, исправление ошибок.","Claude Code (ЖИ) — код осында көшірілді: логика, файлдарды талдау, графиктер, сүзгілер, көмекші, 404 беті, қателерді түзету.","Claude Code (AI): the code was moved here for the logic, file parsing, charts, filters, assistant, 404 page and bug fixes."],
   'ab.how.3':["Нейросеть для изображений — иллюстрации галереи (промпты указаны под каждой).","Суреттерге арналған нейрожелі — галерея суреттері (промпттары әрқайсысының астында).","An AI image generator: the gallery illustrations (each prompt is shown under its image)."],
-  'ab.how.4':["Тестирование — 71 автотест, ручная проверка на компьютере и телефоне.","Тестілеу — 71 автотест, компьютер мен телефонда қолмен тексеру.","Testing: 71 automated tests plus manual checks on desktop and phone."],
+  'ab.how.4':["Тестирование — 73 автотеста, ручная проверка на компьютере и телефоне.","Тестілеу — 73 автотест, компьютер мен телефонда қолмен тексеру.","Testing: 73 automated tests plus manual checks on desktop and phone."],
   'ab.how.5':["Публикация — GitHub Pages.","Жариялау — GitHub Pages.","Publishing: GitHub Pages."],
   'ab.tech.p':["HTML, CSS, JavaScript, Canvas, SVG и WebGL — без сторонних библиотек. Курс валют — open.er-api.com.","HTML, CSS, JavaScript, Canvas, SVG және WebGL — бөгде кітапханаларсыз. Валюта бағамы — open.er-api.com.","HTML, CSS, JavaScript, Canvas, SVG and WebGL with no third-party libraries. Exchange rates: open.er-api.com."],
   'ab.team.h':["Команда и вклад","Команда және үлес","Team and contributions"],
@@ -2914,7 +2919,7 @@ ru:{
   trend:f=>[`Лучший ${f.day?'день':'месяц'} — **${f.best.full}** (${M(f.best.v)}), самый слабый — **${f.worst.full}** (${M(f.worst.v)}).`,`В среднем — ${M(f.avg)} ${f.day?'в день':'в месяц'}.`],
   dims:{category:'Категории',region:'Регионы',channel:'Каналы',product:'Товары'},
   dimOne:{category:'категория',region:'регион',channel:'канал',product:'товар'},
-  dim:f=>[`${ANS.ru.dims[f.dim]} по выручке: лидирует **${f.a.name}** — ${M(f.a.rev)} (${P(f.aS)}).`,
+  dim:f=>f.n<2?[`В выборке только ${f.dim==='category'?'одна категория':'один '+ANS.ru.dimOne[f.dim]} — **${f.a.name}**: ${M(f.a.rev)}.`]:[`${ANS.ru.dims[f.dim]} по выручке: лидирует **${f.a.name}** — ${M(f.a.rev)} (${P(f.aS)}).`,
     f.n>1&&`Слабее всего — **${f.z.name}**: ${P(f.zS)} выручки, лидер впереди в ${N1(f.ratio)} раза.`,
     f.aS>=.4?'Больше 40% выручки зависит от одного направления — это риск концентрации.':'Структура сбалансирована: ни у кого нет больше 40% выручки.'],
   chanAov:f=>`Самый высокий средний чек — в канале **${f.name}**: ${M(f.aov)}.`,
@@ -2962,7 +2967,7 @@ kk:{
   trend:f=>[`Ең үздік ${f.day?'күн':'ай'} — **${f.best.full}** (${M(f.best.v)}), ең әлсізі — **${f.worst.full}** (${M(f.worst.v)}).`,`Орташа есеппен ${f.day?'күніне':'айына'} ${M(f.avg)}.`],
   dims:{category:'Санаттар',region:'Өңірлер',channel:'Арналар',product:'Тауарлар'},
   dimOne:{category:'санат',region:'өңір',channel:'арна',product:'тауар'},
-  dim:f=>[`${ANS.kk.dims[f.dim]} түсім бойынша: көшбасшы — **${f.a.name}**, ${M(f.a.rev)} (${P(f.aS)}).`,
+  dim:f=>f.n<2?[`Деректерде бір ғана ${ANS.kk.dimOne[f.dim]} бар — **${f.a.name}**: ${M(f.a.rev)}.`]:[`${ANS.kk.dims[f.dim]} түсім бойынша: көшбасшы — **${f.a.name}**, ${M(f.a.rev)} (${P(f.aS)}).`,
     f.n>1&&`Ең әлсізі — **${f.z.name}**: түсімнің ${P(f.zS)}, көшбасшы одан ${N1(f.ratio)} есе алда.`,
     f.aS>=.4?'Түсімнің 40%-дан астамы бір бағытқа тәуелді — бұл шоғырлану тәуекелі.':'Құрылым теңгерімді: ешқайсысы түсімнің 40%-нан аспайды.'],
   chanAov:f=>`Ең жоғары орташа чек — **${f.name}** арнасында: ${M(f.aov)}.`,
@@ -3010,7 +3015,7 @@ en:{
   trend:f=>[`Best ${f.day?'day':'month'}: **${f.best.full}** (${M(f.best.v)}); weakest: **${f.worst.full}** (${M(f.worst.v)}).`,`On average ${M(f.avg)} per ${f.day?'day':'month'}.`],
   dims:{category:'Categories',region:'Regions',channel:'Channels',product:'Products'},
   dimOne:{category:'category',region:'region',channel:'channel',product:'product'},
-  dim:f=>[`${ANS.en.dims[f.dim]} by revenue: **${f.a.name}** leads with ${M(f.a.rev)} (${P(f.aS)}).`,
+  dim:f=>f.n<2?[`Only one ${ANS.en.dimOne[f.dim]} in this selection — **${f.a.name}**: ${M(f.a.rev)}.`]:[`${ANS.en.dims[f.dim]} by revenue: **${f.a.name}** leads with ${M(f.a.rev)} (${P(f.aS)}).`,
     f.n>1&&`Weakest is **${f.z.name}** with ${P(f.zS)} of revenue; the leader is ${N1(f.ratio)}× ahead.`,
     f.aS>=.4?'Over 40% of revenue depends on a single segment — a concentration risk.':'The mix is balanced: no segment has more than 40% of revenue.'],
   chanAov:f=>`The highest average order value is in **${f.name}**: ${M(f.aov)}.`,
@@ -3221,6 +3226,12 @@ function understand(text,d){
   // уточнение предыдущего вопроса: «а в Астане?», «а за март?», «ал Шымкент ше?»
   if(!intent&&lastCtx&&(FOLLOW.test(q)||(!ents.length&&(period||n)))){
     if(lastCtx.intent==='entity'&&ents.length) return {intent:'entity',args:extra({entity:{dim:ents[0].dim,name:ents[0].name}})};
+    // «Лучший регион?» → «а в Астане?»: срез по тому же разрезу оставил бы в рейтинге один регион («лидирует Астана — 100 %»),
+    // поэтому отвечаем профилем Астаны, как на вопрос «регион Астана». Период и срез по другому разрезу сохраняются.
+    if(ents.length&&DIM_INTENT[ents[0].dim]===lastCtx.intent){
+      const a={...lastCtx.args,entity:{dim:ents[0].dim,name:ents[0].name}}; if(a.scope&&a.scope.dim===ents[0].dim) delete a.scope;
+      return {intent:'entity',args:extra(a)};
+    }
     if(SCOPABLE.has(lastCtx.intent)){
       const a={...lastCtx.args}; if(ents.length) a.scope={dim:ents[0].dim,name:ents[0].name};
       return {intent:lastCtx.intent,args:extra(a)};
@@ -3326,6 +3337,9 @@ const closeMenu=()=>{ header.classList.remove('open'); $('menuBtn').setAttribute
 $('menuBtn').onclick=()=>{ const o=header.classList.toggle('open'); $('menuBtn').setAttribute('aria-expanded',o) };
 document.querySelectorAll('nav a').forEach(a=>a.addEventListener('click',closeMenu));
 addEventListener('hashchange',closeMenu);
+// меню-панель закрывается кликом мимо неё (этот клик больше никуда не уходит — например, не приближает планету) и клавишей Esc
+addEventListener('click',e=>{ if(header.classList.contains('open')&&!header.contains(e.target)){ e.preventDefault(); e.stopPropagation(); closeMenu() } },true);
+addEventListener('keydown',e=>{ if(e.key==='Escape'&&header.classList.contains('open')){ closeMenu(); $('menuBtn').focus() } });
 
 // =====================================================================
 // КОНТАКТЫ: почта ссылкой — только для настоящего адреса; форма обратной связи
@@ -3360,7 +3374,7 @@ const feedback=(()=>{
     for(const m of [...items].reverse()){
       const li=document.createElement('li'), meta=document.createElement('div'); meta.className='meta';
       const when=new Date(m.at).toLocaleString(NLOC[lang],{dateStyle:'short',timeStyle:'short'});
-      meta.innerHTML=`<b>${esc(m.name)}</b><span>${esc(L('fb.t.'+m.topic))}</span>`+(m.rate?`<span class="st" aria-label="${m.rate}/5">${'★'.repeat(m.rate)}</span>`:'')+`<span>${esc(when)}</span><span class="acts"></span>`;
+      meta.innerHTML=`<b>${esc(m.name)}</b><span>${esc(L('fb.t.'+m.topic))}</span>`+(m.rate?`<span class="rated" aria-label="${m.rate}/5">${'★'.repeat(m.rate)}</span>`:'')+`<span>${esc(when)}</span><span class="acts"></span>`;
       const acts=meta.querySelector('.acts');
       const href=mailto(m); if(href){ const a=document.createElement('a'); a.href=href; a.textContent=L('fb.mail'); acts.append(a) }
       const btn=(k,fn)=>{ const b=document.createElement('button'); b.type='button'; b.textContent=L(k); b.onclick=fn; acts.append(b) };

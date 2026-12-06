@@ -231,6 +231,14 @@ test('Ассистент: уточнения','«а в <регионе>?» по�
 test('Ассистент: уточнения','«а за март?» сохраняет тему',()=>{
   const r=UF('выручка по каналам','а за март?'); eq(r.intent,'channel'); eq(r.args.period.m,2);
 });
+test('Ассистент: уточнения','«а в <регионе>?» после «лучший регион» → профиль региона, а не рейтинг из одного',()=>{
+  const reg=W.group(D,'region')[1].name, r=UF('какой регион лучший','а в '+reg+'?');
+  eq(r.intent,'entity'); eq(r.args.entity,{dim:'region',name:reg});
+});
+test('Ассистент: ответы','рейтинг в срезе из одного региона — без «лидер 100 %» и риска концентрации',()=>{
+  const reg=W.group(D,'region')[0].name, txt=JSON.stringify(W.answer({intent:'region',args:{scope:{dim:'region',name:reg}},ds:D}));
+  ok(!txt.includes('40%'),'в ответе остался вывод про долю 40 %');
+});
 test('Ассистент: ответы','каждое намерение строит ответ без ошибок',()=>{
   for(const i of ['overview','top','trend','category','region','channel','aov','customers','forecast','advice','weekday','matrix','help','welcome']){
     const blocks=W.answer({intent:i,args:{},ds:D}); ok(Array.isArray(blocks)&&blocks.length,'пустой ответ: '+i);
