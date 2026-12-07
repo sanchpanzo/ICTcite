@@ -124,6 +124,73 @@
   #dock .vtrack input{position:absolute;left:50%;top:50%;width:104px;transform:translate(-50%,-50%) rotate(-90deg)}
   #dock .vpct{font:500 11px/1 "IBM Plex Sans",sans-serif;color:var(--muted);font-variant-numeric:tabular-nums}
   @media(max-width:760px){ #dock{right:12px;bottom:12px} }
+  /* навигатор: кнопка слева от музыки и мини-чат над ней */
+  #nv{position:fixed;right:82px;bottom:18px;z-index:39;width:52px;height:52px}
+  .nv-btn{position:relative;width:52px;height:52px;border-radius:50%;border:1px solid rgba(240,180,90,.55);background:rgba(12,26,52,.92);color:var(--sun);display:grid;place-items:center;cursor:pointer;padding:0;
+    backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 8px 24px rgba(0,0,0,.45);transition:border-color .2s,box-shadow .2s,background-color .2s}
+  .nv-btn:hover{border-color:var(--sun);box-shadow:0 8px 24px rgba(0,0,0,.45),0 0 0 6px rgba(240,180,90,.14)}
+  .nv-btn:focus-visible{outline:2px solid #fff;outline-offset:3px}
+  .nv-btn svg{width:24px;height:24px}
+  .nv-btn .i-down{display:none}
+  #nv.open .nv-btn{background:var(--sun);color:#1c1405;border-color:var(--sun)}
+  #nv.open .nv-btn .i-chat{display:none} #nv.open .nv-btn .i-down{display:block}
+  .nv-tip{position:absolute;right:calc(100% + 10px);top:50%;transform:translate(6px,-50%);white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .2s,transform .25s;
+    font:500 13px/1 "IBM Plex Sans",sans-serif;color:var(--text);background:rgba(12,26,52,.94);border:1px solid var(--line);border-radius:999px;padding:9px 14px;box-shadow:0 8px 22px rgba(0,0,0,.35)}
+  #nv:not(.open) .nv-btn:hover+.nv-tip,#nv.nudge:not(.open) .nv-tip{opacity:1;transform:translate(0,-50%)}
+  .nv-panel{position:absolute;right:0;bottom:calc(100% + 12px);width:min(372px,calc(100vw - 100px));height:min(540px,calc(100svh - 110px));display:flex;flex-direction:column;overflow:hidden;
+    background:rgba(11,24,48,.97);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:18px;box-shadow:0 24px 60px rgba(0,0,0,.55);
+    transform-origin:100% 100%;opacity:0;visibility:hidden;transform:translateY(10px) scale(.97);transition:opacity .18s ease,transform .22s ease,visibility 0s .22s}
+  #nv.open .nv-panel{opacity:1;visibility:visible;transform:none;transition:opacity .2s ease,transform .28s cubic-bezier(.22,1,.36,1)}
+  .nv-head{display:flex;align-items:center;gap:10px;padding:11px 10px 11px 14px;border-bottom:1px solid var(--line);background:linear-gradient(135deg,rgba(240,180,90,.12),transparent 65%)}
+  .nv-ava{width:34px;height:34px;flex:none;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#fff1cf,#f0b45a 50%,#9a6420);box-shadow:0 0 16px rgba(240,180,90,.45)}
+  .nv-ava svg{width:18px;height:18px}
+  .nv-tt{flex:1;min-width:0;line-height:1.3}
+  .nv-tt b{display:block;font:400 20px/1.1 var(--display)}
+  .nv-tt small{display:block;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .nv-ib{flex:none;width:34px;height:34px;border-radius:50%;border:1px solid transparent;background:none;color:var(--muted);display:grid;place-items:center;cursor:pointer;padding:0}
+  .nv-ib:hover{color:var(--sun);border-color:var(--line)}
+  .nv-ib svg{width:18px;height:18px}
+  .nv-log{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:14px 12px;display:flex;flex-direction:column;gap:10px;scroll-behavior:smooth}
+  .nv-msg{max-width:92%;font-size:14px;line-height:1.5;overflow-wrap:anywhere}
+  .nv-msg.user{align-self:flex-end;max-width:85%;background:rgba(240,180,90,.13);border:1px solid rgba(240,180,90,.35);padding:7px 12px;border-radius:14px 14px 4px 14px}
+  .nv-msg.bot{align-self:flex-start;background:rgba(16,35,68,.75);border:1px solid var(--line);padding:9px 12px;border-radius:14px 14px 14px 4px;animation:nvIn .25s ease-out}
+  @keyframes nvIn{from{opacity:0;transform:translateY(6px)}}
+  .nv-msg.bot b{color:#fff;font-weight:600}
+  .nv-msg.bot a{color:var(--sun);text-underline-offset:3px}
+  .nv-acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+  .nv-act{border:1px solid rgba(240,180,90,.55);background:rgba(240,180,90,.12);color:var(--sun);border-radius:999px;padding:5px 12px;font:500 13px/1.35 "IBM Plex Sans",sans-serif;cursor:pointer;text-align:left}
+  .nv-act:hover{background:var(--sun);color:#1c1405}
+  .nv-act.alt{border-color:var(--line);background:transparent;color:var(--muted)}
+  .nv-act.alt:hover{border-color:var(--sun);background:transparent;color:var(--sun)}
+  .nv-map{list-style:none;display:grid;gap:5px;margin-top:9px}
+  .nv-map button{width:100%;text-align:left;border:1px solid var(--line);background:rgba(8,21,43,.55);color:var(--muted);border-radius:10px;padding:7px 10px;font:12.5px/1.4 "IBM Plex Sans",sans-serif;cursor:pointer}
+  .nv-map button b{display:block;font-size:13.5px;color:var(--text)}
+  .nv-map button:hover{border-color:rgba(240,180,90,.6)}
+  .nv-map button:hover b{color:var(--sun)}
+  .nv-typing{display:flex;gap:4px;padding:12px 14px}
+  .nv-typing i{width:6px;height:6px;border-radius:50%;background:var(--muted);animation:blink 1s infinite}
+  .nv-typing i:nth-child(2){animation-delay:.15s}.nv-typing i:nth-child(3){animation-delay:.3s}
+  .nv-chips{display:flex;flex-wrap:wrap;gap:6px;padding:9px 12px 3px;border-top:1px solid var(--line)}
+  .nv-chips:empty{display:none}
+  .nv-chip{border:1px solid var(--line);background:rgba(8,21,43,.5);color:var(--text);border-radius:999px;padding:5px 11px;font:12.5px/1.35 "IBM Plex Sans",sans-serif;cursor:pointer}
+  .nv-chip:hover{border-color:var(--sun);color:var(--sun)}
+  .nv-form{display:flex;gap:8px;padding:9px 12px 12px}
+  .nv-form input{flex:1;min-width:0;background:rgba(8,21,43,.6);border:1px solid var(--line);border-radius:999px;padding:10px 15px;color:var(--text);font:14px "IBM Plex Sans",system-ui,sans-serif}
+  .nv-form input::placeholder{color:var(--muted)}
+  .nv-form input:focus{border-color:var(--sun);outline:none}
+  .nv-send{flex:none;width:40px;height:40px;border-radius:50%;background:var(--sun);border:0;display:grid;place-items:center;cursor:pointer;color:#1c1405;padding:0}
+  .nv-send:hover{filter:brightness(1.1)}
+  .nv-send svg{width:18px;height:18px}
+  /* блок, к которому привёл навигатор, коротко подсвечивается */
+  .nv-hl{outline:2px solid var(--sun)!important;outline-offset:6px;animation:nvHl .9s ease-in-out 3}
+  @keyframes nvHl{50%{outline-color:rgba(240,180,90,.25);outline-offset:11px}}
+  @media(max-width:760px){ #nv{right:74px;bottom:12px} }
+  @media(max-width:560px){
+    .nv-panel{position:fixed;left:10px;right:10px;bottom:76px;width:auto;height:min(560px,calc(100svh - 150px))}
+    .nv-form input{font-size:16px}   /* меньше 16px — iOS приближает страницу при вводе */
+    .nv-tip{display:none}
+  }
+  @media(prefers-reduced-motion:reduce){ .nv-panel,#nv.open .nv-panel,.nv-tip{transition:none} .nv-msg.bot{animation:none} .nv-hl{animation:none} .nv-log{scroll-behavior:auto} }
   /* О проекте / Контакты */
   .card.topic{margin-bottom:16px;border-color:rgba(240,180,90,.35);background:linear-gradient(135deg,rgba(240,180,90,.1),transparent 60%),var(--panel)}
   .card.topic .dir{color:var(--muted);font-size:14px;margin:0 0 6px}
@@ -146,6 +213,7 @@
   .person .cl{color:var(--text);line-height:1.8;margin:0}
   .person .cl a{color:var(--text);text-decoration:none;border-bottom:1px solid var(--line)}
   .person .cl a[href]:hover{color:var(--sun);border-color:var(--sun)}
+  #about .person .cl{margin-top:8px}
   .ava{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font:600 16px/1 "IBM Plex Sans",sans-serif;color:#1c1405;background:linear-gradient(135deg,#ffd38a,var(--sun))}
   .card.fb{margin-top:16px}
   .frow{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
@@ -167,6 +235,11 @@
   .fbtns{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
   .btn.ghost{background:transparent;color:var(--text);border:1px solid var(--line)}
   .fbok{color:#7bd8a0;font-size:14px}
+  .fbok.bad{color:#ff9a8b}
+  .btn[disabled]{opacity:.6;cursor:progress;filter:none}
+  .fblist .meta .tg{color:#7bd8a0}
+  .fblist .meta .tg.no{color:#ff9a8b}
+  .hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}   /* ловушка для спам-ботов: человек это поле не видит */
   .card.fb h4{margin:18px 0 8px;font-size:15px}
   .fblist{list-style:none;margin:0;padding:0;display:grid;gap:10px}
   .fblist li{border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:rgba(8,21,43,.4);animation:fade .4s ease-out both}
@@ -549,7 +622,7 @@
   @media print{
     @page{size:A4 landscape;margin:9mm}
     html,body{background:#08152b!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-    #stars,#system,header,footer,#focus,#home,.page:not(#analysis),#analysis>.back,#analysis>.head,.drop,.actions,#hint,.filters,.ftip,.quality,.dl,.minibh,#emerge,#lost404,#tip,.bhveil,#dock{display:none!important}
+    #stars,#system,header,footer,#focus,#home,.page:not(#analysis),#analysis>.back,#analysis>.head,.drop,.actions,#hint,.filters,.ftip,.quality,.dl,.minibh,#emerge,#lost404,#tip,.bhveil,#dock,#nv{display:none!important}
     #analysis{display:block!important;width:100%!important;margin:0!important;padding:0!important;animation:none!important}
     #printHead{display:block;margin-bottom:14px}
     #printHead h1{font-size:30px;margin-bottom:4px}
@@ -788,12 +861,12 @@ try{ const t=+sessionStorage.getItem('bh-emerge'); if(t&&Date.now()-t<20000) doc
     <article class="card"><h3 data-i18n="ab.aud.h"></h3><ul class="dots"><li data-i18n="ab.aud.1"></li><li data-i18n="ab.aud.2"></li><li data-i18n="ab.aud.3"></li><li data-i18n="ab.aud.4"></li></ul></article>
     <article class="card"><h3 data-i18n="ab.feat.h"></h3><ul class="dots"><li data-i18n="ab.feat.1"></li><li data-i18n="ab.feat.2"></li><li data-i18n="ab.feat.3"></li><li data-i18n="ab.feat.4"></li><li data-i18n="ab.feat.5"></li><li data-i18n="ab.feat.6"></li><li data-i18n="ab.feat.7"></li></ul></article>
     <article class="card"><h3 data-i18n="ab.how.h"></h3><ol class="steps"><li data-i18n="ab.how.1"></li><li data-i18n="ab.how.2"></li><li data-i18n="ab.how.3"></li><li data-i18n="ab.how.4"></li><li data-i18n="ab.how.5"></li></ol></article>
-    <article class="card"><h3 data-i18n="ab.tech.h"></h3><p data-i18n="ab.tech.p"></p><div class="tools"><span>Lovable</span><span>Claude Code</span><span>AI image generator</span><span>GitHub Pages</span></div></article>
+    <article class="card"><h3 data-i18n="ab.tech.h"></h3><p data-i18n="ab.tech.p"></p><div class="tools"><span>Lovable</span><span>Claude Code</span><span>Nano Banana</span><span>GitHub Pages</span></div></article>
   </div>
   <h3 class="sub" data-i18n="ab.team.h"></h3>
   <div class="grid team">
-    <article class="card person"><div class="ava" aria-hidden="true">ЫС</div><div><h3>Ырысбек Санжар</h3><p class="yr" data-i18n="tm.year"></p><p data-i18n="tm.s.role"></p></div></article>
-    <article class="card person"><div class="ava" aria-hidden="true">АК</div><div><h3>Акылбаев Карим</h3><p class="yr" data-i18n="tm.year"></p><p data-i18n="tm.k.role"></p></div></article>
+    <article class="card person"><div class="ava" aria-hidden="true">ЫС</div><div><h3>Ырысбек Санжар</h3><p class="yr" data-i18n="tm.year"></p><p data-i18n="tm.s.role"></p><p class="cl"><a class="mail" data-mail="yrysbek.sanzhar@narxoz.kz">yrysbek.sanzhar@narxoz.kz</a></p></div></article>
+    <article class="card person"><div class="ava" aria-hidden="true">АК</div><div><h3>Акылбаев Карим</h3><p class="yr" data-i18n="tm.year"></p><p data-i18n="tm.k.role"></p><p class="cl"><a class="mail" data-mail="karim.akylbayev@narxoz.kz">karim.akylbayev@narxoz.kz</a></p></div></article>
   </div>
 </section>
 
@@ -801,12 +874,13 @@ try{ const t=+sessionStorage.getItem('bh-emerge'); if(t&&Date.now()-t<20000) doc
   <a class="back" href="#home" data-i18n="back"></a>
   <div class="head"><div><h2 data-i18n="ct.h"></h2><p class="lead" data-i18n="ct.lead"></p></div><canvas></canvas></div>
   <div class="grid team">
-    <article class="card person"><div class="ava" aria-hidden="true">ЫС</div><div><h3>Ырысбек Санжар</h3><p class="yr" data-i18n="tm.year"></p><p class="cl"><a class="mail" data-mail="y***.s*****@narxoz.kz">y***.s*****@narxoz.kz</a><br><a href="tel:+77777777777">+7-777-777-77-77</a></p></div></article>
-    <article class="card person"><div class="ava" aria-hidden="true">АК</div><div><h3>Акылбаев Карим</h3><p class="yr" data-i18n="tm.year"></p><p class="cl"><a class="mail" data-mail="a****.k*****@narxoz.kz">a****.k*****@narxoz.kz</a><br><a href="tel:+77777777777">+7-777-777-77-77</a></p></div></article>
+    <article class="card person"><div class="ava" aria-hidden="true">ЫС</div><div><h3>Ырысбек Санжар</h3><p class="yr" data-i18n="tm.year"></p><p class="cl"><a class="mail" data-mail="yrysbek.sanzhar@narxoz.kz">yrysbek.sanzhar@narxoz.kz</a><br><a href="tel:+77777777777">+7-777-777-77-77</a></p></div></article>
+    <article class="card person"><div class="ava" aria-hidden="true">АК</div><div><h3>Акылбаев Карим</h3><p class="yr" data-i18n="tm.year"></p><p class="cl"><a class="mail" data-mail="karim.akylbayev@narxoz.kz">karim.akylbayev@narxoz.kz</a><br><a href="tel:+77777777777">+7-777-777-77-77</a></p></div></article>
   </div>
   <div class="card fb">
     <h3 data-i18n="fb.h"></h3>
     <form id="fbForm" novalidate>
+      <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
       <div class="frow">
         <label class="ff"><span data-i18n="fb.name"></span><input name="name" autocomplete="name" maxlength="60" required><em class="err" data-e="name"></em></label>
         <label class="ff"><span data-i18n="fb.email"></span><input name="email" type="email" autocomplete="email" maxlength="100" required><em class="err" data-e="email"></em></label>
@@ -845,6 +919,25 @@ try{ const t=+sessionStorage.getItem('bh-emerge'); if(t&&Date.now()-t<20000) doc
     <button class="ibtn mmute" type="button"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path class="i-wave" d="M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path class="i-mute" d="M16 9.5l5 5M21 9.5l-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" style="display:none"/></svg></button>
   </div></div>
   <button class="play mplay" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-play" d="M8 5.5v13a.8.8 0 0 0 1.2.7l10.4-6.5a.8.8 0 0 0 0-1.4L9.2 4.8A.8.8 0 0 0 8 5.5z"/><path class="i-pause" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" style="display:none"/></svg></button>
+</div>
+<!-- навигатор по сайту: мини-чат слева от кнопки музыки -->
+<div id="nv">
+  <section class="nv-panel" id="nvPanel" role="dialog" aria-labelledby="nvTitle">
+    <div class="nv-head">
+      <span class="nv-ava" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3.5l1.9 6.6 6.6 1.9-6.6 1.9-1.9 6.6-1.9-6.6L3.5 12l6.6-1.9z" fill="#1c1405"/></svg></span>
+      <div class="nv-tt"><b id="nvTitle" data-i18n="nv.title"></b><small data-i18n="nv.sub"></small></div>
+      <button class="nv-ib" id="nvReset" type="button" data-i18n-aria="nv.reset" data-i18n-title="nv.reset"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v5h5"/><path d="M4.6 15a8 8 0 1 0 1.8-8.3L4 9"/></svg></button>
+      <button class="nv-ib" id="nvMin" type="button" data-i18n-aria="nv.min" data-i18n-title="nv.min"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
+    </div>
+    <div class="nv-log" id="nvLog" role="log" aria-live="polite"></div>
+    <div class="nv-chips" id="nvChips"></div>
+    <form class="nv-form" id="nvForm" autocomplete="off">
+      <input id="nvQ" maxlength="200" enterkeyhint="send" data-i18n-ph="nv.ph" data-i18n-aria="nv.ph">
+      <button class="nv-send" type="submit" data-i18n-aria="nv.send"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+    </form>
+  </section>
+  <button class="nv-btn" id="nvBtn" type="button" aria-expanded="false" aria-controls="nvPanel" data-i18n-aria="nv.open"><svg class="i-chat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 11.5a8 8 0 0 1-11.8 7L4 19.8l1.3-4.4a8 8 0 1 1 15.2-3.9z"/><path d="M12.5 7.6l1 2.4 2.4 1-2.4 1-1 2.4-1-2.4-2.4-1 2.4-1z" fill="currentColor" stroke="none"/></svg><svg class="i-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+  <span class="nv-tip" aria-hidden="true" data-i18n="nv.tip"></span>
 </div>
 
 <script src="blackhole.js"></script>
@@ -1085,7 +1178,7 @@ const DICT={
   'ab.how.h':["Как мы создавали сайт","Сайтты қалай жасадық","How we built the site"],
   'ab.how.1':["Lovable (No-Code + ИИ) — каркас сайта: структура, разделы, первый дизайн.","Lovable (No-Code + ЖИ) — сайт қаңқасы: құрылымы, бөлімдері, алғашқы дизайны.","Lovable (No-Code + AI): the site skeleton, i.e. structure, sections and the first design."],
   'ab.how.2':["Claude Code (ИИ) — код перенесён сюда: логика, разбор файлов, графики, фильтры, ассистент, страница 404, исправление ошибок.","Claude Code (ЖИ) — код осында көшірілді: логика, файлдарды талдау, графиктер, сүзгілер, көмекші, 404 беті, қателерді түзету.","Claude Code (AI): the code was moved here for the logic, file parsing, charts, filters, assistant, 404 page and bug fixes."],
-  'ab.how.3':["Нейросеть для изображений — иллюстрации галереи (промпты указаны под каждой).","Суреттерге арналған нейрожелі — галерея суреттері (промпттары әрқайсысының астында).","An AI image generator: the gallery illustrations (each prompt is shown under its image)."],
+  'ab.how.3':["Nano Banana (нейросеть для изображений) — иллюстрации галереи (промпты указаны под каждой).","Nano Banana (суреттерге арналған нейрожелі) — галерея суреттері (промпттары әрқайсысының астында).","Nano Banana (an AI image generator): the gallery illustrations (each prompt is shown under its image)."],
   'ab.how.4':["Тестирование — 73 автотеста, ручная проверка на компьютере и телефоне.","Тестілеу — 73 автотест, компьютер мен телефонда қолмен тексеру.","Testing: 73 automated tests plus manual checks on desktop and phone."],
   'ab.how.5':["Публикация — GitHub Pages.","Жариялау — GitHub Pages.","Publishing: GitHub Pages."],
   'ab.tech.p':["HTML, CSS, JavaScript, Canvas, SVG и WebGL — без сторонних библиотек. Курс валют — open.er-api.com.","HTML, CSS, JavaScript, Canvas, SVG және WebGL — бөгде кітапханаларсыз. Валюта бағамы — open.er-api.com.","HTML, CSS, JavaScript, Canvas, SVG and WebGL with no third-party libraries. Exchange rates: open.er-api.com."],
@@ -1118,6 +1211,13 @@ const DICT={
   'fb.save':["Сохранить изменения","Өзгерістерді сақтау","Save changes"],
   'fb.cancel':["Отмена","Болдырмау","Cancel"],
   'fb.empty':["Пока нет сообщений.","Әзірге хабарлама жоқ.","No messages yet."],
+  'fb.sending':["Отправляем…","Жіберілуде…","Sending…"],
+  'fb.ok.tg':["Спасибо! Сообщение отправлено команде.","Рахмет! Хабарлама командаға жіберілді.","Thank you! Your message has been sent to the team."],
+  'fb.err.tg':["Не удалось отправить — сообщение сохранено ниже. Попробуйте ещё раз позже или напишите на почту.","Жіберу мүмкін болмады — хабарлама төменде сақталды. Кейінірек қайталап көріңіз немесе поштаға жазыңыз.","Couldn’t send it: the message is saved below. Try again later or email the team."],
+  'fb.sent':["✓ отправлено","✓ жіберілді","✓ sent"],
+  'fb.unsent':["не отправлено","жіберілмеді","not sent"],
+  'fb.retry':["Отправить ещё раз","Қайта жіберу","Send again"],
+  'fb.note.tg':["Сообщение сразу уходит команде в Telegram, а копия остаётся в этом браузере — её можно изменить или удалить.","Хабарлама бірден командаға Telegram-ға жіберіледі, ал көшірмесі осы браузерде қалады — оны өзгертуге не жоюға болады.","Your message goes straight to the team on Telegram, and a copy stays in this browser, where you can edit or delete it."],
   'md.lead':["Мультимедиа проекта: промо-ролик платформы и фоновая музыка сайта с визуализатором.","Жобаның мультимедиасы: платформаның промо-ролигі және визуализаторы бар сайттың фондық музыкасы.","Project media: the platform promo video and the site’s background music with a visualiser."],
   'md.v.p':["30 секунд о главном: загрузка данных, дашборд, фильтр в один клик и AI-ассистент. Ролик нарисован кодом, звуки синтезированы в браузере.","Басты мүмкіндіктер 30 секундта: деректерді жүктеу, дашборд, бір рет басып сүзу және AI-көмекші. Ролик кодпен салынған, дыбыстар браузерде синтезделген.","30 seconds on the essentials: data upload, the dashboard, one-click filtering and the AI assistant. Drawn in code, with sounds synthesised in the browser."],
   'pd.about':["Тема, цель, аудитория, как создавался сайт и вклад каждого участника.","Тақырып, мақсат, аудитория, сайттың қалай жасалғаны және әр қатысушының үлесі.","Topic, goal, audience, how the site was built and each member’s contribution."],
@@ -3326,7 +3426,7 @@ function setLang(l){
   if(lastCtx&&DS.demo){ const a=lastCtx.args||{}, tr=(dim,name)=>{ const i=DS.rows.findIndex(r=>r[dim]===name); return i<0?name:nd.rows[i][dim] };
     if(a.scope) a.scope={...a.scope,name:tr(a.scope.dim,a.scope.name)}; if(a.entity) a.entity={...a.entity,name:tr(a.entity.dim,a.entity.name)} }
   if(DS.demo){ FDIMS.forEach(k=>{ if(FLT[k]){ const i=DS.rows.findIndex(r=>r[k]===FLT[k]); if(i>=0) FLT[k]=nd.rows[i][k] } }); DS=nd }
-  chartsFresh(); renderDashboard(); renderDsInfo(); renderHint(); renderChips(); renderChat(); music.sync(); feedback.render(); feedback.count();
+  chartsFresh(); renderDashboard(); renderDsInfo(); renderHint(); renderChips(); renderChat(); music.sync(); feedback.render(); feedback.count(); nv.render();
   if(mode==='preview'&&focusP) fill(focusP);
   if(current==='home') draw();
   if(current!=='home') refreshCharts($(current),false);
@@ -3349,7 +3449,11 @@ addEventListener('keydown',e=>{ if(e.key==='Escape'&&header.classList.contains('
 // у каждого сообщения появляется кнопка, открывающая готовое письмо в почтовой программе.
 const realMail=s=>/^[^\s@*]+@[^\s@*]+\.[a-z]{2,}$/i.test(s||'');
 document.querySelectorAll('a.mail').forEach(a=>{ if(realMail(a.dataset.mail)) a.href='mailto:'+a.dataset.mail });
-const TEAM_MAIL=[...document.querySelectorAll('a.mail')].map(a=>a.dataset.mail).filter(realMail);
+const TEAM_MAIL=[...new Set([...document.querySelectorAll('a.mail')].map(a=>a.dataset.mail).filter(realMail))];
+// Отправка формы в Telegram идёт через маленький сервер-посредник — Cloudflare Worker (инструкция: telegram/README.md).
+// Токен бота хранится там и не попадает в код сайта. Пока адрес пустой, сообщения только сохраняются в браузере.
+const FEEDBACK_URL='https://orbit-feedback.sanchpanzo.workers.dev/';
+if(FEEDBACK_URL){ const n=document.querySelector('[data-i18n="fb.note"]'); if(n) n.dataset.i18n='fb.note.tg' }
 const feedback=(()=>{
   const form=$('fbForm'), list=$('fbList'), KEY='feedback';
   let items=[]; try{ items=JSON.parse(store.get(KEY)||'[]'); if(!Array.isArray(items)) items=[] }catch{ items=[] }
@@ -3374,10 +3478,13 @@ const feedback=(()=>{
     for(const m of [...items].reverse()){
       const li=document.createElement('li'), meta=document.createElement('div'); meta.className='meta';
       const when=new Date(m.at).toLocaleString(NLOC[lang],{dateStyle:'short',timeStyle:'short'});
-      meta.innerHTML=`<b>${esc(m.name)}</b><span>${esc(L('fb.t.'+m.topic))}</span>`+(m.rate?`<span class="rated" aria-label="${m.rate}/5">${'★'.repeat(m.rate)}</span>`:'')+`<span>${esc(when)}</span><span class="acts"></span>`;
+      meta.innerHTML=`<b>${esc(m.name)}</b><span>${esc(L('fb.t.'+m.topic))}</span>`+(m.rate?`<span class="rated" aria-label="${m.rate}/5">${'★'.repeat(m.rate)}</span>`:'')+`<span>${esc(when)}</span>`
+        +(m.sent===true?`<span class="tg">${esc(L('fb.sent'))}</span>`:m.sent===false?`<span class="tg no">${esc(L('fb.unsent'))}</span>`:'')+`<span class="acts"></span>`;
       const acts=meta.querySelector('.acts');
-      const href=mailto(m); if(href){ const a=document.createElement('a'); a.href=href; a.textContent=L('fb.mail'); acts.append(a) }
       const btn=(k,fn)=>{ const b=document.createElement('button'); b.type='button'; b.textContent=L(k); b.onclick=fn; acts.append(b) };
+      if(m.sent===false&&FEEDBACK_URL) btn('fb.retry',async e=>{ const b=e.currentTarget; b.disabled=true; b.textContent=L('fb.sending');
+        m.sent=await deliver(m,m.edited); save(); render(); status(m.sent?'fb.ok.tg':'fb.err.tg',!m.sent) });
+      const href=mailto(m); if(href){ const a=document.createElement('a'); a.href=href; a.textContent=L('fb.mail'); acts.append(a) }
       btn('fb.edit',()=>startEdit(m));
       btn('fb.del',()=>{ items=items.filter(x=>x!==m); save(); if(editing===m) stopEdit(); render() });
       const p=document.createElement('p'); p.textContent=m.msg;
@@ -3392,15 +3499,36 @@ const feedback=(()=>{
     form.scrollIntoView({behavior:still?'auto':'smooth',block:'center'}); form.elements.msg.focus({preventScroll:true});
   }
   function stopEdit(){ editing=null; form.reset(); setSubmit('fb.send'); $('fbCancel').hidden=true; clearErr(); count() }
-  form.addEventListener('submit',e=>{
+  const status=(k,bad)=>{ const ok=$('fbOk'); ok.textContent=L(k); ok.classList.toggle('bad',!!bad);
+    clearTimeout(ok._t); ok._t=setTimeout(()=>{ ok.textContent=''; ok.classList.remove('bad') },bad?9000:5000) };
+  // сообщение — команде в Telegram (через Worker); true — дошло, false — нет (копия всё равно остаётся в браузере)
+  async function deliver(m,edited,hp=''){
+    const ctl=new AbortController(), timer=setTimeout(()=>ctl.abort(),15000);
+    try{
+      const r=await fetch(FEEDBACK_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=UTF-8'},signal:ctl.signal,
+        body:JSON.stringify({name:m.name,email:m.email,topic:m.topic,rate:m.rate,msg:m.msg,lang,edited:!!edited,website:hp})});
+      const j=await r.json().catch(()=>null);
+      return r.ok&&!!j&&j.ok===true;
+    }catch{ return false }finally{ clearTimeout(timer) }
+  }
+  let sending=false;
+  form.addEventListener('submit',async e=>{
     e.preventDefault();
+    if(sending) return;
     const errs=check(), first=Object.keys(errs)[0];
     if(first){ form.elements[first].focus(); return }
     const r=form.querySelector('[name=rate]:checked');
     const m={name:val('name'),email:val('email'),topic:form.elements.topic.value,msg:val('msg'),rate:r?+r.value:0,at:Date.now()};
-    if(editing) Object.assign(editing,m); else items.push(m);
+    const edit=editing;
+    if(FEEDBACK_URL){
+      const b=$('fbSubmit'); sending=true; b.disabled=true; b.textContent=L('fb.sending');
+      if(edit) m.edited=true;
+      m.sent=await deliver(m,!!edit,form.elements.website.value);
+      sending=false; b.disabled=false;
+    }
+    if(edit&&items.includes(edit)) Object.assign(edit,m); else items.push(m);
     save(); stopEdit(); render();
-    const ok=$('fbOk'); ok.textContent=L('fb.ok'); clearTimeout(ok._t); ok._t=setTimeout(()=>ok.textContent='',4000);
+    status(!FEEDBACK_URL?'fb.ok':m.sent?'fb.ok.tg':'fb.err.tg',!!FEEDBACK_URL&&!m.sent);
   });
   $('fbCancel').onclick=stopEdit;
   form.addEventListener('input',e=>{ if(e.target.name==='msg') count(); if(e.target.closest('.ff.bad')) check() });
@@ -3583,6 +3711,272 @@ var music=(()=>{
   }
   sync();
   return {sync,kickViz,level:()=>an?(an.getByteFrequencyData(bins),bins.reduce((s,v)=>s+v,0)):-1};   // level — для автотестов
+})();
+
+// =====================================================================
+// НАВИГАТОР ПО САЙТУ: мини-чат в правом нижнем углу, рядом с кнопкой музыки
+// =====================================================================
+// Работает прямо в браузере, без сервера и ключей: вопрос разбирается по ключевым словам трёх языков
+// (с окончаниями и опечатками), ответ ведёт в нужный раздел и подсвечивает нужный блок на странице.
+// В ответах [[ключ]] заменяется текстом из словаря — так названия кнопок всегда совпадают с сайтом.
+Object.assign(DICT,{
+  'nv.open':['Помощник по сайту','Сайт бойынша көмекші','Site helper'],
+  'nv.tip':['Нужна помощь? Спросите меня','Көмек керек пе? Маған жазыңыз','Need help? Ask me'],
+  'nv.title':['Навигатор','Навигатор','Navigator'],
+  'nv.sub':['Подскажу, где что на сайте','Сайттан керегін табуға көмектесемін','I’ll show you where everything is'],
+  'nv.min':['Свернуть','Жию','Minimize'],
+  'nv.reset':['Начать заново','Қайта бастау','Start over'],
+  'nv.ph':['Что вы ищете?','Не іздеп жүрсіз?','What are you looking for?'],
+  'nv.send':['Спросить','Сұрау','Ask'],
+  'nv.show':['Показать →','Көрсету →','Show me →'],
+  'nv.open.sec':[p=>`Открыть «${p.s}» →`,p=>`«${p.s}» ашу →`,p=>`Open “${p.s}” →`],
+  'nv.play':['▶ Включить музыку','▶ Музыканы қосу','▶ Play music'],
+  'nv.pause':['❚❚ Пауза','❚❚ Кідірту','❚❚ Pause music'],
+  'nv.player':['Открыть плеер →','Плеерді ашу →','Open the player →'],
+  'nv.lost.go':['Шагнуть в чёрную дыру →','Қара құрдымға кіру →','Step into the black hole →'],
+  'nv.home':['Главная (орбита)','Басты бет (орбита)','Home (the orbit)'],
+  'nv.home.d':['Каждая планета — раздел сайта; нажмите на планету, чтобы приблизить её.','Әр планета — сайттың бөлімі; жақындату үшін планетаны басыңыз.','Each planet is a section of the site; click one to zoom in.'],
+  'nv.a.welcome':['Привет! Я навигатор сайта «[[brand]]». Спросите, что и где найти, — например, «где загрузить файл?» или «как связаться с командой?», — и я покажу нужное место.','Сәлем! Мен «[[brand]]» сайтының навигаторымын. Не іздеп жүргеніңізді жазыңыз — мысалы, «файлды қайда жүктеймін?» немесе «командамен қалай байланысамын?», — керекті жерді көрсетемін.','Hi! I’m the [[brand]] navigator. Ask me where to find anything — for example, “where do I upload a file?” or “how do I contact the team?” — and I’ll point it out.'],
+  'nv.a.here':['Сейчас вы здесь: <b>{s}</b>.','Қазір сіз мұндасыз: <b>{s}</b>.','You are here: <b>{s}</b>.'],
+  'nv.a.where':['Вы сейчас в разделе <b>{s}</b>.','Сіз қазір <b>{s}</b> бөліміндесіз.','You’re in <b>{s}</b> right now.'],
+  'nv.a.none':['Не совсем понял вопрос. Попробуйте сказать иначе — или выберите раздел:','Сұрақты толық түсінбедім. Басқаша жазып көріңіз немесе бөлімді таңдаңыз:','I didn’t quite get that. Try rephrasing, or pick a section:'],
+  'nv.a.help':['Я подскажу, где что находится, и сразу покажу это место. Вот разделы сайта:','Керегіңіздің қайда екенін айтып, бірден сол жерді көрсетемін. Сайт бөлімдері:','I’ll tell you where things are and take you straight there. Here are the site’s sections:'],
+  'nv.a.upload':['Свой файл загружается в разделе «[[pl.analysis]]»: перетащите CSV или Excel (.xlsx) в рамку вверху страницы или нажмите «[[an.upload]]». Дашборд пересчитается сам.','Өз файлыңызды «[[pl.analysis]]» бөлімінде жүктейсіз: CSV немесе Excel (.xlsx) файлын беттің жоғарғы жағындағы аймаққа сүйреп әкеліңіз немесе «[[an.upload]]» батырмасын басыңыз. Дашборд өзі жаңарады.','Upload your own file in “[[pl.analysis]]”: drag a CSV or Excel (.xlsx) file onto the box at the top of the page, or click “[[an.upload]]”. The dashboard updates on its own.'],
+  'nv.a.demo':['Своего файла нет — не страшно. В разделе «[[pl.analysis]]» нажмите «[[an.demo]]»: дашборд заполнится примером продаж, и можно пробовать фильтры, графики и AI-ассистента.','Өз файлыңыз болмаса да болады. «[[pl.analysis]]» бөлімінде «[[an.demo]]» батырмасын басыңыз: дашборд сатылым мысалымен толады, сүзгілерді, графиктерді және AI-көмекшіні байқап көруге болады.','No file of your own? No problem. In “[[pl.analysis]]”, click “[[an.demo]]” to fill the dashboard with sample sales, then try the filters, charts and the AI assistant.'],
+  'nv.a.sample':['Образец файла скачивается кнопкой «[[an.sample]]» в разделе «[[pl.analysis]]». Колонки: <b>Date, Product, Category, Region, Channel, Quantity, Unit price, Customer ID, Order ID</b>. Подойдут CSV и Excel.','Файл үлгісін «[[pl.analysis]]» бөліміндегі «[[an.sample]]» батырмасымен жүктеп алуға болады. Бағандар: <b>Date, Product, Category, Region, Channel, Quantity, Unit price, Customer ID, Order ID</b>. CSV және Excel қолайлы.','Download a sample file with “[[an.sample]]” in “[[pl.analysis]]”. Columns: <b>Date, Product, Category, Region, Channel, Quantity, Unit price, Customer ID, Order ID</b>. Both CSV and Excel work.'],
+  'nv.a.filters':['Фильтры — в разделе «[[pl.analysis]]», над показателями: период, регион, канал, категория и сравнение с прошлым периодом. Клик по столбцу или сектору графика тоже фильтрует, а «[[f.reset]]» всё снимает.','Сүзгілер «[[pl.analysis]]» бөлімінде, көрсеткіштердің үстінде: кезең, өңір, арна, санат және өткен кезеңмен салыстыру. Графиктің бағанын не секторын басу да сүзеді, ал «[[f.reset]]» бәрін тазалайды.','Filters are in “[[pl.analysis]]”, above the metrics: period, region, channel, category and comparison with the previous period. Clicking a bar or slice of a chart filters too, and “[[f.reset]]” clears everything.'],
+  'nv.a.pdf':['Кнопка «[[ex.pdf]]» — справа в панели фильтров раздела «[[pl.analysis]]». Отдельный график можно сохранить в PNG: наведите на карточку и нажмите значок загрузки в её углу.','«[[ex.pdf]]» батырмасы «[[pl.analysis]]» бөліміндегі сүзгілер панелінің оң жағында. Жеке графикті PNG етіп сақтауға болады: карточкаға меңзерді апарып, бұрышындағы жүктеу белгісін басыңыз.','The “[[ex.pdf]]” button is on the right of the filter bar in “[[pl.analysis]]”. To save a single chart as PNG, hover over its card and click the download icon in the corner.'],
+  'nv.a.dashboard':['Показатели (выручка, заказы, средний чек, проданные единицы, клиенты) и графики — в разделе «[[pl.analysis]]», сразу под фильтрами.','Көрсеткіштер (түсім, тапсырыстар, орташа чек, сатылған бірліктер, клиенттер) мен графиктер «[[pl.analysis]]» бөлімінде, сүзгілердің астында.','Key metrics (revenue, orders, average order value, units sold, customers) and the charts are in “[[pl.analysis]]”, right below the filters.'],
+  'nv.a.heatmap':['«[[ch.heat]]» — в разделе «[[pl.analysis]]», под графиком динамики. Переключатель над ней: «[[heat.week]]» или «[[heat.rc]]».','«[[ch.heat]]» «[[pl.analysis]]» бөлімінде, динамика графигінің астында. Үстіндегі ауыстырғыш: «[[heat.week]]» немесе «[[heat.rc]]».','The “[[ch.heat]]” is in “[[pl.analysis]]”, below the trend chart. The switch above it toggles “[[heat.week]]” and “[[heat.rc]]”.'],
+  'nv.a.products':['Таблица «[[ch.products]]» — внизу раздела «[[pl.analysis]]»: количество, выручка и доля каждого товара.','«[[ch.products]]» кестесі «[[pl.analysis]]» бөлімінің төменгі жағында: әр тауардың саны, түсімі және үлесі.','The “[[ch.products]]” table is at the bottom of “[[pl.analysis]]”: units, revenue and share for each product.'],
+  'nv.a.currency':['Если цены в файле в долларах, сайт сам пересчитает их в тенге по актуальному курсу — после загрузки под рамкой появится строка с курсом. Попробовать можно на файле «[[an.sample]]».','Файлдағы бағалар долларда болса, сайт оларды өзекті бағам бойынша теңгеге өзі айырбастайды — жүктегеннен кейін аймақтың астында бағам жазылады. «[[an.sample]]» файлымен байқап көруге болады.','If the prices in your file are in US dollars, the site converts them to tenge at the current rate; after upload, a line with the rate appears below the box. Try it with “[[an.sample]]”.'],
+  'nv.a.analysis':['Раздел «[[pl.analysis]]» — главный инструмент: загрузка файла, фильтры, показатели, графики, тепловая карта и отчёт PDF.','«[[pl.analysis]]» бөлімі — басты құрал: файл жүктеу, сүзгілер, көрсеткіштер, графиктер, жылу картасы және PDF есеп.','“[[pl.analysis]]” is the main tool: file upload, filters, metrics, charts, a heatmap and a PDF report.'],
+  'nv.a.ai':['AI-ассистент — отдельный раздел «[[pl.ai]]». Он отвечает на вопросы о ваших данных текстом и графиками: например, «выручка по регионам» или «топ-5 товаров». А я — навигатор: подсказываю, где что на сайте.','AI-көмекші — жеке «[[pl.ai]]» бөлімі. Ол деректеріңіз туралы сұрақтарға мәтінмен және графиктермен жауап береді: мысалы, «өңірлер бойынша түсім» немесе «үздік 5 тауар». Ал мен — навигатормын: сайттан керегіңізді табуға көмектесемін.','The AI assistant has its own section, “[[pl.ai]]”. It answers questions about your data with text and charts, e.g. “revenue by region” or “top 5 products”. I’m just the navigator: I help you find your way around the site.'],
+  'nv.a.video':['«[[md.v.h]]» (30 секунд) — в разделе «[[pl.media]]».','«[[md.v.h]]» (30 секунд) «[[pl.media]]» бөлімінде.','The “[[md.v.h]]” (30 seconds) is in “[[pl.media]]”.'],
+  'nv.a.music':['Музыкой управляет круглая золотая кнопка в правом нижнем углу, рядом со мной: нажатие — играть или пауза, наведите курсор — появится громкость. Полный плеер с перемоткой — в разделе «[[pl.media]]».','Музыканы оң жақ төменгі бұрыштағы, менің жанымдағы дөңгелек алтын батырма басқарады: басу — ойнату не кідірту, меңзерді апарсаңыз — дыбыс деңгейі шығады. Айналдыруы бар толық плеер «[[pl.media]]» бөлімінде.','Music is controlled by the round gold button in the bottom-right corner, right next to me: click to play or pause, hover to reveal the volume. The full player with seeking is in “[[pl.media]]”.'],
+  'nv.a.music.on':['Музыка играет 🎵 Пауза — та же золотая кнопка справа внизу.','Музыка ойнап тұр 🎵 Кідірту үшін — оң жақ төмендегі сол алтын батырма.','Music is playing 🎵 Pause it with the same gold button in the bottom-right corner.'],
+  'nv.a.music.off':['Музыка на паузе. Включить снова — золотой кнопкой справа внизу.','Музыка кідіртілді. Қайта қосу — оң жақ төмендегі алтын батырма.','Music paused. Turn it back on with the gold button in the bottom-right corner.'],
+  'nv.a.media':['В разделе «[[pl.media]]» — промо-ролик платформы и плеер фоновой музыки с визуализатором.','«[[pl.media]]» бөлімінде — платформаның промо-ролигі және визуализаторы бар фондық музыка плеері.','“[[pl.media]]” has the platform promo video and a background-music player with a visualizer.'],
+  'nv.a.gallery':['Иллюстрации, созданные нейросетью, — в разделе «[[pl.gallery]]». Под каждой есть промпт и кнопка «[[gl.copy]]», а клик по картинке открывает её крупно.','Нейрожелі жасаған суреттер «[[pl.gallery]]» бөлімінде. Әрқайсысының астында промпт пен «[[gl.copy]]» батырмасы бар, ал суретті басса — үлкейіп ашылады.','The AI-generated illustrations are in “[[pl.gallery]]”. Each has its prompt and a “[[gl.copy]]” button underneath; click an image to view it full size.'],
+  'nv.a.about':['Тема, цель, проблема, аудитория и функции платформы — в разделе «[[pl.about]]».','Жобаның тақырыбы, мақсаты, мәселесі, аудиториясы және функциялары «[[pl.about]]» бөлімінде.','The topic, goal, problem, audience and features are in “[[pl.about]]”.'],
+  'nv.a.team':['Сайт сделали студенты Университета Нархоз <b>Ырысбек Санжар</b> и <b>Акылбаев Карим</b>. Кто за что отвечал — в разделе «[[pl.about]]», блок «[[ab.team.h]]».','Сайтты Нархоз университетінің студенттері <b>Ырысбек Санжар</b> мен <b>Акылбаев Карим</b> жасады. Кім не істегені — «[[pl.about]]» бөлімінде, «[[ab.team.h]]» блогында.','The site was made by Narxoz University students <b>Ырысбек Санжар</b> and <b>Акылбаев Карим</b>. Who did what is in “[[pl.about]]”, under “[[ab.team.h]]”.'],
+  'nv.a.tech':['Как создавался сайт (Lovable, Claude Code, Nano Banana, GitHub Pages) и на чём он работает — в разделе «[[pl.about]]», карточки «[[ab.how.h]]» и «[[ab.tech.h]]».','Сайттың қалай жасалғаны (Lovable, Claude Code, Nano Banana, GitHub Pages) және немен жұмыс істейтіні — «[[pl.about]]» бөлімінде, «[[ab.how.h]]» және «[[ab.tech.h]]» карточкаларында.','How the site was built (Lovable, Claude Code, Nano Banana, GitHub Pages) and what it runs on is in “[[pl.about]]”, in the “[[ab.how.h]]” and “[[ab.tech.h]]” cards.'],
+  'nv.a.contacts.h':['Почта команды:','Команданың поштасы:','Team email:'],
+  'nv.a.contacts.f':['Все контакты и форма обратной связи — в разделе «[[pl.contacts]]».','Барлық байланыс пен кері байланыс формасы «[[pl.contacts]]» бөлімінде.','All contacts and the feedback form are in “[[pl.contacts]]”.'],
+  'nv.a.feedback':['Форма обратной связи — в разделе «[[pl.contacts]]», под карточками команды: имя, почта, тема, оценка звёздами и сообщение.','Кері байланыс формасы «[[pl.contacts]]» бөлімінде, команда карточкаларының астында: аты, пошта, тақырып, жұлдызбен баға және хабарлама.','The feedback form is in “[[pl.contacts]]”, below the team cards: name, email, topic, a star rating and your message.'],
+  'nv.a.feedback.tg':['После отправки сообщение сразу приходит команде в Telegram.','Жіберілген хабарлама бірден командаға Telegram-ға келеді.','Once sent, it goes straight to the team on Telegram.'],
+  'nv.a.lang':['Язык переключается в правом верхнем углу: KZ, RU, EN. Могу переключить сразу:','Тіл оң жақ жоғарғы бұрышта ауыстырылады: KZ, RU, EN. Қазір ауыстырып берейін:','Switch the language in the top-right corner: KZ, RU, EN. Or I can switch it for you:'],
+  'nv.a.lang.done':['Готово — сайт теперь на русском.','Дайын — сайт енді қазақ тілінде.','Done — the site is now in English.'],
+  'nv.a.home':['Главная — это орбита: каждая планета — раздел сайта. Нажмите на планету, чтобы приблизить её, и на «[[focus.go]]», чтобы открыть. Вернуться можно через логотип или «[[back]]».','Басты бет — орбита: әр планета — сайттың бір бөлімі. Планетаны жақындату үшін оны басыңыз, ашу үшін «[[focus.go]]» батырмасын басыңыз. Логотип арқылы немесе «[[back]]» сілтемесімен қайтуға болады.','The home page is the orbit: each planet is a section. Click a planet to zoom in, then “[[focus.go]]” to open it. Come back via the logo or “[[back]]”.'],
+  'nv.a.lost':['Есть секрет 🕳️ На главной, на краю орбиты, вращается маленькая чёрная дыра — она ведёт в «[[nav.lost]]». Туда же можно попасть из меню.','Бір құпия бар 🕳️ Басты беттегі орбитаның шетінде кішкентай қара құрдым жүр — ол «[[nav.lost]]» бетіне апарады. Оған мәзірден де өтуге болады.','There’s a secret 🕳️ On the home page, a tiny black hole drifts at the edge of the orbit; it leads to “[[nav.lost]]”. You can also get there from the menu.'],
+  'nv.a.greet':['Привет! Чем помочь? Спросите, где что найти на сайте.','Сәлем! Немен көмектесейін? Сайттан не іздеп жүргеніңізді сұраңыз.','Hi! How can I help? Ask me where to find anything on the site.'],
+  'nv.a.thanks':['Пожалуйста! Если что-то ещё понадобится — я здесь, справа внизу.','Оқасы жоқ! Тағы бірдеңе керек болса — мен осындамын, оң жақ төменде.','You’re welcome! If you need anything else, I’m right here in the corner.'],
+  // вопросы-подсказки (кнопки под чатом)
+  'nv.q.upload':['Где загрузить файл?','Файлды қайда жүктеймін?','Where do I upload a file?'],
+  'nv.q.demo':['Как посмотреть без своего файла?','Файлсыз қалай көремін?','Can I try it without a file?'],
+  'nv.q.sample':['Какой формат файла нужен?','Файл қандай форматта болуы керек?','What file format is needed?'],
+  'nv.q.filters':['Где фильтры?','Сүзгілер қайда?','Where are the filters?'],
+  'nv.q.pdf':['Как скачать отчёт PDF?','PDF есепті қалай жүктеймін?','How do I get a PDF report?'],
+  'nv.q.dashboard':['Где графики и показатели?','Графиктер мен көрсеткіштер қайда?','Where are the charts and metrics?'],
+  'nv.q.heatmap':['Где тепловая карта?','Жылу картасы қайда?','Where is the heatmap?'],
+  'nv.q.products':['Где топ товаров?','Үздік тауарлар қайда?','Where are the top products?'],
+  'nv.q.currency':['Как пересчитать доллары в тенге?','Долларды теңгеге қалай айырбастаймын?','How do dollars get converted to tenge?'],
+  'nv.q.analysis':['Что есть в разделе «Анализ»?','«Талдау» бөлімінде не бар?','What’s in “Analysis”?'],
+  'nv.q.ai':['Как задать вопрос AI?','AI-ға қалай сұрақ қоямын?','How do I ask the AI?'],
+  'nv.q.video':['Где промо-ролик?','Промо-ролик қайда?','Where is the promo video?'],
+  'nv.q.music':['Как включить музыку?','Музыканы қалай қосамын?','How do I turn on music?'],
+  'nv.q.media':['Что в разделе «Медиа»?','«Медиа» бөлімінде не бар?','What’s in “Media”?'],
+  'nv.q.gallery':['Где картинки?','Суреттер қайда?','Where are the images?'],
+  'nv.q.about':['О чём проект?','Жоба не туралы?','What is the project about?'],
+  'nv.q.team':['Кто сделал сайт?','Сайтты кім жасады?','Who made the site?'],
+  'nv.q.tech':['На чём сделан сайт?','Сайт немен жасалған?','What is the site built with?'],
+  'nv.q.contacts':['Как связаться с командой?','Командамен қалай байланысамын?','How do I contact the team?'],
+  'nv.q.feedback':['Как оставить отзыв?','Пікірді қалай қалдырамын?','How do I leave feedback?'],
+  'nv.q.lang':['Как сменить язык?','Тілді қалай ауыстырамын?','How do I change the language?'],
+  'nv.q.home':['Как вернуться на главную?','Басты бетке қалай ораламын?','How do I get back home?'],
+  'nv.q.lost':['Есть тут секрет?','Мұнда құпия бар ма?','Is there a secret here?'],
+  'nv.q.help':['Что есть на сайте?','Сайтта не бар?','What’s on the site?'],
+});
+const nv=(()=>{
+  // база знаний: id, раздел, блок для подсветки, ключевые слова «основа:вес|слова фразы:вес», следующие подсказки.
+  // Порядок важен: при равном счёте побеждает тема, стоящая выше (более конкретная).
+  const I=(id,page,sel,kw,next)=>({id,page,sel,next:next||null,kw:kw.split('|').map(s=>{ const m=s.match(/^(.+?)(?::(\d))?$/), words=m[1].split(' ');
+    return {words,w:+(m[2]||(words.length>1?3:2))} })});
+  const KB=[
+    I('where',null,null,'где я:3|где нахожусь:5|где я сейчас:5|какая это страниц:5|какой это раздел:5|на какой странице:4|мен қайда:4|қай бөлім:3|қай бетте:4|where am i:5|which page:4|what page:4|what section:4'),
+    I('lost',null,null,'404:5|дыр:3|черн дыр:5|космос:2|потерял:3|заблуд:3|секрет:3|пасхал:3|тайн:2|скрыт:2|құрдым:4|қара құрдым:5|ғарыш:2|құпия:3|адасып:3|black hole:5|hole:2|lost:3|secret:3|easter egg:5|hidden:2',['home','help']),
+    I('heatmap','analysis','#cHeat','теплов:4|тепло карт:4|heatmap:4|heat map:4|жылу:4|дни недел:3|день недел:3|апта күн:3|weekday:3|day of week:3|days of week:3',['filters','dashboard','pdf']),
+    I('products','analysis','#tProd','топ товар:4|лучш товар:4|популярн:3|товар:2|продукт:2|ассортимент:2|бестселл:3|тауар:2|үздік:2|top product:4|best sell:4|bestseller:4|product:2|item:1',['dashboard','ai','filters']),
+    I('pdf','analysis','#pdfBtn','pdf:4|пдф:4|отчет:2|печат:3|распечат:3|экспорт:3|png:4|сохранить график:4|скачать график:4|скачать отчет:4|есеп:2|басып:3|report:2|print:3|export:3|save chart:4|download chart:4|download report:4',['filters','dashboard']),
+    I('sample','analysis','#sample','образ:3|шаблон:3|пример:3|скача:1|формат:3|колонк:3|столбц:3|структур:2|какие поля:3|үлгі:3|баған:2|пішім:3|template:3|sample:3|example:3|format:3|column:3|download:1',['upload','demo','currency']),
+    I('demo','analysis','#demo','демо:4|пример данн:4|тестов:3|попробова:2|без файл:4|нет файл:4|нет своего:3|посмотреть пример:3|файлсыз:4|файл жоқ:4|байқап:2|сынақ:2|demo:4|without a file:4|no file:4|try it:3|test data:4|sample data:4',['upload','ai','filters']),
+    I('upload','analysis','#drop','загруз:3|залить:3|залив:2|закин:2|импорт:3|файл:2|csv:3|цсв:3|excel:3|эксел:3|ексел:3|xlsx:3|таблиц:2|перетащ:2|свои данн:3|мои данн:3|своих данн:3|жүкте:3|кесте:2|upload:3|import:3|file:2|spreadsheet:2|drag:2|my data:3|own data:3',['sample','demo','currency']),
+    I('currency','analysis','#drop','курс:3|валют:3|доллар:3|usd:3|kzt:3|тенге:3|теңге:3|конверт:3|пересч:3|бағам:3|айырбас:3|exchange:3|currenc:3|dollar:3|tenge:3|convert:3|rate:1',['upload','sample']),
+    I('filters','analysis','#filters','фильтр:3|отфильтр:3|период:2|регион:1|канал:1|категор:1|сравн:2|сброс:2|за месяц:2|за год:2|за квартал:2|сүзгі:3|сүз:2|кезең:2|өңір:1|арна:1|санат:1|салыстыр:2|filter:3|period:2|region:1|channel:1|categor:1|compar:2|reset:2|date range:3',['pdf','heatmap','dashboard']),
+    I('dashboard','analysis','.kpis','дашборд:3|показател:3|метрик:3|kpi:3|кпи:3|график:2|диаграм:2|выручк:2|доход:2|заказ:1|средн чек:3|клиент:1|статистик:2|визуализ:2|продаж:1|көрсеткіш:3|түсім:2|табыс:2|тапсырыс:1|сатылым:1|dashboard:3|metric:3|chart:2|graph:2|revenue:2|income:2|orders:1|statistic:2|visuali:2|sales:1',['filters','heatmap','pdf']),
+    I('analysis','analysis',null,'анализ:3|аналитик:2|талда:3|analys:3|analyt:2',['upload','filters','dashboard']),
+    I('ai','ai','.chat','ассистент:3|ai:3|ии:3|искусствен:3|нейросет:1|чатбот:4|чат бот:4|бот:2|чат:2|задать вопрос:3|спросить:2|спроси:2|вопрос:1|вопрос о данн:4|gpt:3|көмекші:3|жи:3|жасанды:3|сұрақ:2|assistant:3|chatbot:4|chat bot:4|bot:2|chat:2|ask:2|question:1|artificial:3',['upload','demo','dashboard']),
+    I('video','media','#videoCard','видео:4|видос:4|ролик:4|промо:3|фильм:2|клип:2|демонстрац:2|бейне:4|video:4|promo:3|clip:2|movie:2|film:2|trailer:3',['music','gallery']),
+    I('music','media','#musicCard','музык:4|музик:4|музон:3|звук:3|громк:3|тише:3|громче:3|песн:3|трек:3|мелоди:3|аудио:3|плеер:2|саундтрек:3|дыбыс:3|ән:3|әуен:3|music:4|sound:3|volume:3|song:3|track:2|audio:3|player:2|mute:3|soundtrack:3|louder:3|quieter:3',['video','help']),
+    I('media','media',null,'медиа:4|мультимеди:4|media:4|multimedia:4',['video','music']),
+    I('gallery','gallery','.ggrid','галере:4|галлер:4|картин:4|изображен:4|иллюстрац:4|фото:3|рисун:3|промпт:3|нейросет:1|сгенерир:3|сурет:4|gallery:4|image:4|picture:4|illustrat:4|photo:3|prompt:3|generated:3|art:2',['video','about']),
+    I('feedback','contacts','#fbForm','обратн связ:6|обратн:3|отзыв:4|оцен:3|жалоб:3|ошибк:2|баг:2|предлож:2|идея:2|идеи:2|форм:2|пожелан:3|сообщени:1|кері байланыс:6|пікір:4|баға:2|бағала:3|шағым:3|қате:2|ұсыныс:2|feedback:5|review:4|rate:2|rating:3|complain:3|bug:2|suggest:2|idea:2|form:2|message:1',['contacts','about']),
+    I('contacts','contacts','#contacts .team','контакт:4|почт:3|email:4|e mail:4|мейл:3|емейл:3|имейл:3|эл адрес:3|телефон:3|номер:2|связ:4|позвон:3|написать:3|ватсап:3|телеграм:2|байланыс:3|пошта:3|хабарлас:3|қоңырау:3|нөмір:2|contact:4|mail:3|phone:3|call:2|reach:3|get in touch:4|whatsapp:3|telegram:2',['feedback','team']),
+    I('tech','about','#about .tools','технолог:3|на чем:3|как сделан:4|как создава:4|как создан:4|как делал:4|сделали:2|создавал:2|lovable:4|claude:4|клод:4|nano banana:5|нано банана:5|github:4|гитхаб:4|javascript:3|html:3|css:3|код:2|стек:3|webgl:3|қалай жаса:4|қалай құр:4|tech:3|stack:3|built with:4|made with:4|how was:3|how did you:3|source code:3',['team','about']),
+    I('team','about','#about .team','команд:2|автор:3|кто сделал:4|кто создал:4|кто разработ:4|разработчик:3|студент:2|участник:2|вклад:2|создател:3|санжар:3|карим:3|ырысбек:3|акылбаев:3|кім жаса:4|әзірле:3|қатысушы:2|team:3|author:3|who made:4|who built:4|who created:4|developer:3|creator:3|member:2|contribut:2|students:2',['contacts','tech']),
+    I('about','about','#about .topic','о проект:4|о сайт:3|проект:2|цель:3|тема:2|тематик:2|задач:2|проблем:2|аудитори:2|для кого:3|что это:2|что такое:3|зачем:2|описан:2|функци:2|возможност:2|жоба:3|мақсат:3|тақырып:2|мәселе:2|не үшін:3|кімге:2|about:3|project:2|goal:3|purpose:3|topic:2|problem:2|audience:2|features:2|what is:2',['team','tech']),
+    I('lang',null,'.lang','язык:3|казахск:3|казакш:3|русск:3|англ:3|перевед:2|перевод:2|kz:3|ru:3|en:3|kk:3|тіл:3|қазақша:3|қазақ тіл:4|орысша:3|орыс тіл:4|ағылшын:3|language:3|kazakh:3|russian:3|english:3|translat:2',['help','upload','contacts']),
+    I('home','home',null,'главн:3|домой:3|орбит:3|планет:3|солнц:2|солнечн:2|начальн:2|стартов:2|назад:2|вернуться:2|басты:3|күн жүйе:3|қайту:2|home:3|main page:4|homepage:4|start page:4|orbit:3|planet:3|solar:2|back:2',['help','lost']),
+    I('greet',null,null,'привет:3|здравств:3|добрый день:3|добрый вечер:3|доброе утро:3|хай:2|салам:3|сәлем:3|салем:3|сәлеметсіз:3|қайырлы:2|hello:3|hi:3|hey:3|good morning:3|good evening:3'),
+    I('thanks',null,null,'спасиб:4|благодар:4|рахмет:4|сау бол:3|thank:4|thx:4|cheers:2|понятн:2|ясно:2|отлично:2|супер:2|класс:2|круто:2|great:2|cool:2|ок:1|ok:1|okay:1'),
+    I('help',null,null,'помощ:2|помоги:2|помогите:2|что умеешь:5|что ты умеешь:5|что ты можешь:5|что можешь:4|умеешь:3|раздел:2|карта сайт:5|меню:2|навигац:2|что есть:3|что здесь:3|что тут:3|с чего начать:4|көмек:2|не істей:4|бөлім:2|мәзір:2|сайтта не бар:5|help:2|what can you:5|sections:3|section:2|menu:2|site map:5|sitemap:5|navigat:2|where to start:4|what is here:3'),
+  ];
+  const byKey=id=>KB.find(x=>x.id===id);
+  const CHAT=['where','greet','thanks','help'];
+  const PAGE_CHIPS={home:['help','upload','ai','contacts'],analysis:['upload','filters','pdf','ai'],ai:['ai','demo','dashboard'],
+    media:['music','video','gallery'],gallery:['gallery','video','about'],about:['team','tech','contacts'],contacts:['feedback','contacts','about']};
+
+  // ---------- понимание вопроса ----------
+  const norm=s=>' '+String(s).toLowerCase().replace(/ё/g,'е').replace(/[^\p{L}\p{N}]+/gu,' ').trim()+' ';
+  function lev(a,b){ if(a===b) return 0; let p=Array.from({length:b.length+1},(_,j)=>j);
+    for(let i=1;i<=a.length;i++){ const c=[i]; for(let j=1;j<=b.length;j++) c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1)); p=c } return p[b.length] }
+  // короткие слова — только целиком; длинные основы прощают одну опечатку
+  const hitWord=(t,k)=>k.length<=2?t===k:t.startsWith(k)||(k.length>=6&&t.length>=5&&[k.length-1,k.length,k.length+1].some(n=>lev(t.slice(0,n),k)<=1));
+  const hitKw=(toks,{words:w})=>{ if(w.length===1) return toks.some(t=>hitWord(t,w[0]));
+    for(let i=0;i+w.length<=toks.length;i++) if(w.every((x,j)=>x.length<=2?toks[i+j]===x:toks[i+j].startsWith(x))) return true; return false };
+  function match(text){
+    const q=norm(text), toks=q.trim().split(' ').filter(Boolean);
+    if(!toks.length) return {id:null,q,toks};
+    const sc=KB.map(it=>({it,s:it.kw.reduce((s,k)=>s+(hitKw(toks,k)?k.w:0),0)}));
+    let best=null; for(const x of sc) if(x.s>0&&(!best||x.s>best.s)) best=x;
+    if(!best) return {id:null,q,toks};
+    // почти такой же счёт у другой темы — предложим её второй кнопкой
+    let alt=null; if(!CHAT.includes(best.it.id)) for(const x of sc) if(x!==best&&x.s>=2&&x.s>=best.s*.8&&!CHAT.includes(x.it.id)&&(x.it.page!==best.it.page||x.it.sel!==best.it.sel)&&(!alt||x.s>alt.s)) alt=x;
+    return {id:best.it.id,alt:alt?alt.it.id:null,q,toks};
+  }
+  const has=(toks,stems)=>toks.some(t=>stems.some(s=>t.startsWith(s)));
+  function pickLang(q){
+    const c=[['kk',/ (казахск|казакш|қазақ|kazakh)| (kz|kk) /],['ru',/ (русск|орыс|russian)| ru /],['en',/ (англ|ағылшын|english)| en /]].filter(([,re])=>re.test(q));
+    return c.length===1?c[0][0]:null;
+  }
+  function musicVerb(q,toks){ // «включи музыку» выполняем сразу, а «как включить музыку?» — только объясняем
+    if(has(toks,['как','где','how','where','қалай','қайда'])) return null;
+    if(has(toks,['выключ','выкл','останов','пауз','стоп','убер','отключ','заглуш','stop','pause','mute','өшір','тоқтат','сөндір'])||q.includes(' turn off ')) return 'off';
+    if(has(toks,['включ','вкл','запуст','поставь','играй','сыграй','play','start','қос','ойнат'])||q.includes(' turn on ')) return 'on';
+    return null;
+  }
+
+  // ---------- действия ----------
+  const dock=()=>$('dock'), playing=()=>dock().classList.contains('on');
+  const toggleMusic=()=>dock().querySelector('.mplay').click();
+  const secName=id=>id==='home'?L('nv.home'):L('pl.'+id);
+  const secDesc=id=>id==='home'?L('nv.home.d'):L('pd.'+id);
+  const T=(k,p)=>L(k,p).replace(/\[\[([\w.]+)\]\]/g,(_,x)=>esc(L(x)));
+  function flash(el){ if(!el) return; el.classList.remove('nv-hl'); void el.offsetWidth; el.classList.add('nv-hl');
+    clearTimeout(el._nvT); el._nvT=setTimeout(()=>el.classList.remove('nv-hl'),2800) }
+  // перейти в раздел (с орбиты камера сначала долетает до планеты) и показать нужный блок
+  function jump(page,sel){
+    if(matchMedia('(max-width:560px)').matches) close(false);   // на телефоне чат закрывает страницу — сворачиваем
+    // чат загораживает показанный блок — сворачиваем его (переписка сохранится)
+    const covers=el=>{ const a=el.getBoundingClientRect(), b=$('nvPanel').getBoundingClientRect(); return a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top };
+    const reveal=()=>{ if(!sel) return; const t=document.querySelector(sel); if(!t) return; const box=t.closest('.card')||t;
+      box.scrollIntoView({behavior:still?'auto':'smooth',block:'center'}); flash(box);
+      setTimeout(()=>{ if(isOpen&&covers(box)) close(false) },still?0:500) };
+    if(!page||page===current){ reveal(); return }
+    if(location.hash==='#'+page) route(); else location.hash='#'+page;
+    const t0=performance.now();
+    (function wait(){ if(current===page&&(page==='home'||!$(page).hidden)) setTimeout(reveal,80); else if(performance.now()-t0<5000) requestAnimationFrame(wait) })();
+  }
+
+  // ---------- ответы ----------
+  function reply(id,a){
+    const it=byKey(id), acts=[]; let h='', map=false;
+    const go=()=>{ if(!it||!it.page) return; if(it.page===current&&!it.sel) return;
+      acts.push({label:it.sel?L('nv.show'):L('nv.open.sec',{s:secName(it.page)}),fn:()=>jump(it.page,it.sel)}) };
+    switch(id){
+      case 'welcome': h=T('nv.a.welcome')+' '+L('nv.a.here',{s:esc(secName(a.page))}); break;
+      case 'none': h=T('nv.a.none'); map=true; break;
+      case 'help': h=T('nv.a.help'); map=true; break;
+      case 'where': h=L('nv.a.where',{s:esc(secName(a.page))})+' '+esc(secDesc(a.page)); break;
+      case 'contacts': {
+        const people=[...document.querySelectorAll('#contacts .person')].map(p=>({n:p.querySelector('h3').textContent,m:(p.querySelector('a.mail')||{}).dataset?.mail})).filter(x=>realMail(x.m));
+        h=esc(L('nv.a.contacts.h'))+'<br>'+people.map(x=>`${esc(x.n)} — <a href="mailto:${esc(x.m)}">${esc(x.m)}</a>`).join('<br>')+'<br>'+T('nv.a.contacts.f'); go(); break }
+      case 'feedback': h=T('nv.a.feedback')+(FEEDBACK_URL?' '+esc(L('nv.a.feedback.tg')):''); go(); break;
+      case 'music':
+        h=a.done?esc(L('nv.a.music.'+a.done)):T('nv.a.music');
+        if(!dock().hidden) acts.push({label:L(playing()?'nv.pause':'nv.play'),fn:b=>{ const was=playing(); toggleMusic(); b.textContent=L(was?'nv.play':'nv.pause') }});
+        if(current!=='media') acts.push({label:L('nv.player'),fn:()=>jump('media','#musicCard')});
+        break;
+      case 'lang':
+        if(a.done){ h=esc(L('nv.a.lang.done')); break }
+        h=T('nv.a.lang');
+        [['kk','Қазақша'],['ru','Русский'],['en','English']].forEach(([l,n])=>acts.push({label:n,alt:l===lang,fn:()=>{ setLang(l); add({b:'lang',a:{done:l}}) }}));
+        break;
+      case 'lost': h=T('nv.a.lost'); acts.push({label:L('nv.lost.go'),fn:()=>{ location.href='404.html' }}); break;
+      default: h=T('nv.a.'+id); go();
+    }
+    if(a.alt) acts.push({label:L('nv.q.'+a.alt),alt:true,fn:()=>ask(L('nv.q.'+a.alt),a.alt)});
+    return {h,acts,map};
+  }
+
+  // ---------- интерфейс ----------
+  const root=$('nv'), btn=$('nvBtn'), logEl=$('nvLog'), chipsEl=$('nvChips'), input=$('nvQ');
+  let log=[], chips=[], chipsPage=true, isOpen=false, busy=false;
+  const coarse=()=>matchMedia('(pointer:coarse)').matches;
+  function msgEl(m,quiet){
+    const d=document.createElement('div');
+    if(m.u!=null){ d.className='nv-msg user'; d.textContent=m.u; return d }
+    d.className='nv-msg bot'; if(quiet) d.style.animation='none';
+    const r=reply(m.b,m.a||{}); d.innerHTML=r.h;
+    if(r.map){ const ul=document.createElement('ul'); ul.className='nv-map';
+      ORDER.forEach(id=>{ const li=document.createElement('li'), b=document.createElement('button'); b.type='button';
+        b.innerHTML=`<b>${esc(secName(id))}</b>${esc(secDesc(id))}`; b.onclick=()=>jump(id,null); li.append(b); ul.append(li) });
+      d.append(ul) }
+    if(r.acts.length){ const row=document.createElement('div'); row.className='nv-acts';
+      r.acts.forEach(x=>{ const b=document.createElement('button'); b.type='button'; b.className='nv-act'+(x.alt?' alt':''); b.textContent=x.label; b.onclick=()=>x.fn(b); row.append(b) });
+      d.append(row) }
+    return d;
+  }
+  function toEnd(el){ requestAnimationFrame(()=>{ const max=logEl.scrollHeight-logEl.clientHeight;
+    logEl.scrollTop=el?Math.min(max,el.offsetTop-10):max }) }   // длинный ответ — показываем его начало
+  function renderChips(){
+    chipsEl.replaceChildren(...chips.slice(0,4).map(id=>{ const b=document.createElement('button'); b.type='button'; b.className='nv-chip';
+      b.textContent=L('nv.q.'+id); b.onclick=()=>ask(b.textContent,id); return b }));
+  }
+  function setChips(ids,page){ chips=ids; chipsPage=!!page; renderChips() }
+  function render(){ logEl.replaceChildren(...log.map(m=>msgEl(m,true))); renderChips(); toEnd() }
+  function add(m){ log.push(m); const el=msgEl(m); logEl.append(el); toEnd(m.u!=null?null:el); return el }
+  function ask(text,forced){
+    text=String(text||'').trim().slice(0,200); if(!text||busy) return false;
+    add({u:text});
+    const r=match(text), id=forced||r.id||'none', a={};
+    if(!forced&&r.alt) a.alt=r.alt;
+    // действия выполняем сразу, пока жест посетителя «свежий» (иначе браузер не разрешит звук)
+    if(id==='lang'&&!forced){ const l=pickLang(r.q); if(l){ a.done=l; setLang(l) } }
+    if(id==='music'&&!forced){ const v=musicVerb(r.q,r.toks); if(v){ a.done=v; if(playing()!==(v==='on')) toggleMusic() } }
+    if(id==='music'||(id==='lang'&&!a.done)) flash(id==='music'?dock().querySelector('.play'):document.querySelector('.lang'));
+    if(id==='where') a.page=current;
+    busy=true;
+    const t=document.createElement('div'); t.className='nv-msg bot nv-typing'; t.innerHTML='<i></i><i></i><i></i>'; logEl.append(t); toEnd();
+    setTimeout(()=>{ t.remove(); busy=false; add({b:id,a});
+      const nx=(byKey(id)||{}).next; if(nx) setChips(nx.filter(x=>x!==id)); else setChips(PAGE_CHIPS[current]||PAGE_CHIPS.home,true) },still?0:380);
+    return true;
+  }
+  function open(){
+    isOpen=true; root.classList.add('open'); root.classList.remove('nudge'); btn.setAttribute('aria-expanded','true'); store.set('nv.seen','1');
+    if(!log.length){ log=[{b:'welcome',a:{page:current}}]; chips=PAGE_CHIPS[current]||PAGE_CHIPS.home; chipsPage=true; render() }
+    else{ if(chipsPage) setChips(PAGE_CHIPS[current]||PAGE_CHIPS.home,true); toEnd() }
+    if(!coarse()) setTimeout(()=>input.focus({preventScroll:true}),60);
+  }
+  function close(focusBtn=true){ isOpen=false; root.classList.remove('open'); btn.setAttribute('aria-expanded','false'); if(focusBtn) btn.focus({preventScroll:true}) }
+  btn.onclick=()=>isOpen?close():open();
+  $('nvMin').onclick=()=>close();
+  $('nvReset').onclick=()=>{ if(busy) return; log=[{b:'welcome',a:{page:current}}]; chips=PAGE_CHIPS[current]||PAGE_CHIPS.home; chipsPage=true; render(); if(!coarse()) input.focus() };
+  $('nvForm').onsubmit=e=>{ e.preventDefault(); if(ask(input.value)) input.value='' };
+  $('nvPanel').addEventListener('keydown',e=>{ if(e.key==='Escape'){ e.stopPropagation(); close() } });
+  // первый визит: ненадолго показываем подпись «Нужна помощь?»
+  if(!store.get('nv.seen')) setTimeout(()=>{ if(isOpen||document.hidden) return; store.set('nv.seen','1'); root.classList.add('nudge'); setTimeout(()=>root.classList.remove('nudge'),5000) },3500);
+  return {render:()=>{ if(log.length) render() },match:t=>match(t).id,ask,open,close,get isOpen(){ return isOpen }};
 })();
 
 // =====================================================================
