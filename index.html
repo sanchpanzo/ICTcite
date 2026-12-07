@@ -970,7 +970,7 @@ const DICT={
   'pd.media':['Видеодемонстрация платформы и фоновая музыка сайта.','Платформаның бейнедемонстрациясы және сайттың фондық музыкасы.','A video demo of the platform and the site\'s background music.'],
   'pd.gallery':['Иллюстрации к проекту, созданные нейросетью, и промпты к ним.','Жобаға арналған нейрожелі жасаған суреттер және олардың промпттары.','AI-generated illustrations for the project, with their prompts.'],
   'home.h1':['Все продажи вашего бизнеса на одной орбите','Бизнесіңіздің барлық сатылымы бір орбитада','All your business sales in one orbit'],
-  'home.lead':['Веб-платформа для анализа продаж и визуализации ключевых бизнес-показателей. Нажмите на планету, чтобы рассмотреть раздел ближе.','Сатылымды талдауға және негізгі бизнес-көрсеткіштерді визуализациялауға арналған веб-платформа. Бөлімді жақынырақ көру үшін планетаны басыңыз.','A web platform for sales analysis and visualizing key business metrics. Click a planet to take a closer look at a section.'],
+  'home.lead':['Веб-платформа для анализа продаж и визуализации ключевых бизнес-показателей. Нажмите на планету, чтобы рассмотреть раздел ближе, или потяните её по орбите.','Сатылымды талдауға және негізгі бизнес-көрсеткіштерді визуализациялауға арналған веб-платформа. Бөлімді жақынырақ көру үшін планетаны басыңыз немесе оны орбитасымен сүйреңіз.','A web platform for sales analysis and visualizing key business metrics. Click a planet to take a closer look at a section, or drag it along its orbit.'],
   'home.cta':['Начать анализ','Талдауды бастау','Start analysis'],
   'bh.enter':['Войти в чёрную дыру','Қара құрдымға кіру','Enter the Black Hole'],
   'focus.back':['← Назад к орбитам','← Орбиталарға оралу','← Back to orbits'],
@@ -1848,23 +1848,31 @@ function draw(){
     ctx.beginPath(); ctx.ellipse(cx,cy,p.rx,p.ry,TILT,0,7); ctx.stroke();
   });
   ctx.globalAlpha=1;
-  if(vis(c,cx,cy,planets.sunR*2.6)) sun(cx,cy,planets.sunR,k);
   const top=cam.b.p||cam.a.p;
   // наведённая планета рисуется поверх соседей (кроме планеты, к которой летит камера)
-  [...planets].sort((a,b)=>(a===top)-(b===top)||hoverE(a)-hoverE(b)||a.y-b.y).forEach(p=>{
+  const order=[...planets].sort((a,b)=>(a===top)-(b===top)||hoverE(a)-hoverE(b)||a.y-b.y);
+  // дальняя половина орбиты (sin угла < 0) уходит за Солнце: эти планеты рисуем раньше него
+  const far=p=>p!==top&&Math.sin(p.angle)<0;
+  const draw1=p=>{
     const q=lifted(p), e=hoverE(p);
     if(!vis(c,q.x,q.y,q.r*2.6)) return;
     if(e>.002) hoverGlow(p,q,e,true);
     planet(q,cx,cy,k);
     if(e>.002) hoverGlow(p,q,e,false);
-  });
+  };
+  order.filter(far).forEach(draw1);
+  if(vis(c,cx,cy,planets.sunR*2.6)) sun(cx,cy,planets.sunR,k);
+  order.filter(p=>!far(p)).forEach(draw1);
   if(!c) planets.forEach(p=>{ // подписи поверх всех планет
     ctx.lineWidth=4; ctx.strokeStyle='rgba(8,21,43,.85)'; ctx.lineJoin='round';
     ctx.font=(p===hover?'600 15px':'500 14px')+' "IBM Plex Sans",sans-serif'; ctx.textAlign='center';
     ctx.fillStyle=p===hover?'#f0b45a':'#eef1f6';
     const half=ctx.measureText(p.name).width/2;   // подпись не сдвигается при наведении — не наезжает на соседние
     const tx=Math.max(half+4,Math.min(W-half-4,p.x)), ty=p.y+p.r+(p.ring?28:20);
+    // планета спряталась за Солнцем — её подпись бледнеет, чтобы не висеть на диске звезды
+    ctx.globalAlpha=far(p)&&Math.hypot(p.x-cx,p.y-cy)<planets.sunR+p.r*.6&&p!==hover?.35:1;
     ctx.strokeText(p.name,tx,ty); ctx.fillText(p.name,tx,ty);
+    ctx.globalAlpha=1;
   });
   ctx.restore();
   miniBH.sync(); pkeys.sync();
@@ -1975,6 +1983,9 @@ function loop(now){
     if(!still){
       time+=dt;
       if(!hover&&mode==='orbit') planets.forEach(p=>p.angle+=p.speed*dt);
+      // отпущенная после перетаскивания планета ещё немного катится по орбите и плавно замедляется
+      if(mode==='orbit') planets.forEach(p=>{ if(!p.spin||(drag&&drag.p===p)) return;
+        p.angle+=p.spin*dt; p.spin*=Math.exp(-dt*2.4); if(Math.abs(p.spin)<.01) p.spin=0 });
     }
     // без анимаций (prefers-reduced-motion) — сразу конечное состояние, без «наезда»
     planets.forEach(p=>{
@@ -1997,12 +2008,45 @@ function loop(now){
 const at=e=>planets.map(p=>{ const q=lifted(p); return [p,Math.hypot(q.x-e.clientX,q.y-e.clientY),q.r] })
   .filter(([p,d,r])=>d<r+14).sort((a,b)=>a[1]-b[1]).map(x=>x[0])[0]||null;
 const onFocused=e=>mode==='preview'&&Math.hypot(e.clientX-W/2,e.clientY-H*FY)<=focusR(focusP)*(1+(focusP.ga??0)*hoverE(focusP));
+// ---------- планету можно взять и прокатить по её орбите ----------
+// Нажали на планету и повели — она едет по своему эллипсу за курсором (или пальцем), отпустили — катится по инерции.
+// Нажали и отпустили на месте — обычный клик: планета приближается.
+let drag=null, tapAt=0;
+const wrapA=a=>Math.atan2(Math.sin(a),Math.cos(a));
+function orbitAngle(p,x,y){ // точка экрана → угол на орбите планеты (обратное к place())
+  const cT=Math.cos(TILT), sT=Math.sin(TILT), dx=x-cx, dy=y-cy;
+  return Math.atan2((-dx*sT+dy*cT)/p.ry,(dx*cT+dy*sT)/p.rx);
+}
+$('system').addEventListener('pointerdown',e=>{
+  if(mode!=='orbit'||e.button>0) return;
+  const p=at(e); if(!p) return;
+  drag={p,id:e.pointerId,x:e.clientX,y:e.clientY,moved:false,off:wrapA(p.angle-orbitAngle(p,e.clientX,e.clientY)),t:performance.now(),v:0};
+  p.spin=0; hover=p;
+  try{ $('system').setPointerCapture(e.pointerId) }catch{}
+});
+// на телефоне касание планеты не прокручивает страницу — его забирает перетаскивание
+$('system').addEventListener('touchstart',e=>{ if(mode==='orbit'&&e.touches.length===1&&at(e.touches[0])) e.preventDefault() },{passive:false});
 $('system').addEventListener('pointermove',e=>{
+  if(drag&&e.pointerId===drag.id){
+    if(!drag.moved&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<6) return;
+    const p=drag.p, now=performance.now(), dt=Math.max(.016,(now-drag.t)/1000);
+    const d=wrapA(orbitAngle(p,e.clientX,e.clientY)+drag.off-p.angle);
+    drag.moved=true; p.angle+=d; drag.v=drag.v*.6+(d/dt)*.4; drag.t=now;
+    hover=p; $('system').style.cursor='grabbing'; return;
+  }
   if(mode==='preview'){ const on=onFocused(e); focusHover=on; $('system').style.cursor=on?'pointer':'default'; return }
   if(mode!=='orbit') return;
   hover=at(e); $('system').style.cursor=hover?'pointer':'default';
 });
+$('system').addEventListener('pointerup',e=>{
+  if(!drag||e.pointerId!==drag.id) return;
+  const {p,moved,v,t}=drag, idle=(performance.now()-t)/1000; drag=null; tapAt=performance.now();
+  if(moved){ if(!still&&idle<.12) p.spin=Math.max(-4,Math.min(4,v)); hover=at(e); $('system').style.cursor=hover?'pointer':'default' }
+  else enterPreview(p);                                               // не сдвинули — это клик: приблизить
+});
+$('system').addEventListener('pointercancel',e=>{ if(drag&&e.pointerId===drag.id){ drag=null; hover=null } });
 $('system').addEventListener('click',e=>{
+  if(performance.now()-tapAt<500) return;                             // уже обработано в pointerup
   if(mode==='orbit'){ const p=at(e); if(p) enterPreview(p) }          // 1-й клик: приблизить
   else if(onFocused(e)) location.hash=focusP.id;                       // 2-й клик: открыть страницу
 });
