@@ -268,6 +268,62 @@ test('Без данных','ассистент на трёх языках про
 });
 
 // ---------------------------------------------------------------------
+// Оценка «плохо — хорошо»: сравнение со средним на графике, свечение крайних значений
+// ---------------------------------------------------------------------
+const tmpHost=(w=600)=>{ const h=W.document.createElement('div'); h.style.cssText=`position:fixed;left:0;top:0;width:${w}px;visibility:hidden`; W.document.body.append(h); return h };
+test('Оценка','пороги: −20 %, среднее, +20 %',()=>{
+  eq([.5,.79,.8,.99,1,1.19,1.2,3].map(x=>G(`rateOf(${x}).k`)),['bad','bad','meh','meh','ok','ok','good','good']);
+});
+test('Оценка','«Другое» не входит в среднее, один элемент не оценивается',()=>{
+  eq(G('rateBase([{v:10}])'),0,'один элемент');
+  eq(G('rateBase([{v:10},{v:30},{v:500,other:true}])'),20,'«Другое»');
+});
+test('Оценка','неполный первый и последний месяц',()=>{
+  const pe=(a,b)=>G(`partialEnds({rows:[{t:new Date(${a}),rev:1,qty:1,customer:'c',order:'1'},{t:new Date(${b}),rev:1,qty:1,customer:'c',order:'2'}],_c:null})`);
+  eq(pe('2026,0,1','2026,2,31'),[false,false]);
+  eq(pe('2026,0,15','2026,2,10'),[true,true]);
+});
+test('Оценка','столбики: цвет по оценке, значок, свечение только у крайних',()=>{
+  const h=tmpHost();
+  try{
+    W.barChart(h,{horizontal:true,rate:true,items:[{label:'A',v:150},{label:'B',v:110},{label:'C',v:90},{label:'D',v:50},{label:'Др',v:70,other:true}]},false);
+    eq([...h.querySelectorAll('.rg')].map(t=>t.textContent),['▲','△','▽','▼'],'значки (у «Другого» — нет)');
+    eq(h.querySelectorAll('path.bar[filter]').length,2,'светятся «хорошо» и «плохо»');
+    h.replaceChildren(); W.barChart(h,{horizontal:true,items:[{label:'A',v:150},{label:'B',v:50}]},false);
+    eq(h.querySelectorAll('.rg,[filter]').length,0,'без rate графики ассистента не меняются');
+  }finally{ h.remove() }
+});
+test('Оценка','тепловая карта: неполный столбец серый, светятся не больше 6 клеток',()=>{
+  const h=tmpHost();
+  try{
+    W.heatChart(h,{rate:true,rows:['a','b','c'],cols:['x','y','z'],values:[[100,100,900],[0,100,100],[40,160,5]],partialCols:[2]},false);
+    const cells=[...h.querySelectorAll('rect.cell')];
+    eq(cells.length,9);
+    eq([2,5,8].map(i=>cells[i].getAttribute('fill')),Array(3).fill('rgb(74,90,122)'),'неполный период');
+    ok(h.querySelectorAll('rect.cell[filter]').length<=6,'слишком много свечения');
+    ok(cells[3].getAttribute('filter'),'худшая клетка (0) не светится');
+  }finally{ h.remove() }
+});
+test('Оценка','тренд: лучший и худший месяц без неполного первого',()=>{
+  const h=tmpHost();
+  try{
+    const pts=[999,10,50,20,40].map((v,i)=>({v,t:new Date(2026,i,1),label:'m'+i,full:'M'+i}));
+    W.areaChart(h,{points:pts,marks:true,partial:[true,false],h:200},false);
+    const dots=[...h.querySelectorAll('circle[filter]')];
+    eq(dots.length,2,'две отметки');
+    ok(dots.every(c=>+c.getAttribute('cy')>100),'неполный первый месяц (999) не должен стать «лучшим»');
+  }finally{ h.remove() }
+});
+test('Оценка','KPI светятся при росте и падении, без изменений — нет',()=>{
+  const card=W.document.getElementById('kRev').parentElement;
+  try{
+    G("setDelta('kRev',120,100,M,true)"); ok(card.classList.contains('up'),'рост');
+    G("setDelta('kRev',80,100,M,true)"); ok(card.classList.contains('down')&&!card.classList.contains('up'),'падение');
+    G("setDelta('kRev',100.2,100,M,true)"); ok(!card.classList.contains('up')&&!card.classList.contains('down'),'почти без изменений');
+  }finally{ G('renderDashboard()') }
+});
+
+// ---------------------------------------------------------------------
 // Фильтры дашборда и сравнение периодов
 // ---------------------------------------------------------------------
 const F0={period:'all',from:'',to:'',region:'',channel:'',category:'',cmp:'prev'};

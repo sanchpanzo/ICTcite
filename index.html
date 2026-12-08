@@ -508,6 +508,25 @@
   .legend i{width:10px;height:10px;border-radius:3px}
   .legend span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .legend em{font-style:normal;color:var(--muted);font-variant-numeric:tabular-nums}
+  /* ---------- оценка «плохо — хорошо»: цвет + значок + слово, лучшие и худшие значения светятся ---------- */
+  .ratekey{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;margin:0 0 16px;padding:10px 14px;border:1px solid var(--line);border-radius:10px;background:rgba(16,35,68,.55);font-size:12.5px;color:var(--muted)}
+  .ratekey .rk-h{color:var(--text);font-weight:600}
+  .rk{display:inline-flex;align-items:center;gap:6px;color:var(--text);white-space:nowrap}
+  .rk i,.legend .rg{font-style:normal;font-size:11px;line-height:1}
+  .rk-n{flex:1 1 280px;min-width:0}
+  @media(max-width:560px){.ratekey{gap:6px 12px}.ratekey .rk-h{flex-basis:100%}}
+  .r-bad{color:#f0505a;text-shadow:0 0 9px rgba(240,80,90,.85)}
+  .r-meh{color:#f7a14b;text-shadow:0 0 9px rgba(247,161,75,.5)}
+  .r-ok{color:#c8e070;text-shadow:0 0 9px rgba(200,224,112,.5)}
+  .r-good{color:#22c9a0;text-shadow:0 0 9px rgba(34,201,160,.85)}
+  .legend.rated li{grid-template-columns:10px minmax(0,1fr) auto 12px}
+  .chart .rg{font-size:10px}
+  .chart .rw{fill:var(--muted);font-size:11px}
+  #analysis.empty .ratekey,#analysis.noresults .ratekey{display:none}
+  .kpi{transition:border-color .5s ease,box-shadow .5s ease}
+  .kpi.up{border-color:rgba(34,201,160,.42);box-shadow:0 0 26px -10px rgba(34,201,160,.75),inset 0 1px 0 rgba(34,201,160,.14)}
+  .kpi.down{border-color:rgba(240,80,90,.42);box-shadow:0 0 26px -10px rgba(240,80,90,.75),inset 0 1px 0 rgba(240,80,90,.14)}
+  .kpi .delta.up{text-shadow:0 0 10px rgba(34,201,160,.6)}.kpi .delta.down{text-shadow:0 0 10px rgba(240,80,90,.6)}
   #tip{position:fixed;z-index:20;pointer-events:none;background:rgba(12,26,52,.94);backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:12px;line-height:1.45;box-shadow:0 10px 28px rgba(0,0,0,.4);min-width:130px;max-width:260px}
   #tip .t{color:var(--muted);margin-bottom:4px}
   #tip .r{display:flex;align-items:center;gap:8px}
@@ -800,6 +819,14 @@ try{ const t=+sessionStorage.getItem('bh-emerge'); if(t&&Date.now()-t<20000) doc
     <b data-i18n="nd.title"></b>
     <p data-i18n="nd.text"></p>
   </div>
+  <div class="ratekey" id="rateKey">
+    <span class="rk-h" data-i18n="rate.h"></span>
+    <span class="rk"><i class="r-bad" aria-hidden="true">▼</i><span data-i18n="rate.bad"></span></span>
+    <span class="rk"><i class="r-meh" aria-hidden="true">▽</i><span data-i18n="rate.meh"></span></span>
+    <span class="rk"><i class="r-ok" aria-hidden="true">△</i><span data-i18n="rate.ok"></span></span>
+    <span class="rk"><i class="r-good" aria-hidden="true">▲</i><span data-i18n="rate.good"></span></span>
+    <span class="rk-n" data-i18n="rate.note"></span>
+  </div>
   <div class="dash">
     <div class="card span2"><h3 id="tTrend"></h3><div id="cTrend"></div></div>
     <div class="card span2"><div class="card-h"><h3 data-i18n="ch.heat"></h3><div class="toggle" role="group" id="heatSeg"><button type="button" data-h="week" data-i18n="heat.week"></button><button type="button" data-h="rc" data-i18n="heat.rc"></button></div></div><div id="cHeat"></div></div>
@@ -1061,6 +1088,17 @@ const DICT={
   'heat.rc':['Регионы × категории','Өңірлер × санаттар','Regions × categories'],
   'heat.less':['меньше','аз','less'],
   'heat.more':['больше','көп','more'],
+  'rate.h':['Оценка','Бағалау','Rating'],
+  'rate.bad':['Плохо','Нашар','Poor'],
+  'rate.meh':['Не очень','Онша емес','So-so'],
+  'rate.ok':['Неплохо','Жаман емес','Not bad'],
+  'rate.good':['Хорошо','Жақсы','Good'],
+  'rate.note':['по сравнению со средним на каждом графике: ниже −20 % — плохо, выше +20 % — хорошо; лучшие и худшие значения подсвечены','әр графиктегі орташа мәнмен салыстырғанда: −20 %-дан төмен — нашар, +20 %-дан жоғары — жақсы; ең жақсы және ең нашар мәндер жарықпен белгіленген','compared with each chart’s average: below −20% is poor, above +20% is good; the best and worst values glow'],
+  'rate.vsAvg':['к среднему','орташадан','vs average'],
+  'tt.rate':['Оценка','Бағалау','Rating'],
+  'tt.partial':['Неполный период — без оценки','Толық емес кезең — бағаланбайды','Incomplete period, not rated'],
+  'tr.best':['лучший','ең жақсы','best'],
+  'tr.worst':['худший','ең нашар','worst'],
   'ch.weekday':['Выручка: дни недели × месяцы','Түсім: апта күндері × айлар','Revenue: weekdays × months'],
   'ch.matrix':['Выручка: регионы × категории','Түсім: өңірлер × санаттар','Revenue: regions × categories'],
   'ch.topN':['Топ-{n} товаров по выручке','Түсім бойынша үздік {n} тауар','Top {n} products by revenue'],
@@ -2173,6 +2211,33 @@ const SVGNS='http://www.w3.org/2000/svg';
 const PALETTE=['#f0b45a','#9b8cf0','#6fb7c9','#8fbf8a','#c98aa6','#e8895c','#7f9cf5','#d9c27a'];
 let gid=0;
 function sv(tag,attrs,parent){ const e=document.createElementNS(SVGNS,tag); for(const k in attrs) e.setAttribute(k,attrs[k]); if(parent) parent.append(e); return e }
+// ---------- оценка «плохо — хорошо»: значение сравнивается со средним по своему графику ----------
+// Цвет никогда не работает один: рядом всегда значок (форма и направление: ▼ ▽ △ ▲) и слово — в подсказке и легенде.
+// Цвета проверены на тёмном фоне карточек: различимы и при нарушениях цветового зрения (протанопия, дейтеранопия).
+const RATE=[
+  {k:'bad', c:'#f0505a',g:'▼'},
+  {k:'meh', c:'#f7a14b',g:'▽'},
+  {k:'ok',  c:'#c8e070',g:'△'},
+  {k:'good',c:'#22c9a0',g:'▲'},
+];
+const RATE_EDGES=[.8,1,1.2];   // доля от среднего: ниже 0,8 — плохо, до 1 — не очень, до 1,2 — неплохо, дальше — хорошо
+const RATE_NONE='#4a5a7a';     // «Другое» и неполный период — без оценки
+const rateOf=x=>RATE[RATE_EDGES.filter(e=>x>=e).length];
+const RATE_RGB=RATE.map(q=>rgb(q.c));
+// шкала для тепловой карты — всего два тона, чтобы карта не пестрела: «как в среднем» — тёмная, почти цвет карточки;
+// ниже среднего клетка постепенно краснеет, выше — зеленеет; самый насыщенный цвет — у ±60 % и дальше, слегка приглушён
+const RATE_MID=[34,46,70];
+const rateColA=x=>x<1?mix(RATE_MID,RATE_RGB[0],Math.min(1,(1-x)/.6)*.85):mix(RATE_MID,RATE_RGB[3],Math.min(1,(x-1)/.6)*.85);
+const rateTip=(v,avg)=>{ const x=v/avg, q=rateOf(x), d=x-1; return [L('tt.rate'),`${q.g} ${L('rate.'+q.k)} · ${d>=0?'+':'−'}${P(Math.abs(d))} ${L('rate.vsAvg')}`,q.c] };
+const rateBase=items=>{ const r=items.filter(d=>!d.other); return r.length>1?r.reduce((s,d)=>s+d.v,0)/r.length:0 }; // 0 — сравнивать не с чем
+const lit=q=>q&&(q.k==='good'||q.k==='bad'); // светятся только крайние оценки — иначе подсветка теряет смысл
+// мягкое свечение (SVG-фильтр: сохраняется в PNG и при печати)
+function glow(svg,color,sd=3.2){
+  const m=svg._glow||(svg._glow={}), key=color+sd; if(m[key]) return m[key];
+  const id='gl'+(++gid), f=sv('filter',{id,x:'-60%',y:'-60%',width:'220%',height:'220%'},sv('defs',{},svg));
+  sv('feDropShadow',{dx:0,dy:0,stdDeviation:sd,'flood-color':color,'flood-opacity':.7},f);
+  return m[key]=`url(#${id})`;
+}
 function txt(parent,attrs,text){ const t=sv('text',attrs,parent); t.textContent=text; return t }
 const trunc=(s,n)=>s.length>n?s.slice(0,Math.max(1,n-1))+'…':s;
 function nice(max,n=4){
@@ -2345,6 +2410,28 @@ function areaChart(host,o,anim){
   const pair=old&&mo.on?linePair(old,fin):null;
   if(pair){ mo.prev.line=pair.from; mo.add('line',pair.to,drawLine,null,fin) }
   else{ if(old&&mo.on) mo.prev.line={ts:fin.ts,xs:resample(old.xs,n),ys:resample(old.ys,n)}; mo.add('line',fin,drawLine,null) }
+  // o.marks: лучший и худший период светятся и подписаны; неполные крайние месяцы (o.partial) не участвуют
+  const okPt=i=>i<nAct&&!(o.partial&&((i===0&&o.partial[0])||(i===nAct-1&&o.partial[1])));
+  const rated=o.marks?o.points.map((p,i)=>i).filter(okPt):[];
+  const avgT=rated.length>=3?rated.reduce((s,i)=>s+o.points[i].v,0)/rated.length:0;
+  if(avgT){
+    let bi=rated[0], wi=rated[0];
+    rated.forEach(i=>{ if(o.points[i].v>o.points[bi].v) bi=i; if(o.points[i].v<o.points[wi].v) wi=i });
+    if(o.points[bi].v>o.points[wi].v) [[bi,RATE[3],'tr.best',-1],[wi,RATE[0],'tr.worst',1]].forEach(([i,q,k,dir])=>{
+      const g=sv('g',{class:anim?'fade':'',style:anim?'animation-delay:.9s':''},svg), word=L(k);
+      const pw=word.length*6.2+26, pill=sv('rect',{height:18,width:pw,rx:9,fill:'rgba(8,21,43,.88)',stroke:q.c,'stroke-opacity':.55},g);
+      const lt=txt(g,{'text-anchor':'middle',class:'rw'},''); sv('tspan',{fill:q.c,class:'rg'},lt).textContent=q.g+' '; sv('tspan',{fill:'#eef1f6'},lt).textContent=word;
+      const dotM=sv('circle',{r:5,fill:q.c,stroke:'#08152b','stroke-width':2,filter:glow(svg,q.c,3.5)},g);
+      const put=p=>{
+        setA(g,{opacity:p.o.toFixed(3)}); setA(dotM,{cx:p.x.toFixed(2),cy:p.y.toFixed(2)});
+        // подпись над точкой (лучший) или под ней (худший); у края графика — с другой стороны
+        let d=dir; if(d<0&&p.y-30<0) d=1; if(d>0&&p.y+30>base) d=-1;
+        const cy=p.y+d*17, cx=Math.max(m.l+pw/2,Math.min(Wd-m.r-pw/2,p.x));
+        setA(pill,{x:(cx-pw/2).toFixed(2),y:(cy-9).toFixed(2)}); setA(lt,{x:cx.toFixed(2),y:(cy+4).toFixed(2)});
+      };
+      mo.add('mk:'+k,{x:x(i),y:y(o.points[i].v),o:1},put,{x:x(i),y:y(o.points[i].v),o:0});
+    });
+  }
   const cross=sv('line',{y1:m.t,y2:base,class:'cross',visibility:'hidden'},svg);
   const dot=sv('circle',{r:5,fill:c,stroke:'#08152b','stroke-width':2,visibility:'hidden'},svg);
   const hit=sv('rect',{x:m.l-8,y:0,width:iw+16,height:Hd,fill:'transparent'},svg);
@@ -2352,7 +2439,7 @@ function areaChart(host,o,anim){
     const r=svg.getBoundingClientRect(), i=n<2?0:Math.max(0,Math.min(n-1,Math.round((e.clientX-r.left-m.l)/iw*(n-1)))), p=o.points[i];
     cross.setAttribute('x1',x(i)); cross.setAttribute('x2',x(i)); cross.setAttribute('visibility','visible');
     dot.setAttribute('cx',x(i)); dot.setAttribute('cy',y(p.v)); dot.setAttribute('visibility','visible');
-    showTip(p.full,[[p.f?L('tt.forecast'):(o.valueLabel||L('kpi.revenue')),M(p.v),c]],e);
+    showTip(p.full,[[p.f?L('tt.forecast'):(o.valueLabel||L('kpi.revenue')),M(p.v),c],...(avgT&&!p.f?[okPt(i)?rateTip(p.v,avgT):[L('tt.partial'),'',RATE_NONE]]:[])],e);
   });
   hit.addEventListener('pointerleave',()=>{ cross.setAttribute('visibility','hidden'); dot.setAttribute('visibility','hidden'); hideTip() });
   mo.run();
@@ -2369,25 +2456,34 @@ function barChart(host,o,anim){
   const total=items.reduce((s,d)=>s+d.v,0), max=Math.max(0,...items.map(d=>d.v));
   const mo=morpher(host);
   let svg, bars=[];
-  const tipFor=(d,e)=>showTip(d.label,[[o.valueLabel||L('kpi.revenue'),fmt(d.v),c],...(o.share&&total?[[L('tt.share'),P(d.v/total),'transparent']]:[]),...(o.onPick&&!d.other?[[L(o.picked===d.label?'tt.unfilter':'tt.filter'),'','transparent']]:[])],e);
+  // оценка относительно среднего (o.rate): цвет столбика, значок у значения, свечение лучших и худших
+  const avg=o.rate?rateBase(items):0, qOf=d=>avg&&d&&!d.other?rateOf(d.v/avg):null;
+  const colOf=d=>{ const q=qOf(d); return q?q.c:avg&&d&&d.other?RATE_NONE:c };
+  const fills={}, fillOf=(d,mk)=>{ const k=colOf(d); return fills[k]||(fills[k]=mk(k)) };
+  const tipFor=(d,e)=>showTip(d.label,[[o.valueLabel||L('kpi.revenue'),fmt(d.v),colOf(d)],...(o.share&&total?[[L('tt.share'),P(d.v/total),'transparent']]:[]),...(qOf(d)?[rateTip(d.v,avg)]:[]),...(o.onPick&&!d.other?[[L(o.picked===d.label?'tt.unfilter':'tt.filter'),'','transparent']]:[])],e);
   if(o.horizontal){
-    const rowH=o.rowH||30, Hd=n*rowH+4, bh=rowH*.6;
-    const lw=Math.min(Wd*.36,Math.max(...items.map(d=>d.label.length))*7+10), vw=Math.max(...items.map(d=>compact(d.v).length))*7+14;
+    const rowH=o.rowH||30, Hd=n*rowH+4, bh=rowH*.6, words=avg&&Wd>=400;
+    const lw=Math.min(Wd*.36,Math.max(...items.map(d=>d.label.length))*7+10);
+    const vw=Math.max(...items.map(d=>compact(d.v).length))*7+14+(avg?(words?Math.max(...RATE.map(q=>L('rate.'+q.k).length))*6.2+22:14):0);
     const iw=Math.max(10,Wd-lw-vw);
     svg=sv('svg',{width:Wd,height:Hd,viewBox:`0 0 ${Wd} ${Hd}`,role:'img'},host);
     morphSize(mo,svg,Wd,Hd);
-    const fill=gradient(svg,c,false,.55,1);
-    const row=(label,cls)=>{ const g=sv('g',{},svg);
+    const row=(label,cls,d)=>{ const g=sv('g',{},svg), q=qOf(d);
       const lt=txt(g,{'text-anchor':'end',class:'lbl'},trunc(label,Math.floor((lw-10)/6.8)));
-      const b=sv('path',{fill,class:'bar'+cls},g), vt=txt(g,{class:'val'},''); return {g,lt,b,vt} };
+      const b=sv('path',{fill:fillOf(d,k=>gradient(svg,k,false,.55,1)),class:'bar'+cls},g);
+      if(lit(q)) b.setAttribute('filter',glow(svg,q.c));
+      const vt=txt(g,{class:'val'},''), vn=sv('tspan',{},vt);
+      if(q){ sv('tspan',{dx:6,fill:q.c,class:'rg'},vt).textContent=q.g;
+        if(words) sv('tspan',{dx:4,class:'rw'},vt).textContent=L('rate.'+q.k) }
+      return {g,lt,b,vt,vn} };
     const put=r=>p=>{
       setA(r.g,{opacity:p.o.toFixed(3)});
       setA(r.lt,{x:(p.lw-10).toFixed(2),y:(p.y+bh/2+4).toFixed(2)});
       r.b.setAttribute('d',rbar(p.lw,p.y,Math.max(0,p.w),bh,5,'right'));
-      setA(r.vt,{x:(p.lw+p.w+8).toFixed(2),y:(p.y+bh/2+4).toFixed(2)}); r.vt.textContent=(o.fmtShort?o.fmtShort(p.v):compact(p.v));
+      setA(r.vt,{x:(p.lw+p.w+8).toFixed(2),y:(p.y+bh/2+4).toFixed(2)}); r.vn.textContent=(o.fmtShort?o.fmtShort(p.v):compact(p.v));
     };
     items.forEach((d,i)=>{
-      const y=i*rowH+rowH*.2, w=max?Math.max(2,d.v/max*iw):2, r=row(d.label,anim?' gx':'');
+      const y=i*rowH+rowH*.2, w=max?Math.max(2,d.v/max*iw):2, r=row(d.label,anim?' gx':'',d);
       if(anim) r.b.style.animationDelay=`${i*55}ms`;
       mo.add('b:'+d.label,{y,w,lw,o:1,v:d.v,s:d.label},put(r),{y,w:0,lw,o:0,v:0,s:d.label});
       const hit=sv('rect',{x:0,y:i*rowH,width:Wd,height:rowH,fill:'transparent'},svg);
@@ -2397,21 +2493,24 @@ function barChart(host,o,anim){
   }else{
     const Hd=o.h||(Wd<520?210:250);
     const {top,step}=nice(max), ticks=tickList(top,step);
-    const m={t:12,r:8,b:30,l:Math.max(...ticks.map(v=>short(v).length))*6.4+14};
+    const m={t:avg?24:12,r:8,b:30,l:Math.max(...ticks.map(v=>short(v).length))*6.4+14}; // сверху — место для значка оценки
     const iw=Wd-m.l-m.r, ih=Hd-m.t-m.b, base=m.t+ih, band=iw/Math.max(1,n), bw=Math.min(band*.62,64);
     svg=sv('svg',{width:Wd,height:Hd,viewBox:`0 0 ${Wd} ${Hd}`,role:'img'},host);
-    const fill=gradient(svg,c,true,1,.5);
     const y=yAxis(mo,svg,ticks,top,base,ih,m.l,Wd-m.r,short);
-    const col=(label,cls)=>{ const g=sv('g',{},svg);
-      const b=sv('path',{fill,class:'bar'+cls},g), lt=txt(g,{y:Hd-10,'text-anchor':'middle',class:'tick'},trunc(label,Math.max(3,Math.floor(band/6.6)))); return {g,b,lt} };
+    const col=(label,cls,d)=>{ const g=sv('g',{},svg), q=qOf(d);
+      const b=sv('path',{fill:fillOf(d,k=>gradient(svg,k,true,1,.5)),class:'bar'+cls},g), lt=txt(g,{y:Hd-10,'text-anchor':'middle',class:'tick'},trunc(label,Math.max(3,Math.floor(band/6.6))));
+      if(lit(q)) b.setAttribute('filter',glow(svg,q.c));
+      const rg=q?txt(g,{'text-anchor':'middle',fill:q.c,class:'rg'+(cls?' fade':'')},q.g):null;
+      return {g,b,lt,rg} };
     const put=r=>p=>{
       setA(r.g,{opacity:p.o.toFixed(3)});
       const h=Math.max(0,p.h); r.b.setAttribute('d',rbar(p.x,base-h,p.bw,h,6,'top'));
       r.lt.setAttribute('x',(p.x+p.bw/2).toFixed(2));
+      if(r.rg) setA(r.rg,{x:(p.x+p.bw/2).toFixed(2),y:(base-h-7).toFixed(2)});
     };
     items.forEach((d,i)=>{
-      const x=m.l+band*i+(band-bw)/2, h=Math.max(2,base-y(d.v)), r=col(d.label,anim?' gy':'');
-      if(anim) r.b.style.animationDelay=`${i*55}ms`;
+      const x=m.l+band*i+(band-bw)/2, h=Math.max(2,base-y(d.v)), r=col(d.label,anim?' gy':'',d);
+      if(anim){ r.b.style.animationDelay=`${i*55}ms`; if(r.rg) r.rg.style.animationDelay=`${450+i*55}ms` }
       mo.add('b:'+d.label,{x,bw,h,o:1,s:d.label},put(r),{x,bw,h:0,o:0,s:d.label});
       const hit=sv('rect',{x:m.l+band*i,y:0,width:band,height:Hd,fill:'transparent'},svg);
       bars.push([hit,r.b,d]);
@@ -2442,7 +2541,8 @@ function ringChart(host,o,anim){
   const ctr=sv('g',{class:'ctr'},svg);
   const vT=txt(ctr,{x:cx,y:cy+2,'text-anchor':'middle',style:`font:400 ${Math.round(size*.13)}px var(--display);fill:#fff;font-variant-numeric:tabular-nums`},compact(total)+' ₸');
   const lT=txt(ctr,{x:cx,y:cy+size*.11,'text-anchor':'middle',class:'tick'},o.centerLabel||L('ring.total'));
-  const ul=document.createElement('ul'); ul.className='legend'; wrap.append(ul);
+  const avg=o.rate?rateBase(items):0, qOf=d=>avg&&!d.other?rateOf(d.v/avg):null; // оценка канала — относительно средней выручки на канал
+  const ul=document.createElement('ul'); ul.className='legend'+(avg?' rated':''); wrap.append(ul);
   const gap=items.length>1?.03:0, TAU=Math.PI*2; let a=-Math.PI/2; const segs=[];
   const slice=(cls,before)=>{ const g=sv('g',{class:'slice'}); svg.insertBefore(g,before||ctr); const path=sv('path',{class:'seg'+cls},g); return {g,path} };
   const put=s=>p=>{
@@ -2459,7 +2559,7 @@ function ringChart(host,o,anim){
     // неподвижная невидимая зона наведения: сектор уезжает, а курсор не «соскальзывает» с него
     const hit=sweep>gap?sv('path',{d:arcPath(cx,cy,R,r,a+gap/2,Math.max(a+gap/2+1e-4,Math.min(a+sweep-gap/2,a+TAU-1e-4))),fill:'transparent',class:'hit'},svg):null;
     a+=sweep;
-    const li=document.createElement('li'); li.innerHTML=`<i style="background:${col}"></i><span>${esc(d.label)}</span><em>${P(d.v/total)}</em>`; ul.append(li);
+    const li=document.createElement('li'); li.innerHTML=`<i style="background:${col}"></i><span>${esc(d.label)}</span><em>${P(d.v/total)}</em>`+(qOf(d)?`<b class="rg r-${qOf(d).k}" title="${esc(L('rate.'+qOf(d).k))}">${qOf(d).g}</b>`:avg?'<b></b>':''); ul.append(li);
     segs.push([s.g,li,d,hit]);
   });
   // ушедшие секторы схлопываются к своей середине
@@ -2489,7 +2589,7 @@ function ringChart(host,o,anim){
       segs.forEach(([s,l])=>{ s&&s.classList.toggle('on',s===seg); l.classList.toggle('on',l===li) });
       svg.classList.add('hl'); active=d; center(d);
     }
-    if(e) showTip(d.label,[[o.valueLabel||L('kpi.revenue'),fmt(d.v),PALETTE[items.indexOf(d)%PALETTE.length]],...(o.onPick&&!d.other?[[L(o.picked===d.label?'tt.unfilter':'tt.filter'),'','transparent']]:[])],e);
+    if(e) showTip(d.label,[[o.valueLabel||L('kpi.revenue'),fmt(d.v),PALETTE[items.indexOf(d)%PALETTE.length]],...(qOf(d)?[rateTip(d.v,avg)]:[]),...(o.onPick&&!d.other?[[L(o.picked===d.label?'tt.unfilter':'tt.filter'),'','transparent']]:[])],e);
   };
   // уход курсора — с небольшой задержкой, чтобы при переходе между соседними секторами не было мигания
   const off=()=>{ hideTip(); clearTimeout(offT); offT=setTimeout(()=>{
@@ -2514,7 +2614,17 @@ function heatChart(host,o,anim){
   const svg=sv('svg',{width:Wd,height:Hd,viewBox:`0 0 ${Wd} ${Hd}`,role:'img'},host);
   morphSize(mo,svg,Wd,Hd);
   let max=0,total=0; o.values.forEach(r=>r.forEach(v=>{ total+=v; if(v>max) max=v }));
+  // o.rate: цвет — оценка относительно средней клетки (красный — плохо … зелёный — хорошо);
+  // столбцы неполного периода (o.partialCols) не оцениваются и не входят в среднее
+  const skip=new Set(o.partialCols||[]);
+  let sum=0,cnt=0; if(o.rate) o.values.forEach(r=>r.forEach((v,j)=>{ if(!skip.has(j)){ sum+=v; cnt++ } }));
+  const avg=cnt>1?sum/cnt:0;
   const colA=t=>t<.6?mix([22,44,82],[214,120,62],t/.6):mix([214,120,62],[255,228,156],(t-.6)/.4);
+  const cellA=(v,j)=>avg?(skip.has(j)?rgb(RATE_NONE):rateColA(v/avg)):colA(max?v/max:0);
+  // светятся только три лучшие и три худшие клетки (если они и правда «хорошо» / «плохо»)
+  const lits=new Set();
+  if(avg){ const all=[]; o.values.forEach((r,i)=>r.forEach((v,j)=>{ if(!skip.has(j)) all.push([v,i+'|'+j]) })); all.sort((a,b)=>a[0]-b[0]);
+    all.slice(0,3).forEach(([v,k])=>{ if(rateOf(v/avg).k==='bad') lits.add(k) }); all.slice(-3).forEach(([v,k])=>{ if(rateOf(v/avg).k==='good') lits.add(k) }) }
   const col=t=>`rgb(${colA(t).map(Math.round)})`;
   const cells=sv('g',{},svg), labels=sv('g',{},svg), every=Math.max(1,Math.ceil(C/Math.max(1,Math.floor((Wd-lw)/42))));
   const putY=el=>p=>setA(el,{y:(p.y+ch/2+4).toFixed(2),opacity:p.o.toFixed(3)});
@@ -2528,21 +2638,28 @@ function heatChart(host,o,anim){
   const putC=el=>p=>setA(el,{x:p.x.toFixed(2),y:p.y.toFixed(2),width:Math.max(1,p.w).toFixed(2),height:Math.max(1,p.h).toFixed(2),fill:`rgb(${p.c.map(Math.round)})`,opacity:p.o.toFixed(3)});
   o.values.forEach((row,i)=>row.forEach((v,j)=>{
     const cell=sv('rect',{rx:3,class:'cell'+(anim?' fade':''),style:anim?`animation-delay:${j*22+i*12}ms`:''},cells);
-    const to={x:lw+j*cw+gap/2,y:top+i*ch+gap/2,w:Math.max(1,cw-gap),h:ch-gap,c:colA(max?v/max:0),o:1};
+    const to={x:lw+j*cw+gap/2,y:top+i*ch+gap/2,w:Math.max(1,cw-gap),h:ch-gap,c:cellA(v,j),o:1};
+    const q=avg&&!skip.has(j)?rateOf(v/avg):null;
+    if(q&&lits.has(i+'|'+j)) cell.setAttribute('filter',glow(svg,q.c,3));
     mo.add('h:'+o.rows[i]+'|'+o.cols[j],to,putC(cell),{...to,o:0});
     cell.addEventListener('pointerenter',()=>{ svg.classList.add('hl'); cell.classList.add('on') });
-    cell.addEventListener('pointermove',e=>showTip((o.rowsFull||o.rows)[i]+' · '+(o.colsFull||o.cols)[j],[[o.valueLabel||L('kpi.revenue'),M(v),col(max?v/max:0)],[L('tt.share'),P(total?v/total:0),'transparent']],e));
+    cell.addEventListener('pointermove',e=>showTip((o.rowsFull||o.rows)[i]+' · '+(o.colsFull||o.cols)[j],[[o.valueLabel||L('kpi.revenue'),M(v),`rgb(${cellA(v,j).map(Math.round)})`],[L('tt.share'),P(total?v/total:0),'transparent'],...(q?[rateTip(v,avg)]:avg?[[L('tt.partial'),'',RATE_NONE]]:[])],e));
     cell.addEventListener('pointerleave',()=>{ svg.classList.remove('hl'); cell.classList.remove('on'); hideTip() });
   }));
   mo.gone('h:').forEach(([,p])=>{ const el=sv('rect',{rx:3},cells); el.style.pointerEvents='none'; mo.exit(el,p,{...p,o:0},putC(el)) });
-  // легенда: шкала от меньшего к большему (едет вниз-вверх вместе с высотой карты)
+  // легенда: шкала от меньшего к большему или от «плохо» к «хорошо» (едет вниз-вверх вместе с высотой карты)
   const lg=Math.min(180,Wd-lw), gid2=gradient(svg,'#000',false);
   const gg=svg.querySelector(gid2.slice(4,-1)); gg.replaceChildren();
-  [0,.3,.6,.8,1].forEach(s=>sv('stop',{offset:s*100+'%','stop-color':col(s)},gg));
+  if(avg) [.4,.6,.8,.9,1,1.1,1.2,1.4,1.6].forEach((x,i)=>sv('stop',{offset:i/8*100+'%','stop-color':`rgb(${rateColA(x).map(Math.round)})`},gg));
+  else [0,.3,.6,.8,1].forEach(s=>sv('stop',{offset:s*100+'%','stop-color':col(s)},gg));
   const lx=Math.max(lw,58), lbw=Math.max(24,Math.min(lg,Wd-lx-60)), leg=sv('g',{},svg);
-  txt(leg,{x:lx-8,y:4,'text-anchor':'end',class:'tick'},L('heat.less'));
+  txt(leg,{x:lx-8,y:4,'text-anchor':'end',class:'tick'},avg?RATE[0].g+' '+L('rate.bad'):L('heat.less'));
   sv('rect',{x:lx,y:-4,width:lbw,height:8,rx:4,fill:gid2},leg);
-  txt(leg,{x:lx+lbw+8,y:4,class:'tick'},L('heat.more'));
+  const right=avg?L('rate.good')+' '+RATE[3].g:L('heat.more');
+  txt(leg,{x:lx+lbw+8,y:4,class:'tick'},right);
+  // серый квадратик «неполный период», если такие столбцы есть и место позволяет
+  const px=lx+lbw+8+right.length*6.4+18, pt=L('tt.partial');
+  if(avg&&skip.size&&px+14+pt.length*6.2<=Wd){ sv('rect',{x:px,y:-4,width:8,height:8,rx:2,fill:RATE_NONE},leg); txt(leg,{x:px+14,y:4,class:'tick'},pt) }
   mo.add('_leg',{y:Hd-14},p=>leg.setAttribute('transform',`translate(0,${p.y.toFixed(2)})`),null);
   mo.run();
 }
@@ -2591,6 +2708,11 @@ function seriesOf(d){ return memo(d,'series',()=>{
   }
   return {mode,pts};
 })}
+// неполный первый/последний месяц: не хватает больше двух дней в начале или в конце
+function partialEnds(d){
+  const s=stats(d), a=new Date(+s.min), b=new Date(+s.max);
+  return [a.getDate()>3, new Date(b.getFullYear(),b.getMonth()+1,0).getDate()-b.getDate()>2];
+}
 const nextPeriod=(t,mode)=>mode==='day'?new Date(t.getFullYear(),t.getMonth(),t.getDate()+1):new Date(t.getFullYear(),t.getMonth()+1,1);
 function labelPts(sr,extra=[]){
   return [...sr.pts,...extra].map((p,i)=>({...p,
@@ -2626,7 +2748,10 @@ function heatWeek(d){ // дни недели × месяцы (или недел�
   }
   const values=Array.from({length:7},()=>new Array(cols.length).fill(0));
   for(const r of d.rows){ const j=colOf(r.t); if(j>=0&&j<cols.length) values[wd(r.t)][j]+=r.rev }
-  return {kind:'heat',rows:wdNames(false),rowsFull:wdNames(true),cols:cols.map(c=>c.label),colsFull:cols.map(c=>c.full),values};
+  // данные начинаются или заканчиваются посреди месяца (недели) — такой столбец не с чем честно сравнивать
+  const s=stats(d), pe=sr.mode==='month'?partialEnds(d):[wd(+s.min)>0,wd(+s.max)<6], partialCols=[];
+  if(cols.length>1){ if(pe[0]&&(sr.mode!=='month'||colOf(+s.min)===0)) partialCols.push(0); if(pe[1]) partialCols.push(cols.length-1) }
+  return {kind:'heat',rows:wdNames(false),rowsFull:wdNames(true),cols:cols.map(c=>c.label),colsFull:cols.map(c=>c.full),values,partialCols};
 }
 function heatRC(d){ // регионы × категории
   const regs=group(d,'region').slice(0,8).map(g=>g.name), cats=group(d,'category').slice(0,8).map(g=>g.name);
@@ -2912,14 +3037,16 @@ function renderFilters(d){
 }
 const pickDim=k=>it=>{ FLT[k]=FLT[k]===it.label?'':it.label; renderDashboard() };
 function setDelta(id,cur,prev,fmt,has){
-  const el=$(id+'D');
+  const el=$(id+'D'), card=el.parentElement;
+  card.classList.remove('up','down');
   if(has===null){ el.textContent=''; el.className='delta'; el.removeAttribute('title'); return }
   if(!has){ el.textContent=L('cmp.none'); el.className='delta'; el.removeAttribute('title'); return }
   el.title=L('cmp.was',{v:fmt(prev)});
-  if(!prev){ el.textContent=cur?L('cmp.new'):'—'; el.className='delta'+(cur?' up':''); return }
+  if(!prev){ el.textContent=cur?L('cmp.new'):'—'; el.className='delta'+(cur?' up':''); if(cur) card.classList.add('up'); return }
   const ch=(cur-prev)/prev;
   el.textContent=(ch>=0?'▲ ':'▼ ')+P(Math.abs(ch))+' '+L('cmp.'+FLT.cmp);
   el.className='delta '+(ch>=0?'up':'down');
+  if(Math.abs(ch)>=.005) card.classList.add(ch>0?'up':'down'); // почти без изменений — без подсветки
 }
 const KPI_IDS=['kRev','kOrd','kAov','kUnits','kCust'];
 let kpiAnim=false; // новый набор данных: показатели «досчитываются» от нуля
@@ -2952,11 +3079,12 @@ function renderDashboard(){
   setDelta('kRev',s.rev,ps&&ps.rev,M,has); setDelta('kOrd',s.orders,ps&&ps.orders,N,has); setDelta('kAov',s.aov,ps&&ps.aov,M,has);
   setDelta('kUnits',s.units,ps&&ps.units,N,has); setDelta('kCust',s.customers,ps&&ps.customers,N,has);
   $('tTrend').textContent=L(sr.mode==='day'?'ch.trendDay':'ch.trend');
-  mount($('cTrend'),{kind:'area',points:labelPts(sr)});
-  mount($('cCat'),{kind:'bars',horizontal:true,share:true,items:topN(toItems(group(d,'category')),8),onPick:pickDim('category'),picked:FLT.category});
-  mount($('cChan'),{kind:'ring',items:topN(toItems(group(d,'channel')),6),onPick:pickDim('channel'),picked:FLT.channel});
-  mount($('cReg'),{kind:'bars',share:true,items:topN(toItems(group(d,'region')),8),onPick:pickDim('region'),picked:FLT.region});
-  mount($('cHeat'),heatMode==='rc'?heatRC(d):heatWeek(d));
+  // rate: значения окрашены по оценке относительно среднего на графике, лучшие и худшие светятся
+  mount($('cTrend'),{kind:'area',points:labelPts(sr),marks:true,partial:sr.mode==='month'?partialEnds(d):null});
+  mount($('cCat'),{kind:'bars',horizontal:true,share:true,rate:true,items:topN(toItems(group(d,'category')),8),onPick:pickDim('category'),picked:FLT.category});
+  mount($('cChan'),{kind:'ring',rate:true,items:topN(toItems(group(d,'channel')),6),onPick:pickDim('channel'),picked:FLT.channel});
+  mount($('cReg'),{kind:'bars',share:true,rate:true,items:topN(toItems(group(d,'region')),8),onPick:pickDim('region'),picked:FLT.region});
+  mount($('cHeat'),{...(heatMode==='rc'?heatRC(d):heatWeek(d)),rate:true});
   document.querySelectorAll('#heatSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.h===heatMode));
   $('tProd').replaceChildren(...group(d,'product').slice(0,8).map(p=>{
     const cat=d.rows.find(r=>r.product===p.name).category, tr=document.createElement('tr');
