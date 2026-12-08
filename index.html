@@ -53,9 +53,12 @@
   .minibh{position:absolute;pointer-events:auto;border:0;padding:0;background:none;cursor:pointer;border-radius:50%;opacity:0;transform:scale(.85);
     transition:opacity .6s ease,transform .5s cubic-bezier(.22,1,.36,1),visibility 0s .6s;visibility:hidden}
   .minibh.on{opacity:1;transform:none;visibility:visible;transition:opacity .8s ease .3s,transform .6s cubic-bezier(.22,1,.36,1) .3s,visibility 0s}
-  .minibh canvas{display:block;width:100%;height:100%;animation:drift 9s ease-in-out infinite}
+  /* холст шире кнопки: кончики диска выходят за её край, а при клике дыра растёт — без запаса картинку обрезало.
+     Запас совпадает с MINIBH_PAD в коде; при клике он увеличивается только на время «затягивания» */
+  .minibh canvas{display:block;position:absolute;left:-6%;top:0;width:112%;height:100%;pointer-events:none;animation:drift 9s ease-in-out infinite}
+  .minibh.go canvas{left:-40%;top:-8%;width:180%;height:116%}
   @keyframes drift{50%{transform:translateY(-4px) rotate(-1.5deg)}}
-  .minibh::before{content:"";position:absolute;inset:18% 10%;border-radius:50%;background:radial-gradient(closest-side,rgba(240,160,70,.16),transparent);transition:opacity .4s;opacity:.6;pointer-events:none}
+  .minibh::before{content:"";position:absolute;z-index:1;inset:18% 10%;border-radius:50%;background:radial-gradient(closest-side,rgba(240,160,70,.16),transparent);transition:opacity .4s;opacity:.6;pointer-events:none}
   .minibh:hover,.minibh:focus-visible{transform:scale(1.07)}
   .minibh:hover::before,.minibh:focus-visible::before{opacity:1}
   .minibh:focus-visible{outline:2px dashed rgba(240,180,90,.6);outline-offset:2px}
@@ -1837,12 +1840,19 @@ function vis(c,x,y,r){
 const miniBH=(()=>{
   const btn=$('minibh'), cv=btn.querySelector('canvas');
   let bh=null, ok=false, raf=0, t0=performance.now(), hover=0, hoverT=0, pull=0, going=false, placed=false, visible=false;
+  let bw0=0, bh0=0, ppu0=1;   // размер кнопки в пикселях холста и масштаб дыры (от кнопки, а не от холста)
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+  // запас холста вокруг кнопки (доля ширины / высоты с каждой стороны) — как в CSS .minibh canvas
+  const MINIBH_PAD={rest:[.06,0],go:[.4,.08]};
   bh=window.BH&&BH.create(cv,{mini:true}); ok=!!bh;
+  const draw=now=>bh.draw({time:(now-t0)/1000,ppu:ppu0*(1+pull*pull*.6),pull,spin:1+hover*.8+pull*6,hover});
+  function fit(state){ // размер буфера холста под кнопку с запасом; центр дыры остаётся в центре кнопки
+    const [px,py]=MINIBH_PAD[state], W2=Math.round(bw0*(1+2*px)), H2=Math.round(bh0*(1+2*py));
+    if(cv.width!==W2||cv.height!==H2){ cv.width=W2; cv.height=H2; if(ok) draw(performance.now()) } // сразу кадр — без мигания пустого холста
+  }
   function frame(now){
     hover+=(hoverT-hover)*.1;
-    const t=(now-t0)/1000;
-    bh.draw({time:t,ppu:cv.width/26.5*(1+pull*pull*.6),pull,spin:1+hover*.8+pull*6,hover});
+    draw(now);
     raf=(visible&&!reduced.matches)||going||Math.abs(hoverT-hover)>.01?requestAnimationFrame(frame):0;
   }
   const kick=()=>{ if(ok&&!raf) raf=requestAnimationFrame(frame) };
@@ -1852,7 +1862,7 @@ const miniBH=(()=>{
   btn.addEventListener('blur',()=>{ hoverT=0; kick() });
   // клик: диск раскручивается, дыра растёт, экран плавно уходит в темноту — и переход на 404
   btn.addEventListener('click',()=>{
-    if(going) return; going=true; btn.classList.add('go'); hoverT=1; kick();
+    if(going) return; going=true; btn.classList.add('go'); fit('go'); hoverT=1; kick();
     const veil=document.createElement('div'); veil.className='bhveil'; document.body.append(veil);
     const T=performance.now(), dur=reduced.matches?200:800;
     (function ramp(now){ pull=Math.min(1,(now-T)/dur); if(pull<1) requestAnimationFrame(ramp) })(T);
@@ -1860,7 +1870,7 @@ const miniBH=(()=>{
     setTimeout(()=>{ location.href='404.html' },dur+60);
   });
   // вернулись кнопкой «Назад» из кэша — снять затемнение
-  addEventListener('pageshow',e=>{ if(e.persisted){ going=false; pull=0; btn.classList.remove('go'); document.querySelectorAll('.bhveil').forEach(v=>v.remove()) } });
+  addEventListener('pageshow',e=>{ if(e.persisted){ going=false; pull=0; btn.classList.remove('go'); fit('rest'); document.querySelectorAll('.bhveil').forEach(v=>v.remove()) } });
   return {
     // ищем свободный угол сцены: вне всех орбит (с запасом на планеты и подписи) — от большего размера к меньшему
     layout(b,top){
@@ -1893,8 +1903,9 @@ const miniBH=(()=>{
       if(best){
         Object.assign(btn.style,{left:best.x+'px',top:best.y+'px',width:best.bw+'px',height:best.bh+'px'});
         btn.classList.toggle('up',!!best.up);
-        const dpr=Math.min(devicePixelRatio||1,2), W2=Math.round(best.bw*dpr), H2=Math.round(best.bh*dpr);
-        if(cv.width!==W2||cv.height!==H2){ cv.width=W2; cv.height=H2 }
+        const dpr=Math.min(devicePixelRatio||1,2);
+        bw0=best.bw*dpr; bh0=best.bh*dpr; ppu0=bw0/26.5;
+        fit(going?'go':'rest');
         if(reduced.matches) kick();          // статичный кадр
       }
       this.sync();
