@@ -85,6 +85,11 @@
   .back{display:inline-block;margin-bottom:32px;color:var(--muted)}
   .head{display:flex;justify-content:space-between;align-items:center;gap:24px}
   .head canvas{width:150px;height:150px;flex:none}
+  .hplanet canvas{display:block}
+  .hplanet{flex:none;display:block;border-radius:50%;transition:transform .35s cubic-bezier(.2,.8,.3,1.2),filter .35s ease}
+  .hplanet:hover{transform:scale(1.07);filter:drop-shadow(0 0 22px rgba(240,180,90,.35))}
+  .hplanet:active{transform:scale(.97)}
+  .hplanet:focus-visible{outline:2px solid var(--sun);outline-offset:4px}
   .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
   .card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:20px;min-width:0}
   .card p{color:var(--muted);font-size:15px}
@@ -727,7 +732,7 @@ try{ const t=+sessionStorage.getItem('bh-emerge'); if(t&&Date.now()-t<20000) doc
   <a class="back" href="#home" data-i18n="back"></a>
   <div class="head"><div><h2 data-i18n="pl.analysis"></h2>
     <p class="fxrate loading" id="fxRate"><span class="fxpill"><span class="fx-ico" aria-hidden="true">$</span><span class="fx-lbl"></span><b>1 $ = … ₸</b></span><span class="fx-src"></span></p>
-    <p class="lead"><span data-i18n="an.lead"></span><br><code class="cols">Date, Product, Category, Region, Channel, Quantity, Unit price, Customer ID, Order ID</code></p></div><canvas></canvas></div>
+    <p class="lead"><span data-i18n="an.lead"></span><br><code class="cols">Date, Product, Category, Region, Channel, Quantity, Unit price, Customer ID, Order ID</code></p></div><a class="hplanet" href="#home" data-i18n-aria="hp.go" data-i18n-title="hp.go"><canvas></canvas></a></div>
   <div class="drop" id="drop">
     <div class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4M7.5 8.5 12 4l4.5 4.5"/><path d="M4 14v4.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V14"/></svg></div>
     <div><b data-i18n="drop.title"></b><small data-i18n="drop.sub"></small></div>
@@ -822,7 +827,7 @@ try{ const t=+sessionStorage.getItem('bh-emerge'); if(t&&Date.now()-t<20000) doc
 
 <section class="page" id="ai" hidden>
   <a class="back" href="#home" data-i18n="back"></a>
-  <div class="head"><div><h2 data-i18n="pl.ai"></h2><p class="lead" data-i18n="ai.lead"></p></div><canvas></canvas></div>
+  <div class="head"><div><h2 data-i18n="pl.ai"></h2><p class="lead" data-i18n="ai.lead"></p></div><a class="hplanet" href="#home" data-i18n-aria="hp.go" data-i18n-title="hp.go"><canvas></canvas></a></div>
   <div class="card chat">
     <div class="chat-top"><span id="dsInfo"></span><button class="link" id="clear" type="button" data-i18n="ai.clear"></button></div>
     <div class="msgs" id="msgs" role="log" aria-live="polite"></div>
@@ -837,7 +842,7 @@ try{ const t=+sessionStorage.getItem('bh-emerge'); if(t&&Date.now()-t<20000) doc
 
 <section class="page" id="media" hidden>
   <a class="back" href="#home" data-i18n="back"></a>
-  <div class="head"><div><h2 data-i18n="pl.media"></h2><p class="lead" data-i18n="md.lead"></p></div><canvas></canvas></div>
+  <div class="head"><div><h2 data-i18n="pl.media"></h2><p class="lead" data-i18n="md.lead"></p></div><a class="hplanet" href="#home" data-i18n-aria="hp.go" data-i18n-title="hp.go"><canvas></canvas></a></div>
   <div class="grid">
     <article class="card" id="videoCard" data-src="video/demo.mp4">
       <div class="vbox">
@@ -862,7 +867,7 @@ try{ const t=+sessionStorage.getItem('bh-emerge'); if(t&&Date.now()-t<20000) doc
 
 <section class="page" id="gallery" hidden>
   <a class="back" href="#home" data-i18n="back"></a>
-  <div class="head"><div><h2 data-i18n="pl.gallery"></h2><p class="lead" data-i18n="gl.lead"></p></div><canvas></canvas></div>
+  <div class="head"><div><h2 data-i18n="pl.gallery"></h2><p class="lead" data-i18n="gl.lead"></p></div><a class="hplanet" href="#home" data-i18n-aria="hp.go" data-i18n-title="hp.go"><canvas></canvas></a></div>
   <div class="grid ggrid">
     <figure class="gcard">
       <button class="gimg" type="button" data-g="1"><img src="gallery/1-sm.jpg" srcset="gallery/1-sm.jpg 720w, gallery/1.jpg 1600w" sizes="(max-width:760px) 100vw, 33vw" width="720" height="448" loading="lazy" decoding="async" data-i18n-alt="gl.t1" alt=""></button>
@@ -918,7 +923,7 @@ try{ const t=+sessionStorage.getItem('bh-emerge'); if(t&&Date.now()-t<20000) doc
 
 <section class="page" id="about" hidden>
   <a class="back" href="#home" data-i18n="back"></a>
-  <div class="head"><div><h2 data-i18n="pl.about"></h2><p class="lead" data-i18n="ab.lead"></p></div><canvas></canvas></div>
+  <div class="head"><div><h2 data-i18n="pl.about"></h2><p class="lead" data-i18n="ab.lead"></p></div><a class="hplanet" href="#home" data-i18n-aria="hp.go" data-i18n-title="hp.go"><canvas></canvas></a></div>
   <article class="card topic"><h3 data-i18n="ab.topic.h"></h3><p class="dir"><span data-i18n="ab.topic.dir"></span> · <b data-i18n="ab.topic.n"></b></p><p class="tt" data-i18n="ab.topic.t"></p></article>
   <div class="grid about-grid">
     <article class="card"><h3 data-i18n="ab.goal.h"></h3><p data-i18n="ab.goal.p"></p></article>
@@ -937,7 +942,7 @@ try{ const t=+sessionStorage.getItem('bh-emerge'); if(t&&Date.now()-t<20000) doc
 
 <section class="page" id="contacts" hidden>
   <a class="back" href="#home" data-i18n="back"></a>
-  <div class="head"><div><h2 data-i18n="ct.h"></h2><p class="lead" data-i18n="ct.lead"></p></div><canvas></canvas></div>
+  <div class="head"><div><h2 data-i18n="ct.h"></h2><p class="lead" data-i18n="ct.lead"></p></div><a class="hplanet" href="#home" data-i18n-aria="hp.go" data-i18n-title="hp.go"><canvas></canvas></a></div>
   <div class="grid team">
     <article class="card person"><div class="ava" aria-hidden="true">ЫС</div><div><h3>Ырысбек Санжар</h3><p class="yr" data-i18n="tm.year"></p><p class="cl"><a class="mail" data-mail="yrysbek.sanzhar@narxoz.kz">yrysbek.sanzhar@narxoz.kz</a><br><a href="tel:+77777777777">+7-777-777-77-77</a></p></div></article>
     <article class="card person"><div class="ava" aria-hidden="true">АК</div><div><h3>Акылбаев Карим</h3><p class="yr" data-i18n="tm.year"></p><p class="cl"><a class="mail" data-mail="karim.akylbayev@narxoz.kz">karim.akylbayev@narxoz.kz</a><br><a href="tel:+77777777777">+7-777-777-77-77</a></p></div></article>
@@ -1045,6 +1050,7 @@ const DICT={
   'focus.prev':['Предыдущий раздел: {t}','Алдыңғы бөлім: {t}','Previous section: {t}'],
   'focus.next':['Следующий раздел: {t}','Келесі бөлім: {t}','Next section: {t}'],
   'back':['← К орбите','← Орбитаға','← Back to orbit'],
+  'hp.go':['Приблизить эту планету на орбите','Осы планетаны орбитада жақыннан көру','Zoom in on this planet in orbit'],
   'an.lead':['Загрузите файл продаж (CSV или Excel .xlsx) со столбцами:','Келесі бағандары бар сату файлын (CSV немесе Excel .xlsx) жүктеңіз:','Upload a sales file (CSV or Excel .xlsx) with these columns:'],
   'an.upload':['Выбрать файл','Файлды таңдау','Browse files'],
   'an.hint.restored':[p=>`Восстановлен файл «${p.name}» из прошлого сеанса (${N(p.n)} ${pluralRu(p.n,'строка','строки','строк')}). Нажмите «Демо-данные», чтобы забыть его.`,'Өткен сеанстағы «{name}» файлы қалпына келтірілді ({nf} жол). Оны ұмыту үшін «Демо-деректер» батырмасын басыңыз.','Restored “{name}” from your last session ({nf} rows). Click “Demo data” to forget it.'],
@@ -2037,7 +2043,7 @@ function hide404(){
 const validRoute=id=>id==='home'||!!byId(id);
 function route(){
   const id=location.hash.slice(1)||'home', p=byId(id);
-  if(!validRoute(id)){ show404(); return }
+  if(!validRoute(id)){ zoomBack=null; show404(); return }
   hide404();
   // камера ещё летит — переход выполним, когда она долетит (иначе запрос терялся, и орбита оставалась «погасшей»)
   if(current==='home'&&mode==='fly'){ reroute=true; return }
@@ -2046,13 +2052,24 @@ function route(){
     else openPage(p);
   }else{ // возврат на орбиту
     if(current==='home'&&mode==='preview') return;
-    const from=byId(current);
+    const from=byId(current), zoom=from&&zoomBack===from.id;
     F.classList.remove('on'); idle();
     $('home').style.opacity=1; show('home'); layout();
-    if(from){ mode='fly'; go({p:from,big:true},ORB,1.1,()=>{ mode='orbit'; cam={a:ORB,b:ORB,t:1,dur:1,done:null} }) }
+    if(zoom){ // нажали на планету в шапке раздела — камера отъезжает не до орбиты, а до этой планеты крупным планом
+      mode='fly'; focusP=from; focusHover=false; $('system').style.cursor='default';
+      document.body.classList.add('preview'); $('home').style.opacity=0;
+      go({p:from,big:true},{p:from},.9,()=>arrive(from));
+    }
+    else if(from){ mode='fly'; go({p:from,big:true},ORB,1.1,()=>{ mode='orbit'; cam={a:ORB,b:ORB,t:1,dur:1,done:null} }) }
     draw();
   }
+  zoomBack=null;
 }
+// планета в шапке раздела ведёт на главную, к этой же планете крупным планом
+var zoomBack=null;
+document.querySelectorAll('.hplanet').forEach(a=>a.addEventListener('click',e=>{
+  if(!(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||e.button)) zoomBack=current;
+}));
 
 let last=performance.now(), warpOn=false;
 var reroute=false; // переход, запрошенный во время полёта камеры
