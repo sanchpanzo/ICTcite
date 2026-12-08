@@ -246,6 +246,28 @@ test('Ассистент: ответы','каждое намерение стр�
 });
 
 // ---------------------------------------------------------------------
+// Без данных (первый визит): пустая аналитика, ассистент предлагает взять данные
+// ---------------------------------------------------------------------
+test('Без данных','дашборд пустой: прочерки и заглушка вместо графиков',()=>{
+  W.__prevDS=G('DS');
+  try{
+    G('DS=null'); G('renderDashboard()');
+    const A=W.document.getElementById('analysis');
+    ok(A.classList.contains('empty'),'у раздела нет класса empty');
+    for(const id of ['kRev','kOrd','kAov','kUnits','kCust']) eq(W.document.getElementById(id).textContent,'—',id);
+    eq(W.getComputedStyle(W.document.getElementById('nodata')).display,'flex','заглушка не показана');
+  }finally{ G('DS=window.__prevDS'); G('renderDashboard()') }
+});
+test('Без данных','ассистент на трёх языках просит данные и даёт кнопки',()=>{
+  const was=G('lang');
+  try{
+    for(const l of ['ru','kk','en']){ G(`lang="${l}"`);
+      for(const intent of ['welcome','top']){ const b=W.answer({intent,args:{},ds:null});
+        ok(b.some(x=>x.p)&&b.some(x=>x.go),l+': '+intent) } }
+  }finally{ G(`lang="${was}"`) }
+});
+
+// ---------------------------------------------------------------------
 // Фильтры дашборда и сравнение периодов
 // ---------------------------------------------------------------------
 const F0={period:'all',from:'',to:'',region:'',channel:'',category:'',cmp:'prev'};
@@ -341,7 +363,8 @@ frame.src='../index.html#analysis'; frame.setAttribute('aria-hidden','true'); fr
 frame.onload=()=>{
   W=frame.contentWindow;
   // ждём, пока приложение соберёт данные, затем тестируем на демо-наборе (а не на загруженном файле)
-  const wait=()=>{ try{ if(G('DS')&&W.understand){ G('lang="ru"'); D=G('makeDemo()'); run(); return } }catch{} setTimeout(wait,50) };
+  // (DS может быть null: без сохранённых данных аналитика пустая — ждём, пока объявлены функции)
+  const wait=()=>{ try{ if(W.understand&&G('typeof makeDemo')==='function'&&G('typeof DS')!=='undefined'){ G('lang="ru"'); D=G('makeDemo()'); run(); return } }catch{} setTimeout(wait,50) };
   wait();
 };
 document.body.append(frame);

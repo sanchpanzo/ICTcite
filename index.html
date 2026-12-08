@@ -391,6 +391,45 @@
   .fempty{display:none}
   #analysis.noresults .kpis,#analysis.noresults .dash{display:none}
   #analysis.noresults .fempty{display:block;text-align:center;color:var(--muted);padding:48px 16px;border:1px dashed var(--line);border-radius:10px}
+  /* данных ещё нет (первый визит): показатели с прочерками и заглушка вместо графиков */
+  .nodata{display:none;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:40px 20px 44px;border:1px dashed var(--line);border-radius:12px;background:rgba(16,35,68,.3);color:var(--muted)}
+  .nodata svg{width:150px;height:auto;margin-bottom:12px;overflow:visible}
+  .nodata .ax{fill:none;stroke:rgba(159,176,203,.3);stroke-width:1.5;stroke-linecap:round}
+  .nodata .gb{fill:rgba(159,176,203,.07);stroke:rgba(159,176,203,.26);stroke-dasharray:3 3}
+  .nodata .gl{fill:none;stroke:rgba(240,180,90,.6);stroke-width:2;stroke-dasharray:4 5;stroke-linecap:round;animation:ndash 2.4s linear infinite}
+  .nodata .gd{fill:var(--sun);opacity:.8}
+  @keyframes ndash{to{stroke-dashoffset:-36}}
+  .nodata b{color:var(--text);font-weight:500;font-size:17px}
+  .nodata p{max-width:480px;margin:0;font-size:14px;line-height:1.55}
+  #analysis.empty .nodata{display:flex}
+  #analysis.empty .filters,#analysis.empty .ftip,#analysis.empty .dash,#analysis.empty .fempty{display:none}
+  #analysis.empty .kpi b{color:var(--muted)}
+  #analysis.dswait .nodata,#analysis.dswait.empty .kpis{visibility:hidden}  /* пока проверяем сохранённый файл — без мигания заглушки */
+  .btn:disabled{opacity:.55;cursor:default;filter:none}
+  .bgo{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+  /* курс доллара под заголовком раздела «Анализ» */
+  .fxrate{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;margin:0 0 16px;font-size:12px;color:var(--muted)}
+  .fxpill{display:inline-flex;align-items:center;gap:10px;padding:5px 16px 5px 5px;border:1px solid rgba(240,180,90,.38);border-radius:999px;background:rgba(240,180,90,.08);font-size:13px;white-space:nowrap}
+  .fxrate .fx-ico{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--sun);color:#1c1405;font:600 14px/1 "IBM Plex Sans",system-ui,sans-serif}
+  .fxrate .fx-lbl{color:var(--text)}
+  .fxrate b{color:var(--sun);font-weight:600;font-size:16px;font-variant-numeric:tabular-nums;transition:opacity .3s}
+  .fxrate.loading b{opacity:.45;animation:fxpulse 1.2s ease-in-out infinite}
+  @keyframes fxpulse{50%{opacity:.2}}
+  .fxrate.off .fxpill{border-color:var(--line);background:rgba(16,35,68,.5)}
+  .fxrate.off b{color:var(--text)}
+  @media(prefers-reduced-motion:reduce){ .fxrate.loading b{animation:none} }
+  /* «Спросите AI-ассистента» в конце раздела «Анализ» */
+  .askai{margin-top:24px;display:grid;gap:16px;border-color:rgba(155,140,240,.35);background:linear-gradient(135deg,rgba(155,140,240,.13),transparent 58%),var(--panel)}
+  .aa-head{display:flex;flex-wrap:wrap;align-items:flex-start;gap:8px 14px}
+  .aa-head .avatar{flex:none;width:42px;height:42px;margin-top:2px}
+  .aa-tt{flex:1 1 240px;min-width:0}   /* не уже 240px: иначе ссылка «Открыть…» переносится на свою строку */
+  .askai .aa-tt h3{margin:0 0 4px}
+  .askai .aa-tt p{margin:0;font-size:14px;line-height:1.5}
+  .aa-open{flex:none;margin-left:auto;white-space:nowrap;font-size:13px;color:var(--sun);text-decoration:none;padding-top:3px}
+  .aa-open:hover{text-decoration:underline}
+  .askai .composer{padding:0}
+  .aa-chips{display:flex;flex-wrap:wrap;gap:8px}
+  @media(max-width:560px){ .aa-head .avatar{width:34px;height:34px} .aa-tt{flex-basis:200px} .aa-open{order:3;flex-basis:calc(100% - 48px);margin-left:48px;padding-top:0} }
   .kpi .delta{display:block;font:500 12px/1.35 "IBM Plex Sans",system-ui,sans-serif;margin-top:4px;color:var(--muted)}
   .kpi .delta.up{color:#7bd8a0}.kpi .delta.down{color:#ff9d8a}
   /* отчёт о качестве данных */
@@ -622,7 +661,7 @@
   @media print{
     @page{size:A4 landscape;margin:9mm}
     html,body{background:#08152b!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-    #stars,#system,header,footer,#focus,#home,.page:not(#analysis),#analysis>.back,#analysis>.head,.drop,.actions,#hint,.filters,.ftip,.quality,.dl,.minibh,#emerge,#lost404,#tip,.bhveil,#dock,#nv{display:none!important}
+    #stars,#system,header,footer,#focus,#home,.page:not(#analysis),#analysis>.back,#analysis>.head,.drop,.actions,#hint,.filters,.ftip,.quality,.dl,.minibh,#emerge,#lost404,#tip,.bhveil,#dock,#nv,.nodata,.askai{display:none!important}
     #analysis{display:block!important;width:100%!important;margin:0!important;padding:0!important;animation:none!important}
     #printHead{display:block;margin-bottom:14px}
     #printHead h1{font-size:30px;margin-bottom:4px}
@@ -633,6 +672,7 @@
     .reveal,.gx,.gy,.pop,.fade{animation:none!important}
   }
   @media(prefers-reduced-motion:reduce){.minibh canvas{animation:none}.minibh,.minibh.on,.minibh.go,.minibh .bhtip{transition:opacity .2s}.bhveil{transition:opacity .2s}}
+  @media(prefers-reduced-motion:reduce){.nodata .gl{animation:none}}
   @media(prefers-reduced-motion:reduce){.drop,.drop .ico,.st{transition:none}.drop.over{transform:none}.drop.over .ico svg,.drop.bad,.st-load .flame,.st-load .tw,.st-load .goal,.spark,.drop.failed .st-fail .badge{animation:none}.drop.success .st-ok .ring,.drop.success .st-ok .mark{animation-duration:.01s;animation-delay:0s}}
   @media(prefers-reduced-motion:reduce){.chart .slice,.chart .ctr{transition:none}}
   @media(prefers-reduced-motion:reduce){.reveal,.gx,.gy,.pop,.page{animation:none}.msgs{scroll-behavior:auto}}
@@ -683,9 +723,11 @@ try{ const t=+sessionStorage.getItem('bh-emerge'); if(t&&Date.now()-t<20000) doc
   </div>
 </div>
 
-<section class="page wide" id="analysis" hidden>
+<section class="page wide dswait" id="analysis" hidden>
   <a class="back" href="#home" data-i18n="back"></a>
-  <div class="head"><div><h2 data-i18n="pl.analysis"></h2><p class="lead"><span data-i18n="an.lead"></span><br><code class="cols">Date, Product, Category, Region, Channel, Quantity, Unit price, Customer ID, Order ID</code></p></div><canvas></canvas></div>
+  <div class="head"><div><h2 data-i18n="pl.analysis"></h2>
+    <p class="fxrate loading" id="fxRate"><span class="fxpill"><span class="fx-ico" aria-hidden="true">$</span><span class="fx-lbl"></span><b>1 $ = … ₸</b></span><span class="fx-src"></span></p>
+    <p class="lead"><span data-i18n="an.lead"></span><br><code class="cols">Date, Product, Category, Region, Channel, Quantity, Unit price, Customer ID, Order ID</code></p></div><canvas></canvas></div>
   <div class="drop" id="drop">
     <div class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4M7.5 8.5 12 4l4.5 4.5"/><path d="M4 14v4.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V14"/></svg></div>
     <div><b data-i18n="drop.title"></b><small data-i18n="drop.sub"></small></div>
@@ -743,6 +785,16 @@ try{ const t=+sessionStorage.getItem('bh-emerge'); if(t&&Date.now()-t<20000) doc
     <div class="kpi"><span data-i18n="kpi.units"></span><b id="kUnits"></b><em class="delta" id="kUnitsD"></em></div>
     <div class="kpi"><span data-i18n="kpi.customers"></span><b id="kCust"></b><em class="delta" id="kCustD"></em></div>
   </div>
+  <div class="nodata" id="nodata">
+    <svg viewBox="0 0 150 82" aria-hidden="true">
+      <path class="ax" d="M6 4V76H146"/>
+      <rect class="gb" x="20" y="54" width="16" height="22" rx="2"/><rect class="gb" x="46" y="44" width="16" height="32" rx="2"/><rect class="gb" x="72" y="48" width="16" height="28" rx="2"/><rect class="gb" x="98" y="32" width="16" height="44" rx="2"/><rect class="gb" x="124" y="22" width="16" height="54" rx="2"/>
+      <path class="gl" d="M14 60 C 34 56, 44 40, 62 42 S 92 36, 106 26 S 130 14, 140 10"/>
+      <circle class="gd" cx="140" cy="10" r="3"/>
+    </svg>
+    <b data-i18n="nd.title"></b>
+    <p data-i18n="nd.text"></p>
+  </div>
   <div class="dash">
     <div class="card span2"><h3 id="tTrend"></h3><div id="cTrend"></div></div>
     <div class="card span2"><div class="card-h"><h3 data-i18n="ch.heat"></h3><div class="toggle" role="group" id="heatSeg"><button type="button" data-h="week" data-i18n="heat.week"></button><button type="button" data-h="rc" data-i18n="heat.rc"></button></div></div><div id="cHeat"></div></div>
@@ -752,6 +804,19 @@ try{ const t=+sessionStorage.getItem('bh-emerge'); if(t&&Date.now()-t<20000) doc
     <div class="card"><h3 data-i18n="ch.products"></h3><div class="tbl"><table>
       <thead><tr><th data-i18n="th.product"></th><th class="hide-sm" data-i18n="th.category"></th><th class="n" data-i18n="th.units"></th><th class="n" data-i18n="th.revenue"></th><th class="n" data-i18n="th.share"></th></tr></thead>
       <tbody id="tProd"></tbody></table></div></div>
+  </div>
+  <!-- окошко в конце страницы: вопрос уходит на страницу AI-ассистента, и тот сразу отвечает -->
+  <div class="card askai" id="askAI">
+    <div class="aa-head">
+      <span class="avatar" aria-hidden="true"></span>
+      <div class="aa-tt"><h3 data-i18n="aa.h"></h3><p data-i18n="aa.p"></p></div>
+      <a class="aa-open" href="#ai" id="aaOpen"></a>
+    </div>
+    <form class="composer" id="aaForm" autocomplete="off">
+      <input id="aaQ" maxlength="300" enterkeyhint="send" data-i18n-ph="ai.placeholder" data-i18n-aria="ai.placeholder">
+      <button class="send" type="submit" data-i18n-aria="aa.go" data-i18n-title="aa.go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+    </form>
+    <div class="aa-chips" id="aaChips"></div>
   </div>
 </section>
 
@@ -1001,12 +1066,18 @@ const DICT={
   'an.demo':['Демо-данные','Демо-деректер','Demo data'],
   'an.sample':['Скачать пример CSV ($)','CSV үлгісін жүктеп алу ($)','Download sample CSV ($)'],
   'an.hint.demo':['Показаны демонстрационные данные (цены в тенге). Файл не покидает ваш браузер.','Демонстрациялық деректер көрсетілген (бағалар теңгемен). Файл браузеріңізден шықпайды.','Showing demo data (prices in tenge). Your file never leaves the browser.'],
+  'an.hint.empty':['Файл обрабатывается прямо в браузере и никуда не отправляется.','Файл тікелей браузерде өңделеді және ешқайда жіберілмейді.','Your file is processed right in your browser and never leaves it.'],
+  'an.demoLoading':['Готовлю демо-данные…','Демо-деректерді дайындап жатырмын…','Preparing demo data…'],
   'an.hint.file':[p=>`Загружен файл «${p.name}»: ${N(p.n)} ${pluralRu(p.n,'строка','строки','строк')}.`,'Жүктелген файл «{name}»: {nf} жол.','Loaded “{name}”: {nf} rows.'],
   'an.hint.skipped':[' Пропущено строк с ошибками: {nf}.',' Қате жолдар өткізілді: {nf}.',' Skipped invalid rows: {nf}.'],
   'an.hint.usd':[p=>` Цены были в USD и пересчитаны в тенге по курсу 1 $ = ${rateFmt(p.rate)} ₸ (${rateSrc(p)}).`,p=>` Бағалар USD-да берілген, олар 1 $ = ${rateFmt(p.rate)} ₸ бағамы бойынша теңгеге айырбасталды (${rateSrc(p)}).`,p=>` Prices were in USD and converted to tenge at 1 $ = ${rateFmt(p.rate)} ₸ (${rateSrc(p)}).`],
   'an.loading':['Читаю файл…','Файл оқылуда…','Reading the file…'],
   'an.rateLoading':['Цены в долларах — получаю курс USD → KZT…','Бағалар долларда — USD → KZT бағамы алынуда…','Prices are in dollars — fetching the USD → KZT rate…'],
   'rate.live':['курс open.er-api.com на {d}','open.er-api.com бағамы, {d}','open.er-api.com rate as of {d}'],
+  'fx.lbl':['Курс доллара','Доллар бағамы','US dollar rate'],
+  'fx.loading':['загружаю актуальный курс…','өзекті бағам жүктелуде…','loading the current rate…'],
+  'fx.src':['по данным open.er-api.com на {d}','open.er-api.com дерегі, {d}','open.er-api.com, as of {d}'],
+  'fx.off':['примерный курс — нет связи с сервисом курсов','шамамен бағам — бағам қызметімен байланыс жоқ','approximate rate — the rate service is unreachable'],
   'rate.fallback':['резервный курс: API недоступен','резервтік бағам: API қолжетімсіз','fallback rate: the API is unreachable'],
   'err.missing':['В файле нет столбцов: {cols}. Нужны заголовки: {all}.','Файлда мына бағандар жоқ: {cols}. Қажетті тақырыптар: {all}.','Missing columns: {cols}. Required headers: {all}.'],
   'err.empty':['Не нашёл ни одной корректной строки с датой, количеством и ценой.','Күні, саны және бағасы дұрыс бірде-бір жол табылмады.','No valid rows with a date, quantity and price were found.'],
@@ -1015,8 +1086,12 @@ const DICT={
   'ld.read':['Читаю файл','Файлды оқып жатырмын','Reading the file'],
   'ld.parse':['Разбираю строки и столбцы','Жолдар мен бағандарды талдап жатырмын','Parsing rows and columns'],
   'ld.rate':['Получаю курс USD → KZT','USD → KZT бағамын алып жатырмын','Fetching the USD → KZT rate'],
+  'ld.demo':['Генерирую демо-продажи за 12 месяцев','12 айлық демо-сатылымдарды жасап жатырмын','Generating 12 months of demo sales'],
   'ld.build':['Считаю показатели и строю графики','Көрсеткіштерді есептеп, графиктер құрып жатырмын','Crunching numbers and building charts'],
   'ok.title':['Файл успешно загружен!','Файл сәтті жүктелді!','Your file has been successfully uploaded!'],
+  'ok.demo':['Демо-данные загружены!','Демо-деректер жүктелді!','Demo data is ready!'],
+  'nd.title':['Пока здесь пусто','Әзірге мұнда бос','Nothing here yet'],
+  'nd.text':['Загрузите свой файл продаж или нажмите «Демо-данные» — и здесь появятся показатели, графики, тепловая карта и топ товаров.','Сату файлыңызды жүктеңіз немесе «Демо-деректер» батырмасын басыңыз — мұнда көрсеткіштер, графиктер, жылу картасы және үздік тауарлар пайда болады.','Upload your sales file or click “Demo data”, and your metrics, charts, heatmap and top products will appear here.'],
   'ok.sub':[p=>`«${p.name}» · проанализировано ${N(p.n)} ${pluralRu(p.n,'строка','строки','строк')}`,p=>`«${p.name}» · ${N(p.n)} жол талданды`,p=>`“${p.name}” · ${N(p.n)} rows analysed`],
   'fail.title':['Не удалось обработать файл','Файлды өңдеу мүмкін болмады','We couldn’t process this file'],
   'fail.retry':['Попробовать снова','Қайталап көру','Try again'],
@@ -1107,6 +1182,10 @@ const DICT={
   'ai.send':['Отправить','Жіберу','Send'],
   'ai.clear':['Очистить чат','Чатты тазалау','Clear chat'],
   'ai.note':['Ассистент работает прямо в браузере: он анализирует загруженные данные и никуда их не отправляет.','Көмекші тікелей браузерде жұмыс істейді: жүктелген деректерді талдайды және оларды ешқайда жібермейді.','The assistant runs right in your browser: it analyzes the loaded data and sends it nowhere.'],
+  'aa.h':['Спросите AI-ассистента','AI-көмекшіден сұраңыз','Ask the AI assistant'],
+  'aa.p':['Не нашли ответ на дашборде? Задайте вопрос своими словами — ассистент ответит текстом и графиком на своей странице.','Дашбордтан жауап таппадыңыз ба? Сұрағыңызды өз сөзіңізбен жазыңыз — көмекші өз бетінде мәтінмен және графикпен жауап береді.','Didn’t find the answer on the dashboard? Ask in your own words, and the assistant will reply with text and a chart on its page.'],
+  'aa.go':['Спросить AI-ассистента','AI-көмекшіден сұрау','Ask the AI assistant'],
+  'ai.nods':['Данные: ещё не загружены','Деректер: әлі жүктелмеген','Data: not loaded yet'],
   'ai.ds':[p=>`Данные: ${p.name} · ${N(p.n)} ${pluralRu(p.n,'строка','строки','строк')}${p.usd?' · $ → ₸':''}`,p=>`Деректер: ${p.name} · ${N(p.n)} жол${p.usd?' · $ → ₸':''}`,p=>`Data: ${p.name} · ${N(p.n)} rows${p.usd?' · $ → ₸':''}`],
   'chip.overview':['Общий обзор','Жалпы шолу','Overview'],
   'chip.top':['Топ-5 товаров','Үздік 5 тауар','Top 5 products'],
@@ -1888,6 +1967,7 @@ function drawHead(id){ // крупная планета в шапке разде
 }
 function show(id){
   current=id; if(id==='media'){ if(window.music) music.kickViz(); videoCheck() }
+  if(id==='analysis') fxCheck();
   ['home',...planets.map(p=>p.id)].forEach(s=>$(s).hidden=s!==id);
   $('system').hidden=id!=='home';
   $('footer').hidden=id==='home'; // на орбите страница не прокручивается — подвал показываем в разделах
@@ -2748,6 +2828,17 @@ async function getRate(){
   }catch{}
   return {rate:FALLBACK_RATE,live:false,date:Date.now()};
 }
+// ---------- курс доллара под заголовком «Анализа» ----------
+// Запрашивается при первом открытии раздела (тот же getRate: кэш на 6 часов, без сети — резервный курс).
+let fxNow=null, fxAsked=false;
+function renderFx(){
+  const el=$('fxRate'), ok=!!fxNow;
+  el.classList.toggle('loading',!ok); el.classList.toggle('off',ok&&!fxNow.live);
+  el.querySelector('.fx-lbl').textContent=L('fx.lbl');
+  el.querySelector('b').textContent=ok?`1 $ ${fxNow.live?'=':'≈'} ${rateFmt(fxNow.rate)} ₸`:'1 $ = … ₸';
+  el.querySelector('.fx-src').textContent=!ok?L('fx.loading'):fxNow.live?L('fx.src',{d:fdate(fxNow.date)}):L('fx.off');
+}
+function fxCheck(){ if(fxAsked) return; fxAsked=true; renderFx(); getRate().then(fx=>{ fxNow=fx; renderFx() }) }
 
 // ---------- подсказка под кнопками ----------
 let hintState={parts:[['an.hint.demo']],error:false};
@@ -2814,15 +2905,31 @@ function setDelta(id,cur,prev,fmt,has){
   el.textContent=(ch>=0?'▲ ':'▼ ')+P(Math.abs(ch))+' '+L('cmp.'+FLT.cmp);
   el.className='delta '+(ch>=0?'up':'down');
 }
+const KPI_IDS=['kRev','kOrd','kAov','kUnits','kCust'];
+let kpiAnim=false; // новый набор данных: показатели «досчитываются» от нуля
+function kpiSet(id,v,fmt){
+  const el=$(id); cancelAnimationFrame(el._raf);
+  if(!kpiAnim||still){ el.textContent=fmt(v); return }
+  const t0=performance.now(), step=now=>{ const k=Math.min(1,(now-t0)/900); el.textContent=fmt(v*(1-Math.pow(1-k,3))); if(k<1) el._raf=requestAnimationFrame(step) };
+  el.textContent=fmt(0); el._raf=requestAnimationFrame(step);
+}
 function renderDashboard(){
-  const base=DS; renderFilters(base); renderQuality();
+  const base=DS, A=$('analysis');
+  // данных ещё нет: показатели с прочерками, вместо графиков — заглушка с подсказкой
+  A.classList.toggle('empty',!base);
+  if(!base){
+    renderQuality(); A.classList.remove('noresults'); $('fCount').textContent='';
+    KPI_IDS.forEach(id=>{ cancelAnimationFrame($(id)._raf); $(id).textContent='—'; setDelta(id,0,0,N,null) });
+    return;
+  }
+  renderFilters(base); renderQuality();
   const r=rangeOf(base,FLT), d=fActive()?applyFilters(base,FLT,r):base;
   $('fCount').textContent=fActive()?L('f.count',{n:N(d.rows.length),total:N(base.rows.length)}):'';
-  $('analysis').classList.toggle('noresults',!d.rows.length);
+  A.classList.toggle('noresults',!d.rows.length);
   if(!d.rows.length) return;
   const s=stats(d), sr=seriesOf(d);
-  $('kRev').textContent=M(s.rev); $('kOrd').textContent=N(s.orders); $('kAov').textContent=M(s.aov);
-  $('kUnits').textContent=N(s.units); $('kCust').textContent=N(s.customers);
+  kpiSet('kRev',s.rev,M); kpiSet('kOrd',s.orders,N); kpiSet('kAov',s.aov,M);
+  kpiSet('kUnits',s.units,N); kpiSet('kCust',s.customers,N);
   // сравнение с предыдущим периодом / тем же периодом год назад
   let ps=null, has=null;
   if(r){ const pd=applyFilters(base,FLT,prevRange(r,FLT.cmp)); has=pd.rows.length>0; if(has) ps=stats(pd) }
@@ -2871,6 +2978,7 @@ function filtersText(){
   return parts.join(', ');
 }
 function fillPrintHead(){
+  if(!DS) return;
   $('printMeta').textContent=L('ex.meta',{name:dsName(DS),rows:L('ai.ds',{name:'',n:DS.rows.length,usd:false}).replace(/^[^·]*·\s*/,''),filters:filtersText(),date:dt(new Date(),'date')+' '+new Date().toTimeString().slice(0,5)});
 }
 addEventListener('beforeprint',fillPrintHead);
@@ -2905,13 +3013,14 @@ async function chartPng(host,title){
 });
 
 function setDataset(d,announce){
-  DS=d; resetFilters(); chartsFresh(); renderDashboard(); renderDsInfo();
+  DS=d; resetFilters(); chartsFresh(); kpiAnim=true; renderDashboard(); kpiAnim=false; renderDsInfo();
+  document.querySelectorAll('#msgs .bgo').forEach(e=>e.remove());   // кнопки «нет данных» в чате больше не нужны
   if(announce) pushBot('loaded',{});
 }
-function renderDsInfo(){ $('dsInfo').textContent=L('ai.ds',{name:dsName(DS),n:DS.rows.length,usd:DS.fx.usd}) }
+function renderDsInfo(){ $('dsInfo').textContent=DS?L('ai.ds',{name:dsName(DS),n:DS.rows.length,usd:DS.fx.usd}):L('ai.nods') }
 
 $('upload').onclick=()=>$('file').click();
-$('demo').onclick=()=>{ idb.del('dataset'); setDataset(makeDemo(),true); say([['an.hint.demo']]) };
+$('demo').onclick=()=>loadDemo();
 $('sample').onclick=downloadSample;
 $('file').onchange=e=>{ const f=e.target.files[0]; e.target.value=''; if(f) loadFile(f) };
 // проверка файла до чтения: тип, размер, пустота
@@ -2961,20 +3070,26 @@ const rocket=(()=>{
   return {
     start(name){
       len=path.getTotalLength(); trail.style.strokeDasharray=len; lap=pos=0; mode='fly'; goal.style.animationDuration='';
-      st.querySelector('.ld-file').textContent=name; this.stage('read'); place(0);
+      const fn=st.querySelector('.ld-file'); fn.textContent=name; delete fn.dataset.i18n; this.stage('read'); place(0);
       cancelAnimationFrame(raf); last=performance.now(); raf=requestAnimationFrame(frame);
     },
-    stage(k){ st.querySelector('.ld-text').textContent=L('ld.'+k) },
+    // подпись этапа помечена ключом словаря — при смене языка во время полёта она переводится сразу
+    stage(k){ const el=st.querySelector('.ld-text'); el.dataset.i18n='ld.'+k; el.textContent=L('ld.'+k) },
     // завершение: долететь от текущей точки до вершины графика (вызывается только после реальной обработки)
     finish(){ return new Promise(r=>{ if(mode!=='fly'){ r(); return } from=pos; t0=performance.now(); done=r; mode='finish' }) },
     stop(){ mode='idle'; cancelAnimationFrame(raf) },
   };
 })();
 
+// идёт загрузка: вторую не начинаем, кнопка «Демо-данные» недоступна
+function setLoading(v){ loading=v; $('demo').disabled=v }
+// заголовок зелёной плашки успеха: «Файл успешно загружен!» или «Демо-данные загружены!»
+function okTitle(k){ const b=$('drop').querySelector('.st-ok b'); b.dataset.i18n=k; b.textContent=L(k) }
+let userPicked=false; // посетитель уже сам выбрал данные в этом сеансе — сохранённый файл их не подменяет
 async function loadFile(f,note){
   if(loading) return;
   const bad=checkFile(f); if(bad){ say([bad],true); showFail(); return }
-  loading=true; dropState('busy'); rocket.start(f.name);
+  setLoading(true); okTitle('ok.title'); dropState('busy'); rocket.start(f.name);
   let ok=false;
   try{ ok=await processFile(f,note) }
   catch(err){ console.error(err); say([['err.read']],true) }
@@ -2984,7 +3099,35 @@ async function loadFile(f,note){
     dropState('success');
     stateT=setTimeout(()=>dropState(null),4200);
   }else{ rocket.stop(); showFail() }
-  loading=false;
+  setLoading(false);
+}
+// Демо-данные: та же ракета, что и при загрузке файла. Набор генерируется мгновенно, поэтому этапы
+// показываются с небольшими паузами, а показатели и графики появляются, когда ракета долетела до вершины.
+const waitMs=ms=>new Promise(r=>setTimeout(r,still?0:Math.max(0,ms)));
+async function loadDemo(){
+  if(loading) return;
+  setLoading(true); userPicked=true;
+  const drop=$('drop'); okTitle('ok.demo'); dropState('busy');
+  if(!still){ const b=drop.getBoundingClientRect(); if(b.top<70||b.bottom>innerHeight) drop.scrollIntoView({behavior:'smooth',block:'center'}) }
+  rocket.start(L('an.demo')); drop.querySelector('.ld-file').dataset.i18n='an.demo'; rocket.stage('demo'); say([['an.demoLoading']]);
+  await waitMs(1000);
+  rocket.stage('build');
+  await waitMs(800);
+  await rocket.finish(); rocket.stop();
+  const d=makeDemo();                                   // на текущем языке — даже если его сменили во время полёта
+  idb.del('dataset'); store.set('ds.demo','1');         // забыть прежний файл; после перезагрузки снова будут демо-данные
+  setDataset(d,true); say([['an.hint.demo']]);
+  drop.querySelector('.ok-sub').textContent=L('ok.sub',{name:L('an.demo'),n:d.rows.length});
+  dropState('success'); stateT=setTimeout(()=>dropState(null),4200);
+  setLoading(false);
+}
+// кнопка «Демо-данные» в чате ассистента: перейти в «Анализ» и запустить там ту же загрузку с ракетой
+function goDemo(){ goPage('analysis',loadDemo) }
+// открыть раздел и, когда он показан, выполнить действие
+function goPage(id,fn,delay=150){
+  if(location.hash!=='#'+id) location.hash=id;
+  const t0=performance.now();
+  (function wait(){ if(current===id&&!$(id).hidden) setTimeout(fn,still?0:delay); else if(performance.now()-t0<5000) requestAnimationFrame(wait) })();
 }
 async function processFile(f,note){
   const fail=(k,p)=>{ say([[k,p]],true); return false };
@@ -3003,11 +3146,13 @@ async function processFile(f,note){
   if(res.usd){
     say([['an.rateLoading']]); rocket.stage('rate');
     fx={usd:true,...await getRate()};
+    fxNow={rate:fx.rate,live:fx.live,date:fx.date}; renderFx();   // курс в начале страницы — тот же, что в пересчёте
     res.rows.forEach(r=>{ r.price*=fx.rate; r.rev=r.qty*r.price });
   }
   rocket.stage('build'); await nextPaint();
   setDataset({name:f.name,rows:res.rows,skipped:res.skipped,fx,quality:res.quality},true);
   idb.set('dataset',{name:f.name,rows:res.rows,skipped:res.skipped,fx,quality:res.quality,savedAt:Date.now()});
+  store.set('ds.demo','0'); userPicked=true;
   const parts=[['an.hint.file',{name:f.name,n:res.rows.length,nf:N(res.rows.length)}]];
   if(res.skipped) parts.push(['an.hint.skipped',{nf:N(res.skipped)}]);
   if(fx.usd) parts.push(['an.hint.usd',fx]);
@@ -3193,6 +3338,14 @@ en:{
   loaded:f=>[`New data loaded: **${f.name}** (${N(f.n)} rows). My next answers will use it.`],
 }};
 
+// данных ещё нет (не загружен ни файл, ни демо-набор): w — первое приветствие
+Object.assign(ANS.ru,{nodata:w=>[w?`Привет! Я AI-ассистент «Орбиты продаж». Пока у меня нет данных для анализа: загрузите файл продаж в разделе **${L('pl.analysis')}** или возьмите **${L('an.demo')}** — и я отвечу на вопросы текстом и графиками.`
+  :`Сначала нужны данные: загрузите файл в разделе **${L('pl.analysis')}** или возьмите **${L('an.demo')}**. После этого спрашивайте — отвечу текстом и графиками.`]});
+Object.assign(ANS.kk,{nodata:w=>[w?`Сәлем! Мен «Сату орбитасының» AI-көмекшісімін. Әзірге талдайтын деректер жоқ: **${L('pl.analysis')}** бөлімінде сату файлын жүктеңіз немесе **Демо-деректерді** таңдаңыз — сонда сұрақтарға мәтінмен және графиктермен жауап беремін.`
+  :`Алдымен деректер керек: **${L('pl.analysis')}** бөлімінде файл жүктеңіз немесе **Демо-деректерді** таңдаңыз. Содан кейін сұраңыз — мәтінмен және графиктермен жауап беремін.`]});
+Object.assign(ANS.en,{nodata:w=>[w?`Hi! I’m the Sales Orbit AI assistant. I don’t have any data to analyze yet: upload a sales file in **${L('pl.analysis')}** or use the **${L('an.demo')}**, and I’ll answer your questions with text and charts.`
+  :`I need data first: upload a file in **${L('pl.analysis')}** or use the **${L('an.demo')}**. Then ask away, and I’ll answer with text and charts.`]});
+
 // --- ответы: считают факты по данным и собирают блоки (текст + график) ---
 const ps=a=>a.filter(Boolean).map(x=>typeof x==='string'?{p:x}:x);
 const chart=(title,spec)=>({chart:spec,title});
@@ -3296,11 +3449,13 @@ const AH={
       chart(L('ch.compare'),{kind:'bars',share:false,horizontal:items.length>4,rowH:28,h:200,items:toItems(items)})];
   },
   help(d,T,a){ return ps(T.help(a&&a.greet)) },
+  nodata(d,T,a){ return [...ps(T.nodata(a&&a.welcome)),{go:true}] },
   welcome(d,T){ return ps(T.welcome({name:dsName(d),n:d.rows.length})) },
   loaded(d,T){ return ps(T.loaded({name:dsName(d),n:d.rows.length})) },
 };
 function answer(m){
   const T=ANS[lang], a=m.args||{}; let d=m.ds, pre=[];
+  if(!d) return AH.nodata(null,T,{welcome:m.intent==='welcome'});
   if(a.scope){ d=filterDs(d,a.scope); pre.push({p:T.scope(a.scope.name)}) }
   if(a.period){ d=filterPeriod(d,a.period); pre.push({p:T.period(periodLabel(a.period))}) }
   if(!d.rows.length) return [...pre,{p:T.empty}];
@@ -3401,7 +3556,21 @@ const CHIPS=['overview','top','trend','weekday','region','channel','customers','
 let msgs=[];
 function renderChips(){
   $('chips').replaceChildren(...CHIPS.map(k=>{ const b=document.createElement('button'); b.type='button'; b.className='chip'; b.textContent=L('chip.'+k); b.onclick=()=>send({chip:k}); return b }));
+  // окошко в конце «Анализа»: три быстрых вопроса и ссылка на страницу ассистента
+  $('aaChips').replaceChildren(...AA_CHIPS.map(k=>{ const b=document.createElement('button'); b.type='button'; b.className='chip'; b.textContent=L('chip.'+k); b.onclick=()=>askAI({chip:k}); return b }));
+  $('aaOpen').textContent=L('nv.open.sec',{s:L('pl.ai')});
 }
+// ---------- «Спросите AI-ассистента» в конце раздела «Анализ» ----------
+// Вопрос (или быстрая подсказка) переносится на страницу ассистента: она открывается, вопрос появляется
+// в чате, и ассистент сразу отвечает. Пустое поле — просто переход в чат с курсором в строке ввода.
+const AA_CHIPS=['top','forecast','advice'];
+function askAI(input){
+  goPage('ai',()=>{
+    if(input&&(input.chip||input.text)) send(input);
+    if(!matchMedia('(pointer:coarse)').matches) $('q').focus({preventScroll:true});   // на телефоне не открываем клавиатуру
+  },250);
+}
+$('aaForm').onsubmit=e=>{ e.preventDefault(); const q=$('aaQ'), text=q.value.trim(); q.value=''; askAI(text?{text}:null) };
 function msgEl(m){
   const el=document.createElement('div');
   if(m.role==='user'){ el.className='msg user'; el.textContent=m.chip?L('chip.'+m.chip):m.text; return [el,[]] }
@@ -3412,6 +3581,11 @@ function msgEl(m){
     if(blk.p){ const p=document.createElement('p'); p.innerHTML=rich(blk.p); b.append(p) }
     else if(blk.ul){ const ul=document.createElement('ul'); blk.ul.forEach(t=>{ const li=document.createElement('li'); li.innerHTML=rich(t); ul.append(li) }); b.append(ul) }
     else if(blk.chart){ const box=document.createElement('div'); box.className='cbox'; const h=document.createElement('h4'); h.textContent=blk.title; const host=document.createElement('div'); box.append(h,host); b.append(box); mounts.push([host,blk.chart]) }
+    else if(blk.go&&!DS){ // нет данных: сразу взять демо-набор (с ракетой в «Анализе») или открыть раздел
+      const row=document.createElement('div'); row.className='bgo';
+      const demo=document.createElement('button'); demo.type='button'; demo.className='btn sm'; demo.textContent=L('an.demo'); demo.onclick=goDemo;
+      const open=document.createElement('a'); open.className='btn ghost sm'; open.href='#analysis'; open.textContent=L('nv.open.sec',{s:L('pl.analysis')});
+      row.append(demo,open); b.append(row) }
   }
   return [el,mounts];
 }
@@ -3429,7 +3603,7 @@ function send(input){
   if(text==='') return;
   const u=input.chip?{role:'user',chip:input.chip}:{role:'user',text};
   msgs.push(u); appendMsg(u);
-  const r=input.chip?{intent:input.chip,args:{}}:understand(text,DS);
+  const r=!DS?{intent:'nodata',args:{}}:input.chip?{intent:input.chip,args:{}}:understand(text,DS);
   if(SCOPABLE.has(r.intent)||r.intent==='entity') lastCtx=r;
   busy=true;
   const t=document.createElement('div'); t.className='msg bot'; t.innerHTML='<div class="avatar" aria-hidden="true"></div><div class="typing" aria-label="…"><i></i><i></i><i></i></div>';
@@ -3467,10 +3641,10 @@ function setLang(l){
     if(a.names) a.names=a.names.map(n=>tr(a.dim,n));
     m.ds=nd;
   });
-  if(lastCtx&&DS.demo){ const a=lastCtx.args||{}, tr=(dim,name)=>{ const i=DS.rows.findIndex(r=>r[dim]===name); return i<0?name:nd.rows[i][dim] };
+  if(lastCtx&&DS&&DS.demo){ const a=lastCtx.args||{}, tr=(dim,name)=>{ const i=DS.rows.findIndex(r=>r[dim]===name); return i<0?name:nd.rows[i][dim] };
     if(a.scope) a.scope={...a.scope,name:tr(a.scope.dim,a.scope.name)}; if(a.entity) a.entity={...a.entity,name:tr(a.entity.dim,a.entity.name)} }
-  if(DS.demo){ FDIMS.forEach(k=>{ if(FLT[k]){ const i=DS.rows.findIndex(r=>r[k]===FLT[k]); if(i>=0) FLT[k]=nd.rows[i][k] } }); DS=nd }
-  chartsFresh(); renderDashboard(); renderDsInfo(); renderHint(); renderChips(); renderChat(); music.sync(); feedback.render(); feedback.count(); nv.render();
+  if(DS&&DS.demo){ FDIMS.forEach(k=>{ if(FLT[k]){ const i=DS.rows.findIndex(r=>r[k]===FLT[k]); if(i>=0) FLT[k]=nd.rows[i][k] } }); DS=nd }
+  chartsFresh(); renderDashboard(); renderDsInfo(); renderHint(); renderFx(); renderChips(); renderChat(); music.sync(); feedback.render(); feedback.count(); nv.render();
   if(mode==='preview'&&focusP) fill(focusP);
   if(current==='home') draw();
   if(current!=='home') refreshCharts($(current),false);
@@ -4035,7 +4209,9 @@ function resize(){
 addEventListener('resize',resize);
 addEventListener('hashchange',route);
 applyStatic();
-DS=makeDemo(); renderDsInfo(); renderHint();
+// Без сохранённых данных аналитика пустая; демо-набор — только если посетитель уже выбирал его раньше.
+// Сохранённый файл (IndexedDB) подставляется ниже, когда база ответит.
+DS=store.get('ds.demo')==='1'?makeDemo():null; renderDsInfo(); say([[DS?'an.hint.demo':'an.hint.empty']]);
 renderChips(); pushBot('welcome',{});
 resize();
 renderDashboard();
@@ -4073,16 +4249,19 @@ function emerge(){
 }
 if(document.documentElement.classList.contains('emerge')) requestAnimationFrame(()=>requestAnimationFrame(emerge));
 setTimeout(pumpTextures,300); // детальные текстуры планет — в фоне, после первой отрисовки
-// файл из прошлого сеанса: подменяем демо-данные, если пользователь ещё ничего не загрузил
+// файл из прошлого сеанса: показываем его, если посетитель ещё ничего не выбрал в этом сеансе.
+// Пока база отвечает, заглушка «пусто» скрыта (класс dswait), чтобы она не мелькнула перед данными.
+const dsReady=()=>$('analysis').classList.remove('dswait');
+setTimeout(dsReady,1500);
 idb.get('dataset').then(saved=>{
-  if(!saved||!saved.rows||!saved.rows.length||!DS.demo) return;
+  if(!saved||!saved.rows||!saved.rows.length||userPicked) return;
   DS={...saved,_c:null};
-  msgs.forEach(m=>{ if(m.ds) m.ds=DS });
+  msgs.forEach(m=>{ if(m.role==='bot'&&(m.ds||m.intent==='welcome')) m.ds=DS });
   renderDashboard(); renderDsInfo(); renderChat();
   const parts=[['an.hint.restored',{name:saved.name,n:saved.rows.length,nf:N(saved.rows.length)}]];
   if(saved.fx&&saved.fx.usd) parts.push(['an.hint.usd',saved.fx]);
   say(parts);
-});
+}).finally(dsReady);
 </script>
 </body>
 </html>
