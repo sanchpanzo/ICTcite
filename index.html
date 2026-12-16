@@ -6,7 +6,7 @@
 <title>Орбита продаж</title>
 <meta name="description" content="Веб-платформа для анализа продаж и визуализации ключевых бизнес-показателей: загрузка CSV и Excel, интерактивный дашборд, AI-ассистент, три языка (KZ / RU / EN).">
 <meta name="theme-color" content="#08152b">
-<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <!-- превью ссылки в мессенджерах и соцсетях; после публикации можно заменить на полный адрес картинки -->
 <meta property="og:type" content="website">
@@ -19,7 +19,7 @@
 <meta property="og:image:height" content="630">
 <meta property="og:locale" content="ru_RU">
 <meta name="twitter:card" content="summary_large_image">
-
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600&family=Oranienbaum&family=PT+Serif&display=swap" rel="stylesheet">
 <style>
   :root{--deep:#08152b;--panel:#102344;--text:#eef1f6;--muted:#9fb0cb;--sun:#f0b45a;--line:rgba(159,176,203,.22);--display:"Oranienbaum",Georgia,serif}
   html[lang=kk]{--display:"PT Serif",Georgia,serif} /* в Oranienbaum нет казахских букв */
@@ -43,7 +43,8 @@
   .lang button{border:0;background:none;color:var(--muted);font:600 12px/1 "IBM Plex Sans",system-ui,sans-serif;letter-spacing:.06em;padding:6px 10px;border-radius:999px;cursor:pointer}
   .lang button:hover{color:var(--text)}
   .lang button[aria-pressed=true]{background:var(--sun);color:#1c1405}
-  #home{position:relative;z-index:1;margin:auto;display:grid;pointer-events:none;transition:opacity .3s}
+  #home{position:relative;z-index:1;width:min(1280px,100% - 40px);margin:0 auto;height:calc(100svh - 90px);min-height:520px;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:24px;pointer-events:none;transition:opacity .3s}
+  .intro{align-self:center;pointer-events:auto}
   #stage{position:relative}
   #pkeys{position:absolute;left:0;top:0;width:0;height:0}  /* вне сетки #home: не занимает ячейку */
   #pkeys button{position:fixed;left:0;top:0;transform:translate(-50%,-50%);border-radius:50%;border:0;background:transparent;pointer-events:none;opacity:0}
@@ -583,6 +584,7 @@
 
   header{transition:opacity .3s}
   body.preview header{opacity:0;pointer-events:none}
+  body.preview .intro{pointer-events:none}
   #focus{position:fixed;inset:0;z-index:3;pointer-events:none;visibility:hidden;opacity:0;text-align:center;
     transition:opacity .3s,visibility 0s .3s;
     background:linear-gradient(to bottom,rgba(8,21,43,.4),transparent 30%,transparent 52%,rgba(8,21,43,.82))}
@@ -617,7 +619,9 @@
     .chat{height:78svh}
   }
   @media(max-width:880px){
-    .lead{font-size:16px;margin-bottom:16px}
+    #home{grid-template-columns:1fr;grid-template-rows:auto minmax(320px,1fr);height:auto;min-height:calc(100svh - 130px)}
+    .intro{padding-top:24px}.lead{font-size:16px;margin-bottom:16px}
+    #home{padding-bottom:64px}   /* место под кнопкой музыки внизу справа — не перекрывает планеты и подписи */
     .head canvas{width:90px;height:90px}
     .dash{grid-template-columns:minmax(0,1fr)}
   }
@@ -654,13 +658,15 @@
   }
   /* невысокий телефон (например, 375×667): плотнее текст, чтобы вся система помещалась на первом экране */
   @media(max-width:880px) and (max-height:760px) and (orientation:portrait){
-px}
+    #home{grid-template-rows:auto minmax(250px,1fr);gap:12px;padding-bottom:58px}
+    .intro{padding-top:14px}
     h1{font-size:clamp(28px,8vw,36px);margin-bottom:10px}
     .lead{font-size:14.5px;line-height:1.5;margin-bottom:14px}
-{padding:10px 20px}
+    .intro .btn{padding:10px 20px}
   }
   @media(max-height:520px) and (orientation:landscape){
-{padding:16px 0}
+    #home{min-height:auto;height:auto;grid-template-columns:minmax(0,5fr) minmax(0,6fr);grid-template-rows:none}
+    #home .intro{padding:16px 0}
     h1{font-size:clamp(26px,4vw,40px);margin-bottom:10px}
     .lead{font-size:14px;margin-bottom:12px}
     #stage{min-height:300px}
@@ -698,7 +704,6 @@ px}
   @media(prefers-reduced-motion:reduce){.chart .slice,.chart .ctr{transition:none}}
   @media(prefers-reduced-motion:reduce){.reveal,.gx,.gy,.pop,.page{animation:none}.msgs{scroll-behavior:auto}}
 </style>
-<link rel="stylesheet" href="orbit.css">
 <script>
 // пришли со страницы 404 через чёрную дыру — первый кадр должен быть тёмным, без вспышки
 try{ const t=+sessionStorage.getItem('bh-emerge'); if(t&&Date.now()-t<20000) document.documentElement.classList.add('emerge'); sessionStorage.removeItem('bh-emerge') }catch(e){}
@@ -713,7 +718,6 @@ try{ const t=+sessionStorage.getItem('bh-emerge'); if(t&&Date.now()-t<20000) doc
   <a class="logo" href="#home" data-i18n="brand"></a>
   <div class="hright">
     <nav>
-      <a href="#home" data-i18n="mainLink"></a>
       <a href="#analysis" data-i18n="pl.analysis"></a><a href="#ai" data-i18n="pl.ai"></a><a href="#media" data-i18n="pl.media"></a><a href="#gallery" data-i18n="pl.gallery"></a><a href="#about" data-i18n="pl.about"></a><a href="#contacts" data-i18n="pl.contacts"></a><a href="404.html" class="lost" data-i18n="nav.lost"></a>
     </nav>
     <button class="menu" id="menuBtn" type="button" aria-expanded="false" data-i18n-aria="menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
@@ -724,17 +728,14 @@ try{ const t=+sessionStorage.getItem('bh-emerge'); if(t&&Date.now()-t<20000) doc
 </header>
 
 <main id="home">
-  <h1 class="orbitHint" data-i18n="orbitHint"></h1>
+  <div class="intro">
+    <h1 data-i18n="home.h1"></h1>
+    <p class="lead" data-i18n="home.lead"></p>
+    <a class="btn" href="#analysis" data-i18n="home.cta"></a>
+  </div>
   <div id="pkeys" role="group" data-i18n-aria="canvas.aria"></div>
-  <div id="stage">
-    <button class="minibh" id="minibh" type="button" data-i18n-aria="bh.enter"><canvas aria-hidden="true"></canvas><span class="bhtip" data-i18n="bh.enter"></span></button>
-  </div>
-  <div class="heroActions">
-    <a class="btn" href="#analysis"><span data-i18n="home.cta"></span> <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 10h14m-6-6 6 6-6 6"/></svg></a>
-    <button class="btn ghost" type="button" id="watch"><span aria-hidden="true">▷</span> <span data-i18n="watch"></span></button>
-  </div>
+  <div id="stage"><button class="minibh" id="minibh" type="button" data-i18n-aria="bh.enter"><canvas aria-hidden="true"></canvas><span class="bhtip" data-i18n="bh.enter"></span></button></div>
 </main>
-<dialog id="film"><button data-i18n-aria="closeFilm">×</button><video controls playsinline preload="none" poster="video/poster.jpg" src="video/demo.mp4"></video></dialog>
 
 <div id="focus">
   <button class="fback" id="fback" type="button" data-i18n="focus.back"></button>
@@ -753,7 +754,7 @@ try{ const t=+sessionStorage.getItem('bh-emerge'); if(t&&Date.now()-t<20000) doc
   <a class="back" href="#home" data-i18n="back"></a>
   <div class="head"><div><h2 data-i18n="pl.analysis"></h2>
     <p class="fxrate loading" id="fxRate"><span class="fxpill"><span class="fx-ico" aria-hidden="true">$</span><span class="fx-lbl"></span><b>1 $ = … ₸</b></span><span class="fx-src"></span></p>
-    <details class="columns"><summary data-i18n="an.lead"></summary><code class="cols">Date, Product, Category, Region, Channel, Quantity, Unit price, Customer ID, Order ID [+ Unit cost]</code></details></div><a class="hplanet" href="#home" data-i18n-aria="hp.go" data-i18n-title="hp.go"><canvas></canvas></a></div>
+    <p class="lead"><span data-i18n="an.lead"></span><br><code class="cols">Date, Product, Category, Region, Channel, Quantity, Unit price, Customer ID, Order ID</code></p></div><a class="hplanet" href="#home" data-i18n-aria="hp.go" data-i18n-title="hp.go"><canvas></canvas></a></div>
   <div class="drop" id="drop">
     <div class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4M7.5 8.5 12 4l4.5 4.5"/><path d="M4 14v4.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V14"/></svg></div>
     <div><b data-i18n="drop.title"></b><small data-i18n="drop.sub"></small></div>
@@ -800,7 +801,7 @@ try{ const t=+sessionStorage.getItem('bh-emerge'); if(t&&Date.now()-t<20000) doc
     <label class="fl"><span data-i18n="f.channel"></span><select id="fChannel" data-dim="channel"></select></label>
     <label class="fl"><span data-i18n="f.category"></span><select id="fCategory" data-dim="category"></select></label>
     <label class="fl"><span data-i18n="f.cmp"></span><select id="fCmp"></select></label>
-    <div class="fact"><button class="btn ghost sm" id="excelBtn" type="button">Excel</button><button class="link" id="fReset" type="button" data-i18n="f.reset"></button><button class="btn ghost sm" id="pdfBtn" type="button" data-i18n="ex.pdf"></button></div>
+    <div class="fact"><button class="link" id="fReset" type="button" data-i18n="f.reset"></button><button class="btn ghost sm" id="pdfBtn" type="button" data-i18n="ex.pdf"></button></div>
   </div>
   <p class="ftip"><span id="fCount"></span><span data-i18n="f.tip"></span></p>
   <p class="fempty" data-i18n="f.empty"></p>
@@ -829,9 +830,8 @@ try{ const t=+sessionStorage.getItem('bh-emerge'); if(t&&Date.now()-t<20000) doc
     <span class="rk"><i class="r-good" aria-hidden="true">▲</i><span data-i18n="rate.good"></span></span>
     <span class="rk-n" data-i18n="rate.note"></span>
   </div>
-  <div class="card trendCard"><h3 id="tTrend"></h3><div id="cTrend"></div></div>
-  <div id="business"></div>
   <div class="dash">
+    <div class="card span2"><h3 id="tTrend"></h3><div id="cTrend"></div></div>
     <div class="card span2"><div class="card-h"><h3 data-i18n="ch.heat"></h3><div class="toggle" role="group" id="heatSeg"><button type="button" data-h="week" data-i18n="heat.week"></button><button type="button" data-h="rc" data-i18n="heat.rc"></button></div></div><div id="cHeat"></div></div>
     <div class="card"><h3 data-i18n="ch.category"></h3><div id="cCat"></div></div>
     <div class="card"><h3 data-i18n="ch.channel"></h3><div id="cChan"></div></div>
@@ -858,7 +858,6 @@ try{ const t=+sessionStorage.getItem('bh-emerge'); if(t&&Date.now()-t<20000) doc
 <section class="page" id="ai" hidden>
   <a class="back" href="#home" data-i18n="back"></a>
   <div class="head"><div><h2 data-i18n="pl.ai"></h2><p class="lead" data-i18n="ai.lead"></p></div><a class="hplanet" href="#home" data-i18n-aria="hp.go" data-i18n-title="hp.go"><canvas></canvas></a></div>
-  <div id="aiMode"></div>
   <div class="card chat">
     <div class="chat-top"><span id="dsInfo"></span><button class="link" id="clear" type="button" data-i18n="ai.clear"></button></div>
     <div class="msgs" id="msgs" role="log" aria-live="polite"></div>
@@ -962,7 +961,7 @@ try{ const t=+sessionStorage.getItem('bh-emerge'); if(t&&Date.now()-t<20000) doc
     <article class="card"><h3 data-i18n="ab.aud.h"></h3><ul class="dots"><li data-i18n="ab.aud.1"></li><li data-i18n="ab.aud.2"></li><li data-i18n="ab.aud.3"></li><li data-i18n="ab.aud.4"></li></ul></article>
     <article class="card"><h3 data-i18n="ab.feat.h"></h3><ul class="dots"><li data-i18n="ab.feat.1"></li><li data-i18n="ab.feat.2"></li><li data-i18n="ab.feat.3"></li><li data-i18n="ab.feat.4"></li><li data-i18n="ab.feat.5"></li><li data-i18n="ab.feat.6"></li><li data-i18n="ab.feat.7"></li></ul></article>
     <article class="card"><h3 data-i18n="ab.how.h"></h3><ol class="steps"><li data-i18n="ab.how.1"></li><li data-i18n="ab.how.2"></li><li data-i18n="ab.how.3"></li><li data-i18n="ab.how.5"></li></ol></article>
-    <article class="card"><h3 data-i18n="ab.tech.h"></h3><p data-i18n="ab.tech.p"></p><div class="tools"><span>Codex</span><span>Cloudflare Workers</span><span>DeepSeek API</span><span>Lovable</span><span>Claude Code</span><span>Nano Banana</span><span>GitHub Pages</span></div></article>
+    <article class="card"><h3 data-i18n="ab.tech.h"></h3><p data-i18n="ab.tech.p"></p><div class="tools"><span>Lovable</span><span>Claude Code</span><span>Nano Banana</span><span>GitHub Pages</span></div></article>
   </div>
   <h3 class="sub" data-i18n="ab.team.h"></h3>
   <div class="grid team">
@@ -1042,9 +1041,6 @@ try{ const t=+sessionStorage.getItem('bh-emerge'); if(t&&Date.now()-t<20000) doc
 </div>
 
 <script src="blackhole.js"></script>
-<script src="assets/fflate.js"></script>
-<script src="workbook.js"></script>
-<script src="business.js"></script>
 <script>
 const $ = id => document.getElementById(id);
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1054,13 +1050,9 @@ const store={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k
 // ЛОКАЛИЗАЦИЯ: [русский, казахский, английский]
 // =====================================================================
 const LANGS=['ru','kk','en'], LOC={ru:'ru-RU',kk:'kk-KZ',en:'en-US'};
-let lang=LANGS.includes(store.get('lang'))?store.get('lang'):'ru';
+let lang=(()=>{const s=store.get('lang'); if(LANGS.includes(s)) return s; const n=(navigator.language||'').slice(0,2); return n==='kk'?'kk':n==='en'?'en':'ru'})();
 const pluralRu=(n,a,b,c)=>{n=Math.abs(Math.round(n));const d=n%10,h=n%100;return d===1&&h!==11?a:d>=2&&d<=4&&(h<12||h>14)?b:c};
 const DICT={
-  mainLink:['Главная','Басты бет','Home'],
-  orbitHint:['Выберите планету, чтобы открыть раздел','Бөлімді ашу үшін планетаны таңдаңыз','Select a planet to explore a section'],
-  watch:['Смотреть демо','Демоны көру','Watch demo'],
-  closeFilm:['Закрыть','Жабу','Close'],
   'brand':['Орбита продаж','Сату орбитасы','Sales Orbit'],
   'pk.open':[p=>`${p.name} — приблизить планету`,p=>`${p.name} — планетаны жақындату`,p=>`${p.name} — zoom in to the planet`],
   'canvas.aria':['Планеты — разделы сайта','Планеталар — сайт бөлімдері','Planets — site sections'],
@@ -1073,10 +1065,12 @@ const DICT={
   'nav.lost':['Космос 404','Ғарыш 404','Lost in Space'],
   'pt.analysis':['Анализ данных','Деректерді талдау','Data analysis'],
   'pt.about':['О проекте','Жоба туралы','About the project'],
-  'pd.analysis':['Импорт продаж из CSV и Excel, автоматический пересчёт USD → KZT и интерактивные графики ключевых показателей.','CSV және Excel файлдарын жүктеу, USD → KZT автоматты айырбастау және негізгі көрсеткіштердің интерактивті графиктері.','Import CSV and Excel sales files, convert USD → KZT automatically and explore key metrics on interactive charts.'],
+  'pd.analysis':['Импорт CSV-файлов продаж, автоматический пересчёт USD → KZT и интерактивные графики ключевых показателей.','Сату CSV-файлдарын жүктеу, USD → KZT автоматты айырбастау және негізгі көрсеткіштердің интерактивті графиктері.','Import sales CSV files, convert USD → KZT automatically and explore key metrics on interactive charts.'],
   'pd.ai':['Чат-бот, который отвечает на вопросы о ваших данных текстом и графиками.','Деректеріңіз туралы сұрақтарға мәтінмен және графиктермен жауап беретін чат-бот.','A chatbot that answers questions about your data with text and charts.'],
   'pd.media':['Видеодемонстрация платформы и фоновая музыка сайта.','Платформаның бейнедемонстрациясы және сайттың фондық музыкасы.','A video demo of the platform and the site\'s background music.'],
   'pd.gallery':['Иллюстрации к проекту, созданные нейросетью, и промпты к ним.','Жобаға арналған нейрожелі жасаған суреттер және олардың промпттары.','AI-generated illustrations for the project, with their prompts.'],
+  'home.h1':['Все продажи вашего бизнеса на одной орбите','Бизнесіңіздің барлық сатылымы бір орбитада','All your business sales in one orbit'],
+  'home.lead':['Веб-платформа для анализа продаж и визуализации ключевых бизнес-показателей. Нажмите на планету, чтобы рассмотреть раздел ближе, или потяните её по орбите.','Сатылымды талдауға және негізгі бизнес-көрсеткіштерді визуализациялауға арналған веб-платформа. Бөлімді жақынырақ көру үшін планетаны басыңыз немесе оны орбитасымен сүйреңіз.','A web platform for sales analysis and visualizing key business metrics. Click a planet to take a closer look at a section, or drag it along its orbit.'],
   'home.cta':['Начать анализ','Талдауды бастау','Start analysis'],
   'bh.enter':['Войти в чёрную дыру','Қара құрдымға кіру','Enter the Black Hole'],
   'focus.back':['← Назад к орбитам','← Орбиталарға оралу','← Back to orbits'],
@@ -1234,7 +1228,7 @@ const DICT={
   'ai.placeholder':['Спросите о продажах…','Сатылым туралы сұраңыз…','Ask about your sales…'],
   'ai.send':['Отправить','Жіберу','Send'],
   'ai.clear':['Очистить чат','Чатты тазалау','Clear chat'],
-  'ai.note':["Локальный помощник использует весь набор. DeepSeek работает с текущей выборкой из раздела «Анализ».", "Жергілікті көмекші барлық деректі, DeepSeek «Талдау» бөліміндегі іріктеуді қолданады.", "Local answers use all rows. DeepSeek uses the current Analysis selection."],
+  'ai.note':['Ассистент работает прямо в браузере: он анализирует загруженные данные и никуда их не отправляет.','Көмекші тікелей браузерде жұмыс істейді: жүктелген деректерді талдайды және оларды ешқайда жібермейді.','The assistant runs right in your browser: it analyzes the loaded data and sends it nowhere.'],
   'aa.h':['Спросите AI-ассистента','AI-көмекшіден сұраңыз','Ask the AI assistant'],
   'aa.p':['Не нашли ответ на дашборде? Задайте вопрос своими словами — ассистент ответит текстом и графиком на своей странице.','Дашбордтан жауап таппадыңыз ба? Сұрағыңызды өз сөзіңізбен жазыңыз — көмекші өз бетінде мәтінмен және графикпен жауап береді.','Didn’t find the answer on the dashboard? Ask in your own words, and the assistant will reply with text and a chart on its page.'],
   'aa.go':['Спросить AI-ассистента','AI-көмекшіден сұрау','Ask the AI assistant'],
@@ -1312,7 +1306,7 @@ const DICT={
   'ab.how.2':["Claude Code (ИИ) — код перенесён сюда: логика, разбор файлов, графики, фильтры, ассистент, страница 404, исправление ошибок.","Claude Code (ЖИ) — код осында көшірілді: логика, файлдарды талдау, графиктер, сүзгілер, көмекші, 404 беті, қателерді түзету.","Claude Code (AI): the code was moved here for the logic, file parsing, charts, filters, assistant, 404 page and bug fixes."],
   'ab.how.3':["Nano Banana (нейросеть для изображений) — иллюстрации галереи (промпты указаны под каждой).","Nano Banana (суреттерге арналған нейрожелі) — галерея суреттері (промпттары әрқайсысының астында).","Nano Banana (an AI image generator): the gallery illustrations (each prompt is shown under its image)."],
   'ab.how.5':["Публикация — GitHub Pages.","Жариялау — GitHub Pages.","Publishing: GitHub Pages."],
-  'ab.tech.p':["Codex помог обновить дизайн и аналитику. JavaScript обрабатывает файлы в браузере, IndexedDB хранит данные, SVG строит графики, Canvas и WebGL рисуют космос. fflate упаковывает Excel. Cloudflare Worker связывает сайт с DeepSeek и Telegram.", "Codex дизайн мен талдауды жаңартуға көмектесті. JavaScript файлдарды өңдейді, IndexedDB деректерді сақтайды, SVG графиктерді, Canvas пен WebGL ғарышты салады. fflate Excel файлын жинайды. Cloudflare Worker DeepSeek пен Telegram қызметтерін қосады.", "Codex assisted with the redesign and analytics. JavaScript parses files locally, IndexedDB stores them, SVG renders charts, and Canvas and WebGL draw space. fflate packages Excel files. A Cloudflare Worker connects DeepSeek and Telegram."],
+  'ab.tech.p':["HTML, CSS, JavaScript, Canvas, SVG и WebGL — без сторонних библиотек. Курс валют — open.er-api.com.","HTML, CSS, JavaScript, Canvas, SVG және WebGL — бөгде кітапханаларсыз. Валюта бағамы — open.er-api.com.","HTML, CSS, JavaScript, Canvas, SVG and WebGL with no third-party libraries. Exchange rates: open.er-api.com."],
   'ab.team.h':["Команда и вклад","Команда және үлес","Team and contributions"],
   'tm.year':["Digital engineering, 1 курс","Digital engineering, 1 курс","Digital engineering, 1st year"],
   'tm.s.role':["Каркас сайта в Lovable, логика и функции сайта вместе с Claude Code: загрузка данных, графики, фильтры, AI-ассистент, тестирование и публикация.","Lovable-да сайт қаңқасы, Claude Code-пен бірге сайт логикасы мен функциялары: деректерді жүктеу, графиктер, сүзгілер, AI-көмекші, тестілеу және жариялау.","Built the site skeleton in Lovable, and the site logic and features with Claude Code: data upload, charts, filters, the AI assistant, testing and publishing."],
@@ -1350,7 +1344,7 @@ const DICT={
   'fb.retry':["Отправить ещё раз","Қайта жіберу","Send again"],
   'fb.note.tg':["Сообщение сразу уходит команде в Telegram, а копия остаётся в этом браузере — её можно изменить или удалить.","Хабарлама бірден командаға Telegram-ға жіберіледі, ал көшірмесі осы браузерде қалады — оны өзгертуге не жоюға болады.","Your message goes straight to the team on Telegram, and a copy stays in this browser, where you can edit or delete it."],
   'md.lead':["Мультимедиа проекта: промо-ролик платформы и фоновая музыка сайта с визуализатором.","Жобаның мультимедиасы: платформаның промо-ролигі және визуализаторы бар сайттың фондық музыкасы.","Project media: the platform promo video and the site’s background music with a visualiser."],
-  'md.v.p':["30 секунд о продажах за год, ключевых городах, прибыли и прогнозе на декабрь.", "Жылдық сатылым, негізгі қалалар, пайда мен желтоқсан болжамы туралы 30 секунд.", "Explore annual sales, leading cities, profit and the December forecast in 30 seconds."],
+  'md.v.p':["30 секунд о главном: загрузка данных, дашборд, фильтр в один клик и AI-ассистент. Ролик нарисован кодом, звуки синтезированы в браузере.","Басты мүмкіндіктер 30 секундта: деректерді жүктеу, дашборд, бір рет басып сүзу және AI-көмекші. Ролик кодпен салынған, дыбыстар браузерде синтезделген.","30 seconds on the essentials: data upload, the dashboard, one-click filtering and the AI assistant. Drawn in code, with sounds synthesised in the browser."],
   'pd.about':["Тема, цель, аудитория, как создавался сайт и вклад каждого участника.","Тақырып, мақсат, аудитория, сайттың қалай жасалғаны және әр қатысушының үлесі.","Topic, goal, audience, how the site was built and each member’s contribution."],
   'pd.contacts':["Контакты команды и форма обратной связи.","Команда байланыстары және кері байланыс формасы.","Team contacts and a feedback form."],
   'fb.count':[p=>`${p.n} / 1000`,p=>`${p.n} / 1000`,p=>`${p.n} / 1000`],
@@ -1427,64 +1421,218 @@ function makeFbm(s,oct,f0,stretch=1){ // stretch>1 — вытянутые по �
   return (u,v)=>{ let sum=0,amp=.5,norm=0; for(const l of ls){ sum+=sample(l,u,v)*amp; norm+=amp; amp*=.5 } return sum/norm };
 }
 
+// ---------- текстуры: цвет, рельеф (высота), блеск воды, облака ----------
+// тип: 0 газовый гигант, 1 планета с океанами и материками, 2 каменная с кратерами.
+// Генератор: отдаёт управление каждые несколько строк, чтобы детальные текстуры
+// строились в фоне и не замораживали страницу. W — степень двойки, H=W/2.
+function* texture(type,color,seed,W){
+  const H=W/2, n=W*H, col=new Uint8ClampedArray(n*3), base=rgb(color);
+  const T={col,type,W,H,height:null,spec:null,cloud:null,bump:0};
+  const put=(i,c)=>{ col[i*3]=c[0]; col[i*3+1]=c[1]; col[i*3+2]=c[2] };
+  const oct=W>=1024?7:5; // на черновой текстуре мелкие октавы не нужны
+
+  if(type===0){
+    const warp=makeFbm(seed+11,5,4), fine=makeFbm(seed+23,4,16), streak=makeFbm(seed+5,3,24,6);
+    const cream=mix(base,[255,244,224],.55), light=mix(base,[255,236,210],.25), brown=mix(base,[96,46,30],.35), dark=mix(base,[24,16,40],.62);
+    const spot=mix(base,[214,92,58],.45);
+    const ovals=Array.from({length:7},(_,i)=>[hash(i,9,seed),.3+hash(i,8,seed)*.4,.012+hash(i,7,seed)*.018]);
+    for(let y=0;y<H;y++){ const v=y/H, lat=Math.abs(v-.5)*2;
+      for(let x=0;x<W;x++){ const u=x/W, i=y*W+x;
+        const w=warp(u,v), v2=v+(w-.5)*.06+(fine(u,v)-.5)*.018;
+        const band=.5+.3*Math.sin(v2*Math.PI*17+seed)+.2*Math.sin(v2*Math.PI*6.3+seed*2);
+        const tone=band*.78+(streak(u,v2)-.5)*.5+(1-Math.min(1,lat*3))*.08;
+        let c=tone<.33?mix(dark,brown,tone/.33):tone<.6?mix(brown,light,(tone-.33)/.27):mix(light,cream,(tone-.6)/.4);
+        c=mix(c,dark,sstep(.72,1,lat)*.55);
+        // большое пятно-вихрь со спиральными кольцами
+        let du=Math.abs(u-.3); du=Math.min(du,1-du);
+        const d=Math.hypot(du/.075,(v-.64)/.042);
+        if(d<1.5){ const sw=Math.sin(d*13-Math.atan2(v-.64,du)*2+w*8)*.5+.5;
+          c=mix(c,d<1?mix(spot,cream,sw*.35+(1-d)*.25):mix(c,cream,sw*.4),(1.5-d)*1.4) }
+        for(const [ou,ov,orr] of ovals){ let e=Math.abs(u-ou); e=Math.min(e,1-e); const dd=Math.hypot(e/orr,(v-ov)/(orr*.55)); if(dd<1) c=mix(c,cream,(1-dd)*1.6) }
+        put(i,c);
+      }
+      if(y%4===3) yield;
+    }
+  }else if(type===1){
+    const Hn=makeFbm(seed,oct,4), Wn=makeFbm(seed+40,4,4), M=makeFbm(seed+60,4,4), R=makeFbm(seed+80,oct-2,16), C=makeFbm(seed+100,oct-1,4), CW=makeFbm(seed+120,4,8);
+    const height=new Float32Array(n), spec=new Uint8Array(n), cloud=new Uint8Array(n);
+    const shallow=mix([44,128,160],base,.25), deep=mix([8,26,64],base,.12), sand=[214,196,150];
+    const forest=mix([46,92,44],base,.35), grass=mix([104,140,70],base,.3), desert=mix([190,160,110],base,.2), rock=[112,98,86], snow=[242,246,252];
+    for(let y=0;y<H;y++){ const v=y/H, lat=Math.abs(v-.5)*2;
+      for(let x=0;x<W;x++){ const u=x/W, i=y*W+x;
+        const h=Hn(u+(Wn(u,v)-.5)*.1,v), sea=.52;
+        let c, hg=0;
+        if(h<sea){ const dep=(sea-h)/sea; c=mix(shallow,deep,sstep(0,.28,dep)); spec[i]=255 }
+        else{
+          const e=(h-sea)/(1-sea)*2.2, rid=1-Math.abs(2*R(u,v)-1), mnt=e*rid*rid, m=M(u,v);
+          c=mix(desert,mix(grass,forest,sstep(.45,.7,m)),sstep(.38,.55,m)*(1-sstep(.55,.9,lat)));
+          if(e<.04) c=mix(sand,c,e/.04);
+          c=mix(c,rock,sstep(.35,.85,e*.6+mnt));
+          c=mix(c,snow,sstep(.85,1.05,e*.5+mnt*.9+lat*.45));
+          hg=e*.5+mnt*1.2;
+        }
+        const ice=sstep(.8,.88,lat+(Hn(u*2,v)-.5)*.2);
+        c=mix(c,[232,240,250],ice); spec[i]*=1-ice; hg+=ice*.04;
+        height[i]=hg; put(i,c);
+        const cv=C(u+(CW(u,v)-.5)*.18,v)+Math.max(0,.12-Math.abs(lat-.55)*.4);
+        cloud[i]=sstep(.58,.84,cv)*215;
+      }
+      if(y%4===3) yield;
+    }
+    Object.assign(T,{height,spec,cloud,bump:3.2});
+  }else{
+    const Hn=makeFbm(seed,oct,4), MR=makeFbm(seed+30,3,2);
+    const height=new Float32Array(n), light=mix(base,[255,248,232],.5), dark=mix(base,[22,20,34],.6), mare=mix(dark,[46,44,52],.35);
+    for(let y=0;y<H;y++){ const v=y/H;
+      for(let x=0;x<W;x++){ const u=x/W, i=y*W+x;
+        const h=Hn(u,v), m=sstep(.5,.62,MR(u,v));
+        put(i,mix(mix(dark,light,(h-.22)*1.7),mare,m*.7));
+        height[i]=(h*(1-m*.7)+.4*m*.7)*.6;
+      }
+      if(y%8===7) yield;
+    }
+    // кратеры: чаша, вал, центральная горка и светлые выбросы у молодых
+    for(let k=0;k<90;k++){
+      const cu=hash(k,1,seed), lat0=(hash(k,2,seed)-.5)*2.4, r=.012+Math.pow(hash(k,3,seed),2.6)*.2;
+      const A=Math.min(.32,r*3.2), young=hash(k,4,seed)<.3, v0=.5+lat0/Math.PI;
+      const y0=Math.max(0,Math.floor((v0-1.7*r/Math.PI)*H)), y1=Math.min(H-1,Math.ceil((v0+1.7*r/Math.PI)*H));
+      for(let y=y0;y<=y1;y++){
+        const lat=(y/H-.5)*Math.PI, cl=Math.max(.15,Math.cos(lat)), span=Math.min(.5,1.7*r/(2*Math.PI*cl));
+        for(let x=Math.floor((cu-span)*W);x<=Math.ceil((cu+span)*W);x++){
+          const xx=((x%W)+W)%W, i=y*W+xx;
+          const dd=Math.hypot((x/W-cu)*2*Math.PI*cl,lat-lat0)/r; if(dd>1.7) continue;
+          let dh=0, tone=0;
+          if(dd<1){ dh=A*(dd*dd-1)*.8; tone=-.07; if(r>.09&&dd<.2) dh+=A*.45*(1-dd/.2) }
+          dh+=A*.45*Math.exp(-(((dd-1)/.13)**2)); tone+=.045*Math.exp(-(((dd-1)/.25)**2));
+          if(young&&dd>1&&dd<1.7) tone+=.16*(1.7-dd);
+          height[i]+=dh;
+          for(let c=0;c<3;c++) col[i*3+c]+= (tone>0?255-col[i*3+c]:col[i*3+c])*tone;
+        }
+      }
+      if(k%10===9) yield;
+    }
+    Object.assign(T,{height,bump:5});
+  }
+  return T;
+}
 const runSync=g=>{ let r; while(!(r=g.next()).done); return r.value };
 
 // ---------- пиксели диска: геометрия сферы считается один раз на размер ----------
 const DISCS={};
 function disc(S){
   if(DISCS[S]) return DISCS[S];
-  const A={idx:[],u1:[],v:[],ed:[],ld:[]};
+  const A={idx:[],nx:[],ny:[],nz:[],u1:[],v:[],ed:[],tx:[],tz:[],bx:[],by:[],bz:[],rim:[],ld:[]};
   for(let y=0;y<S;y++) for(let x=0;x<S;x++){
     const nx=(x+.5)/S*2-1, ny=(y+.5)/S*2-1, d=nx*nx+ny*ny;
     if(d>=1) continue;
-    const nz=Math.sqrt(1-d);
-    A.idx.push((y*S+x)*4);
+    const nz=Math.sqrt(1-d), rho=Math.max(.15,Math.hypot(nx,nz));
+    A.idx.push((y*S+x)*4); A.nx.push(nx); A.ny.push(ny); A.nz.push(nz);
     A.u1.push(Math.atan2(nx,nz)/(2*Math.PI)+1);                       // долгота, сдвинута в плюс
     A.v.push(Math.min(.9999,Math.asin(ny)/Math.PI+.5));                // широта 0..1
     A.ed.push(Math.min(1,(1-Math.sqrt(d))*S/2));                       // сглаживание края
-    A.ld.push(.55+.45*Math.sqrt(nz));
+    // касательные: вдоль долготы (T, с учётом сжатия к полюсам) и вдоль широты (B)
+    A.tx.push(nz/rho/rho); A.tz.push(-nx/rho/rho);
+    A.bx.push(-ny*nx/rho); A.by.push(rho); A.bz.push(-ny*nz/rho);
+    A.rim.push(Math.pow(1-nz,2.6)); A.ld.push(.55+.45*Math.sqrt(nz));
   }
   const D={n:A.idx.length};
   for(const k in A) D[k]=k==='idx'?Int32Array.from(A.idx):Float32Array.from(A[k]);
   return DISCS[S]=D;
 }
-// Полноразмерные изображения нужны только при приближении.
-// На орбитах рисуем уменьшенные копии, чтобы не масштабировать мегапиксели каждый кадр.
-function loadGlobe(name){
-  const image=new Image();
-  const globe={image,small:null};
-  image.onload=()=>{
-    const small=document.createElement('canvas');
-    small.width=name==='saturn'?480:224;
-    small.height=Math.round(small.width*image.height/image.width);
-    const context=small.getContext('2d');
-    context.imageSmoothingQuality='high';
-    context.drawImage(image,0,0,small.width,small.height);
-    globe.small=small;
-    if(current!=='home'&&byId(current)?.globe===globe) drawHead(current);
-    if(mode==='preview'&&focusP.globe===globe) draw();
-  };
-  image.src='assets/'+name+'.webp';
-  return globe;
+const SIZES=[64,128,256,384];
+
+// Тело планеты: сразу черновая текстура 256×128, детальная 1024×512 достраивается в фоне
+const texJobs=[];
+function makeBody(type,color,i){
+  const seed=i*13+3, body={tex:runSync(texture(type,color,seed,256)),slots:{},ver:0};
+  texJobs.push([body,texture(type,color,seed,1024)]);
+  return body;
+}
+function pumpTextures(){
+  const end=performance.now()+8;
+  while(texJobs.length&&performance.now()<end){
+    const [body,job]=texJobs[0], r=job.next();
+    if(r.done){ body.tex=r.value; body.ver++; texJobs.shift() }
+  }
+  if(texJobs.length) setTimeout(pumpTextures,0);
+  else if(current!=='home') drawHead(current); // перерисовать планету в шапке раздела
 }
 
-function planet(p,scale=1){
-  const {x,y,r,globe}=p;
-  const halo=ctx.createRadialGradient(x,y,r*.94,x,y,r*1.27);
-  halo.addColorStop(0,p.color+'3b');
-  halo.addColorStop(1,p.color+'00');
-  ctx.fillStyle=halo;
-  ctx.fillRect(x-r*1.27,y-r*1.27,r*2.54,r*2.54);
-  if(!globe.small){
-    ctx.fillStyle=p.color;
-    ctx.beginPath();
-    ctx.arc(x,y,r,0,Math.PI*2);
-    ctx.fill();
-    return;
+// рендер шара: рельеф (bump), мягкий терминатор, блики воды, облака с тенями, атмосфера
+function renderBody(p,lx,ly,need){
+  const S=SIZES.find(s=>s>=need*.9)||384, D=disc(S), B=p.body, T=B.tex;
+  let slot=B.slots[S];
+  if(!slot){ const canvas=document.createElement('canvas'); canvas.width=canvas.height=S; const g=canvas.getContext('2d'); slot=B.slots[S]={canvas,g,img:g.createImageData(S,S),key:''} }
+  const W=T.W, H=T.H, mask=W-1, col=T.col, hgt=T.height, spec=T.spec, cld=T.cloud, k=T.bump*W/1024;
+  const len=Math.hypot(lx,ly)||1, ax=lx/len*.82, ay=ly/len*.82, az=.57;
+  const shift=time*.025+p.n*.17, cshift=time*.032+p.n*.17;
+  const xs=Math.floor((shift%1)*W), cxs=Math.floor((cshift%1)*W), sxs=cxs-Math.round(ax*.006*W);
+  // ничего не изменилось с прошлого кадра (поворот меньше текселя, тот же свет) — берём готовое
+  const key=xs+'|'+cxs+'|'+ax.toFixed(2)+'|'+ay.toFixed(2)+'|'+B.ver;
+  if(slot.key===key) return slot.canvas;
+  slot.key=key;
+  const out=slot.img.data, air=rgb(p.color), atmo=T.type!==2, giant=T.type===0, amb=atmo?.07:.05;
+  let hx=ax, hy=ay, hz=az+1; const hl=Math.hypot(hx,hy,hz); hx/=hl; hy/=hl; hz/=hl;
+  const {nx:NX,ny:NY,nz:NZ,u1:U1,v:V,tx:TX,tz:TZ,bx:BX,by:BY,bz:BZ,rim:RIM,ld:LD,ed:ED,idx:IDX}=D;
+  for(let q=0;q<D.n;q++){
+    const nx=NX[q], ny=NY[q], nz=NZ[q], uw=(U1[q]*W)|0, ry=(V[q]*H)|0, row=ry*W;
+    const x=(uw+xs)&mask, t=row+x;
+    let ndl=nx*ax+ny*ay+nz*az;
+    if(hgt){ // нормаль, возмущённая рельефом
+      const gu=hgt[row+((x+1)&mask)]-hgt[row+((x-1)&mask)];
+      const gv=hgt[ry<H-1?t+W:t]-hgt[ry>0?t-W:t];
+      ndl-=k*(gu*(TX[q]*ax+TZ[q]*az)+gv*(BX[q]*ax+BY[q]*ay+BZ[q]*az));
+    }
+    let dif=atmo?(ndl+.06)/1.06:ndl; if(dif<0) dif=0;
+    let tg=1, tb=1;
+    if(atmo&&dif<.3){ const s=dif/.3; tg=.66+.34*s; tb=.46+.54*s } // красноватый закат у терминатора
+    const L=dif*1.12, t3=t*3;
+    let r=col[t3]*(amb+L), g=col[t3+1]*(amb+L*tg), b=col[t3+2]*(amb+L*tb);
+    let ca=0;
+    if(cld){
+      ca=cld[row+((uw+cxs)&mask)]/255;
+      const cs=cld[row+((uw+sxs)&mask)]/255*.55*(1-ca); // тень облака на поверхности
+      r*=1-cs; g*=1-cs; b*=1-cs;
+    }
+    if(spec&&spec[t]&&dif>0){ let s=nx*hx+ny*hy+nz*hz; if(s>0){ s*=s; s*=s; s*=s; s*=s; s*=s; s*=s; s*=spec[t]*.75*(1-ca); r+=s; g+=s; b+=s*.92 } }
+    if(ca){ const cl=242*(amb*.6+L); r+=(cl-r)*ca; g+=(cl*tg-g)*ca; b+=(cl*tb-b)*ca }
+    if(giant){ const ld=LD[q]; r*=ld; g*=ld; b*=ld }                    // потемнение к краю у гиганта
+    if(atmo){ const rim=RIM[q]*Math.min(1,dif*1.4+.04)*.95; r+=air[0]*rim; g+=air[1]*rim; b+=air[2]*rim }
+    const i=IDX[q]; out[i]=r; out[i+1]=g; out[i+2]=b; out[i+3]=255*ED[q];
   }
-  const texture=r*scale*DPR>100?globe.image:globe.small;
-  const width=r*p.extent*2, height=width*texture.height/texture.width;
-  ctx.drawImage(texture,x-width/2,y-height/2,width,height);
+  slot.g.putImageData(slot.img,0,0);
+  return slot.canvas;
+}
+
+// кольца: много тонких полос разной плотности и щель (как у Сатурна)
+const RINGS=Array.from({length:34},(_,i)=>{ const k=1.36+i*.019, gap=Math.abs(k-1.74)<.025;
+  return [k,gap?0:(.25+hash(i,3,7)*.6)*(k>1.9?.5:1)] });
+function ring(p,from,to){
+  ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(-.32);
+  const tint=mix(rgb('#e9d3b0'),rgb(p.color),.25).map(Math.round), w=p.r*.021;
+  ctx.strokeStyle=`rgb(${tint})`; ctx.lineWidth=w;
+  for(const [k,a] of RINGS){ if(!a) continue; ctx.globalAlpha=a; ctx.beginPath(); ctx.ellipse(0,0,p.r*k,p.r*k*.3,0,from,to); ctx.stroke() }
+  ctx.restore();
+}
+
+function planet(p,cx,cy,scale=1){
+  const halo=ctx.createRadialGradient(p.x,p.y,p.r*.95,p.x,p.y,p.r*1.3);
+  halo.addColorStop(0,p.color+(p.type===2?'26':'50')); halo.addColorStop(1,p.color+'00');
+  ctx.fillStyle=halo; ctx.beginPath(); ctx.arc(p.x,p.y,p.r*1.3,0,7); ctx.fill();
+
+  const a=time*.7+p.n*2, mx=p.x+Math.cos(a)*p.r*1.8, my=p.y+Math.sin(a)*p.r*.55;
+  const moon=()=>{ if(!p.moon) return; // спутник — шар с освещением со стороны Солнца
+    const rm=p.r*.16, l=Math.hypot(cx-mx,cy-my)||1, ox=(cx-mx)/l*rm*.5, oy=(cy-my)/l*rm*.5;
+    const g=ctx.createRadialGradient(mx+ox,my+oy,rm*.1,mx+ox*.4,my+oy*.4,rm*1.05);
+    g.addColorStop(0,'#e4e7ee'); g.addColorStop(.55,'#9aa2b2'); g.addColorStop(1,'#2a3040');
+    ctx.fillStyle=g; ctx.beginPath(); ctx.arc(mx,my,rm,0,7); ctx.fill(); };
+  const ringed=!!p.ring;
+
+  if(Math.sin(a)<0) moon();
+  if(ringed) ring(p,Math.PI,2*Math.PI);
+  ctx.drawImage(renderBody(p,cx-p.x,cy-p.y,p.r*2*scale*DPR),p.x-p.r,p.y-p.r,p.r*2,p.r*2);
+  if(ringed) ring(p,0,Math.PI);
+  if(Math.sin(a)>=0) moon();
 }
 
 // ---------- Солнце: грануляция, пятна, потемнение к краю, корона ----------
@@ -1517,14 +1665,14 @@ function* sunTexture(W){
   return {I,W,H};
 }
 const SUN={tex:runSync(sunTexture(256)),ver:0,slots:{}};
-
+texJobs.push([SUN,sunTexture(1024)]);
 
 function bilin(I,mask,r0,r1,x,a,b){
   const x0=x&mask, x1=(x0+1)&mask, t0=I[r0+x0]+(I[r0+x1]-I[r0+x0])*a, t1=I[r1+x0]+(I[r1+x1]-I[r1+x0])*a;
   return t0+(t1-t0)*b;
 }
 function renderSun(need){
-  const S=need<=80?96:160, D=disc(S); // Солнце мягкое — 256 px хватает даже вблизи
+  const S=Math.min(256,SIZES.find(s=>s>=need*.9)||256), D=disc(S); // Солнце мягкое — 256 px хватает даже вблизи
   let slot=SUN.slots[S];
   if(!slot){ const canvas=document.createElement('canvas'); canvas.width=canvas.height=S; const g=canvas.getContext('2d'); slot=SUN.slots[S]={canvas,g,img:g.createImageData(S,S)} }
   const {I,W,H}=SUN.tex, mask=W-1, out=slot.img.data;
@@ -1571,15 +1719,14 @@ function sun(cx,cy,r,scale=1){
 }
 
 // ---------- орбита ----------
-const planets=[
-  {id:'gallery',nameMap:'moon',color:'#c9d2e5',size:23,angle:4.06},
-  {id:'contacts',nameMap:'mars',color:'#fb9061',size:28,angle:.36},
-  {id:'about',nameMap:'earth',color:'#61c8ff',size:37,angle:1.96},
-  {id:'media',nameMap:'neptune',color:'#769eff',size:39,angle:5.16},
-  {id:'analysis',nameMap:'saturn',color:'#efbe81',size:56,angle:3.03,ring:true},
-  {id:'ai',nameMap:'jupiter',color:'#ffbb8c',size:59,angle:1.02}
-].map(p=>({...p,globe:loadGlobe(p.nameMap),extent:p.ring?1250/510:1.025,
-  speed:.011,x:0,y:0,r:0}));
+const planets = [ // четыре малых у Солнца, затем два крупных; AI-ассистент — на краю
+  {id:'media',   color:'#6fb7c9',size:17,type:1,moon:1},
+  {id:'gallery', color:'#d9c27a',size:15,type:2},
+  {id:'about',   color:'#8fbf8a',size:16,type:1,moon:1},
+  {id:'contacts',color:'#c98aa6',size:13,type:2},
+  {id:'analysis',color:'#e8895c',size:33,type:0,ring:1},
+  {id:'ai',      color:'#9b8cf0',size:29,type:0,moon:1}
+].map((d,i)=>({...d,n:i,body:makeBody(d.type,d.color,i),angle:i*2.4+.5,speed:.09/(1+i*.4),x:0,y:0,r:0}));
 
 const ORDER=['analysis','ai','media','gallery','about','contacts'];
 function planetTexts(){
@@ -1593,7 +1740,7 @@ function planetTexts(){
 planetTexts();
 const byId=id=>planets.find(p=>p.id===id);
 
-const TILT=-.15;                      // наклон орбит (рад)
+const TILT=-.2;                      // наклон орбит (рад)
 const ORBIT=[0,.16,.33,.49,.74,1];   // положение орбит между min и max радиусом
 
 let ctx,W,H,cx,cy,time=0,hover=null,stageTop=0;
@@ -1601,22 +1748,11 @@ let ctx,W,H,cx,cy,time=0,hover=null,stageTop=0;
 const ORB={p:null};
 let mode='orbit',focusP=null,cam={a:ORB,b:ORB,t:1,dur:1,done:null};
 const smooth=t=>t*t*(3-2*t);
-let focusY=0, focusSpace=0;
-function sizePreview(){
-  const top=document.querySelector('.ftop').getBoundingClientRect().bottom;
-  const bottom=document.querySelector('.fbottom').getBoundingClientRect().top;
-  const arrowSpace=W<640&&H>540?54:0;
-  focusY=(top+bottom-arrowSpace)/2;
-  focusSpace=Math.max(60,bottom-top-arrowSpace);
-  $('focus').style.setProperty('--center',(arrowSpace?bottom-32:focusY)+'px');
-}
-function focusR(p){
-  const availableWidth=W-(W<640?32:200);
-  return Math.min(focusSpace*(p.ring?.40:.44),availableWidth/(p.ring?4.65:2.16));
-}
+const focusR=p=>Math.min(H*.36,W*.5/((p.ring||p.moon)?1.9:1.05));
+const FY=.52; // вертикальный центр приближенной планеты (доля высоты)
 
 function fit(canvas){
-  const d=Math.min(devicePixelRatio||1,1.5), w=canvas.clientWidth, h=canvas.clientHeight;
+  const d=Math.min(devicePixelRatio||1,2), w=canvas.clientWidth, h=canvas.clientHeight;
   canvas.width=w*d; canvas.height=h*d;
   const c=canvas.getContext('2d'); c.setTransform(d,0,0,d,0,0);
   return [c,w,h];
@@ -1656,19 +1792,14 @@ function layout(){
   // при прокрутке система сдвигается вместе со страницей (см. stageTop ниже)
   const b=$('stage').getBoundingClientRect(), top=b.top; stageTop=top;
   const w=b.width, h=Math.min(b.height,innerHeight);
-  cx=b.left+w/2; cy=top+h/2;
-  const k=Math.min(1,w/1050,h/540), cT=Math.cos(TILT), sT=Math.sin(TILT);
-  const maxR=w/2-52*k-16;
-  const sunR=Math.min(16+31*k,h*.10);
-  const minR=Math.min(maxR*.48,sunR+Math.min(85,w*.072));
-  const vertical=Math.max(64,h*.5-49*k-32);
-  const outerY=Math.sqrt(Math.max(40**2,vertical**2-(sT*maxR)**2))/cT;
-  const innerY=Math.min(outerY*.55,sunR+48);
+  cx=b.left+w/2; cy=top+Math.max(h,300)/2;
+  const k=Math.min(1,w/640), cT=Math.cos(TILT), sT=Math.sin(TILT), sq0=w<500?1:.78;
+  const maxR=(w/2-44*k-8)/Math.hypot(cT,sq0*sT);
+  const sunR=16+18*k, minR=Math.max(maxR*.2,sunR*1.5+10);
+  const avail=Math.max(h,300)/2-54;
+  const squash=Math.min(sq0,Math.sqrt(Math.max(.04,(avail/maxR)**2-sT*sT))/cT);
   planets.forEach((p,i)=>{
-    p.rx=minR+(maxR-minR)*ORBIT[i];
-    p.ry=innerY+(outerY-innerY)*ORBIT[i];
-    p.r=p.size*(.20+.80*k);
-    if(p.ring) p.r=Math.min(p.r,(W/2-p.rx-4)/2.25);
+    p.rx=minR+(maxR-minR)*ORBIT[i]; p.ry=p.rx*squash; p.r=p.size*(.35+.65*k);
   });
   planets.sunR=sunR;
   miniBH.layout(b,top);
@@ -1685,7 +1816,7 @@ function place(){
 function spec(sp,other){
   const p=sp.p||other.p;
   if(!sp.p) return {px:p.x,py:p.y,qx:p.x,qy:p.y,s:1};
-  return {px:p.x,py:p.y,qx:W/2,qy:focusY,s:(sp.big?Math.max(W,H)*.55:focusR(p))/p.r};
+  return {px:p.x,py:p.y,qx:W/2,qy:H*FY,s:(sp.big?Math.max(W,H)*.55:focusR(p))/p.r};
 }
 function camera(){
   const {a,b}=cam; if(!a.p&&!b.p) return null;
@@ -1713,7 +1844,7 @@ const miniBH=(()=>{
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   // запас холста вокруг кнопки (доля ширины / высоты с каждой стороны) — как в CSS .minibh canvas
   const MINIBH_PAD={rest:[.06,0],go:[.4,.08]};
-  let initialized=false;
+  bh=window.BH&&BH.create(cv,{mini:true}); ok=!!bh;
   const draw=now=>bh.draw({time:(now-t0)/1000,ppu:ppu0*(1+pull*pull*.6),pull,spin:1+hover*.8+pull*6,hover});
   function fit(state){ // размер буфера холста под кнопку с запасом; центр дыры остаётся в центре кнопки
     const [px,py]=MINIBH_PAD[state], W2=Math.round(bw0*(1+2*px)), H2=Math.round(bh0*(1+2*py));
@@ -1743,18 +1874,13 @@ const miniBH=(()=>{
   return {
     // ищем свободный угол сцены: вне всех орбит (с запасом на планеты и подписи) — от большего размера к меньшему
     layout(b,top){
-      if(!initialized){
-        initialized=true;
-        bh=window.BH&&BH.create(cv,{mini:true});
-        ok=!!bh;
-        if(!ok) btn.classList.add('simple-hole');
-      }
+      if(!ok){ btn.hidden=true; return }
       const cT=Math.cos(TILT), sT=Math.sin(TILT), ocx=cx-b.left, ocy=cy-top;
       const pad=Math.max(...planets.map(p=>p.r*(p.ring?2.1:1.25)))+8;
       const pts=[];
       planets.forEach(p=>{ for(let i=0;i<96;i++){ const a=i/96*Math.PI*2, ex=Math.cos(a)*p.rx, ey=Math.sin(a)*p.ry;
         pts.push([ocx+ex*cT-ey*sT, ocy+ex*sT+ey*cT]) } });
-      const sunR=planets.sunR*2.2, w=b.width, h=b.height;
+      const sunR=planets.sunR*2.2, w=b.width, h=Math.max(b.height,300);
       const free=(x,y,bw,bh)=>{
         if(x<0||y<0||x+bw>w||y+bh>h) return false;
         const rx=x+bw/2, ry=y+bh/2;
@@ -1767,7 +1893,12 @@ const miniBH=(()=>{
         const bh=Math.round(bw*.6), m=4;
         for(const [x,y,up] of [[w-bw-m,m,0],[m,m,0],[w-bw-m,h-bh-m-26,1],[m,h-bh-m-26,1]]) if(free(x,y,bw,bh)){ best={x,y,bw,bh,up}; break }
       }
-      if(!best&&w<600) best={x:w-76,y:0,bw:74,bh:44,up:false};
+      // узкий экран: орбиты занимают всю сцену — ставим дыру справа от кнопки «Начать анализ», над системой
+      if(!best){
+        const cta=document.querySelector('.intro .btn').getBoundingClientRect(), x0=cta.right-b.left+14, room=document.querySelector('.intro').getBoundingClientRect().right-cta.right-14;
+        if(room>=84&&cta.width){ const bw=Math.min(170,room), bh=Math.round(bw*.6);
+          best={x:x0+(room-bw)/2,y:cta.top+cta.height/2-b.top-bh/2,bw,bh,up:1} }
+      }
       placed=!!best;
       if(best){
         Object.assign(btn.style,{left:best.x+'px',top:best.y+'px',width:best.bw+'px',height:best.bh+'px'});
@@ -1826,7 +1957,7 @@ const hexA=a=>Math.round(Math.max(0,Math.min(1,a))*255).toString(16).padStart(2,
 function hoverGlow(p,q,e,behind){
   ctx.save(); ctx.globalCompositeOperation='lighter';
   if(behind){ // ореол цвета атмосферы вокруг планеты
-    const R=q.r*(p.ring?2.5:2.15), k=(p.nameMap==='moon'?.55:1)*(isFocusP(p)?.8:1), g=ctx.createRadialGradient(q.x,q.y,q.r*.8,q.x,q.y,R);
+    const R=q.r*(p.ring?2.5:2.15), k=(p.type===2?.55:1)*(isFocusP(p)?.8:1), g=ctx.createRadialGradient(q.x,q.y,q.r*.8,q.x,q.y,R);
     g.addColorStop(0,p.color+hexA(.42*e*k)); g.addColorStop(.35,p.color+hexA(.16*e*k)); g.addColorStop(1,p.color+'00');
     ctx.fillStyle=g; ctx.beginPath(); ctx.arc(q.x,q.y,R,0,7); ctx.fill();
   }else{ // подсветка края диска: планета ярче, атмосфера светится изнутри
@@ -1844,7 +1975,7 @@ function draw(){
   const c=camera(), k=c?c.s:1;
   ctx.save();
   if(c){ ctx.translate(c.qx,c.qy); ctx.scale(c.s,c.s); ctx.translate(-c.px,-c.py); }
-  const oa=mode==='preview'?0:Math.max(0,Math.min(1,(2.6-k)/1.6));
+  const oa=Math.max(0,Math.min(1,(2.6-k)/1.6));
   if(oa>0) planets.forEach(p=>{
     ctx.globalAlpha=oa; ctx.strokeStyle=p===hover?p.color:'rgba(159,176,203,.22)'; ctx.lineWidth=1/k;
     ctx.beginPath(); ctx.ellipse(cx,cy,p.rx,p.ry,TILT,0,7); ctx.stroke();
@@ -1858,22 +1989,19 @@ function draw(){
   const draw1=p=>{
     const q=lifted(p), e=hoverE(p);
     if(!vis(c,q.x,q.y,q.r*2.6)) return;
-    if(c&&p!==top&&mode==='preview') return;
     if(e>.002) hoverGlow(p,q,e,true);
-    planet(q,k);
+    planet(q,cx,cy,k);
     if(e>.002) hoverGlow(p,q,e,false);
   };
   order.filter(far).forEach(draw1);
-  if(mode!=='preview'&&vis(c,cx,cy,planets.sunR*2.6)) sun(cx,cy,planets.sunR,k);
+  if(vis(c,cx,cy,planets.sunR*2.6)) sun(cx,cy,planets.sunR,k);
   order.filter(p=>!far(p)).forEach(draw1);
   if(!c) planets.forEach(p=>{ // подписи поверх всех планет
     ctx.lineWidth=4; ctx.strokeStyle='rgba(8,21,43,.85)'; ctx.lineJoin='round';
-    ctx.font=(p===hover?'700 ':'600 ')+(W<600?'12px':'15px')+' Manrope,sans-serif'; ctx.textAlign='center';
-    ctx.fillStyle=p===hover?'#6edeff':'#eef1f6';
+    ctx.font=(p===hover?'600 15px':'500 14px')+' "IBM Plex Sans",sans-serif'; ctx.textAlign='center';
+    ctx.fillStyle=p===hover?'#f0b45a':'#eef1f6';
     const half=ctx.measureText(p.name).width/2;   // подпись не сдвигается при наведении — не наезжает на соседние
-    const tx=Math.max(half+4,Math.min(W-half-4,p.x));
-    const offset=p.r*(p.ring?1.33:1);
-    const ty=p.y<cy-p.r ? p.y-offset-9 : p.y+offset+18;
+    const tx=Math.max(half+4,Math.min(W-half-4,p.x)), ty=p.y+p.r+(p.ring?28:20);
     // планета спряталась за Солнцем — её подпись бледнеет, чтобы не висеть на диске звезды
     ctx.globalAlpha=far(p)&&Math.hypot(p.x-cx,p.y-cy)<planets.sunR+p.r*.6&&p!==hover?.35:1;
     ctx.strokeText(p.name,tx,ty); ctx.fillText(p.name,tx,ty);
@@ -1887,21 +2015,15 @@ function draw(){
 let current='home';
 function drawHead(id){ // крупная планета в шапке раздела
   const p=byId(id), [c,w]=fit($(id).querySelector('.head canvas'));
-  const old=ctx, r=w*(p.ring?.2:.32); ctx=c;
-  planet({...p,x:w/2,y:w/2,r});
+  const old=ctx, r=w*.26; ctx=c;
+  planet({...p,x:w/2,y:w/2,r},-w,0);
   ctx=old;
 }
 function show(id){
-  if(id!=='media') $('videoCard').querySelector('video').pause();
   current=id; if(id==='media'){ if(window.music) music.kickViz(); videoCheck() }
-  miniBH.sync();
   if(id==='analysis') fxCheck();
   ['home',...planets.map(p=>p.id)].forEach(s=>$(s).hidden=s!==id);
   $('system').hidden=id!=='home';
-  if(id==='home'){
-    if(!$('system').width||!$('system').height) resize();
-    scheduleOrbit();
-  }
   $('footer').hidden=id==='home'; // на орбите страница не прокручивается — подвал показываем в разделах
   document.querySelectorAll('nav a').forEach(a=>a.toggleAttribute('aria-current',a.hash==='#'+id));
   scrollTo(0,0);
@@ -1922,23 +2044,20 @@ function fill(p){
   $('fnum').textContent=L('focus.section')+' 0'+(i+1);
   $('ftitle').textContent=p.title; $('fdesc').textContent=p.desc;
   [...$('dots').children].forEach((d,j)=>d.classList.toggle('on',j===i));
-  sizePreview();
   $('fprev').setAttribute('aria-label',L('focus.prev',{t:byId(ORDER[(i+n-1)%n]).title}));
   $('fnext').setAttribute('aria-label',L('focus.next',{t:byId(ORDER[(i+1)%n]).title}));
 }
-function arrive(){ mode='preview'; F.classList.add('on') }
+function arrive(p){ mode='preview'; fill(p); F.classList.add('on') }
 
-function enterPreview(p){
-  fill(p); // орбита → приближенная планета
+function enterPreview(p){ // орбита → приближенная планета
   hover=null; mode='fly'; focusP=p; $('system').style.cursor='default';
   document.body.classList.add('preview'); $('home').style.opacity=0;
-  go(ORB,{p},1,arrive);
+  go(ORB,{p},1,()=>arrive(p));
 }
 function goTo(q){ // приближенная планета → соседняя
   if(mode!=='preview'||q===focusP) return;
-  fill(q);
   const from=focusP; focusP=q; mode='fly'; focusHover=false; F.classList.remove('on');
-  go({p:from},{p:q},.95,arrive);
+  go({p:from},{p:q},.95,()=>arrive(q));
 }
 const step=d=>{ if(mode==='preview'){ const n=ORDER.length; goTo(byId(ORDER[(ORDER.indexOf(focusP.id)+d+n)%n])) } };
 function exitPreview(){ // приближенная планета → орбита
@@ -1967,7 +2086,7 @@ function show404(){
 }
 function hide404(){
   if(!lost) return; lost=false;
-  $('lost404')?.remove(); document.title=L('brand'); last=performance.now(); scheduleOrbit();
+  $('lost404')?.remove(); document.title=L('brand'); last=performance.now(); requestAnimationFrame(loop);
 }
 const validRoute=id=>id==='home'||!!byId(id);
 function route(){
@@ -1985,12 +2104,11 @@ function route(){
     F.classList.remove('on'); idle();
     $('home').style.opacity=1; show('home'); layout();
     if(zoom){ // нажали на планету в шапке раздела — камера отъезжает не до орбиты, а до этой планеты крупным планом
-      fill(from);
       mode='fly'; focusP=from; focusHover=false; $('system').style.cursor='default';
       document.body.classList.add('preview'); $('home').style.opacity=0;
-      go({p:from,big:true},{p:from},.9,arrive);
+      go({p:from,big:true},{p:from},.9,()=>arrive(from));
     }
-    else if(from){ fill(from); mode='fly'; go({p:from,big:true},ORB,1.1,()=>{ mode='orbit'; cam={a:ORB,b:ORB,t:1,dur:1,done:null} }) }
+    else if(from){ mode='fly'; go({p:from,big:true},ORB,1.1,()=>{ mode='orbit'; cam={a:ORB,b:ORB,t:1,dur:1,done:null} }) }
     draw();
   }
   zoomBack=null;
@@ -2003,25 +2121,8 @@ document.querySelectorAll('.hplanet').forEach(a=>a.addEventListener('click',e=>{
 
 let last=performance.now(), warpOn=false;
 var reroute=false; // переход, запрошенный во время полёта камеры
-let orbitFrame=0;
-function scheduleOrbit(){
-  if(!orbitFrame&&current==='home'&&!lost) orbitFrame=requestAnimationFrame(loop);
-}
 function loop(now){
-  orbitFrame=0;
-  if(lost) return;
-  if(current!=='home') return;
-  // В крупном плане поверхность статична. После наведения перерисовываем
-  // только переход, чтобы процессор не масштабировал большое изображение зря.
-  if(mode==='preview'&&focusP.h===(focusHover?1:0)&&!warpOn){
-    scheduleOrbit();
-    return;
-  }
-  if(now-last<32){
-    scheduleOrbit();
-    return;
-  }
-
+  if(lost) return;               // поверх открыта страница 404 — орбиты на паузе (продолжатся в hide404)
   const dt=Math.max(0,Math.min((now-last)/1000,.05)); last=now;
   if(current==='home'){
     if(!still){
@@ -2046,22 +2147,12 @@ function loop(now){
     if(warp>.001||warpOn){ renderStars(warp); warpOn=warp>.001 }
     if(current==='home') draw();
   }
-  scheduleOrbit();
+  requestAnimationFrame(loop);
 }
 
 const at=e=>planets.map(p=>{ const q=lifted(p); return [p,Math.hypot(q.x-e.clientX,q.y-e.clientY),q.r] })
   .filter(([p,d,r])=>d<r+14).sort((a,b)=>a[1]-b[1]).map(x=>x[0])[0]||null;
-function onFocused(e){
-  if(mode!=='preview') return false;
-  const radius=focusR(focusP)*(1+(focusP.ga??0)*hoverE(focusP));
-  const x=(e.clientX-W/2)/radius, y=(e.clientY-focusY)/radius;
-  if(Math.hypot(x,y)<=1) return true;
-  if(!focusP.ring) return false;
-  // Та же проекция, что у колец Сатурна: наклон на экране и сжатие по малой оси.
-  const u=x*Math.cos(.33)-y*Math.sin(.33);
-  const v=(x*Math.sin(.33)+y*Math.cos(.33))/Math.sin(.36);
-  return Math.hypot(u,v)<=2.31;
-}
+const onFocused=e=>mode==='preview'&&Math.hypot(e.clientX-W/2,e.clientY-H*FY)<=focusR(focusP)*(1+(focusP.ga??0)*hoverE(focusP));
 // ---------- планету можно взять и прокатить по её орбите ----------
 // Нажали на планету и повели — она едет по своему эллипсу за курсором (или пальцем), отпустили — катится по инерции.
 // Нажали и отпустили на месте — обычный клик: планета приближается.
@@ -2715,7 +2806,7 @@ function demoRows(li){
         const cat=pickW(r,DEMO.cats,c=>c.w*(c.n[2]==='Sports'&&month>=4&&month<=7?1.9:1)*(c.n[2]==='Electronics'&&ch[0][2]==='Marketplace'?1.7:1));
         const it=pickW(r,cat.items,x=>x[2]), base=it[1];
         const qty=base>100000?1:1+Math.floor(r()*r()*4), price=Math.round(base*(.92+r()*.16)/10)*10;
-        rows.push({unitCost:Math.round(base*(.52+(ord%19)/100)),t,product:it[0][li],category:cat.n[li],region:reg[0][li],channel:ch[0][li],qty,price,rev:qty*price,customer:cust,order:'ORD-'+ord});
+        rows.push({t,product:it[0][li],category:cat.n[li],region:reg[0][li],channel:ch[0][li],qty,price,rev:qty*price,customer:cust,order:'ORD-'+ord});
       }
     }
   }
@@ -2727,9 +2818,9 @@ const dsName=d=>d.demo?L('ds.demo'):d.name;
 // пример CSV в долларах — чтобы проверить автоматический пересчёт
 function downloadSample(){
   const q=s=>/[",;\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;
-  const lines=['Date,Product,Category,Region,Channel,Quantity,Unit price,Customer ID,Order ID,Unit cost'];
+  const lines=['Date,Product,Category,Region,Channel,Quantity,Unit price,Customer ID,Order ID'];
   for(const r of demoRows(2)){ const d=new Date(r.t);
-    lines.push([`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`,r.product,r.category,r.region,r.channel,r.qty,'$'+(r.price/515).toFixed(2),r.customer,r.order,(r.unitCost/515).toFixed(2)].map(v=>q(String(v))).join(',')) }
+    lines.push([`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`,r.product,r.category,r.region,r.channel,r.qty,'$'+(r.price/515).toFixed(2),r.customer,r.order].map(v=>q(String(v))).join(',')) }
   const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob(['﻿'+lines.join('\r\n')],{type:'text/csv'}));
   a.download='sales_sample_usd.csv'; document.body.append(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),1000);
 }
@@ -2789,7 +2880,6 @@ function parseTable(table){
     if(i<0) missing.push(col); else idx[col]=i;
   }
   if(missing.length) return {error:'err.missing',params:{cols:missing.join(', '),all:REQUIRED.join(', ')}};
-  const costIndex=head.indexOf('unit cost');
   const cells=table.slice(1).map(r=>r.map(c=>String(c??'').trim()));
   const toDate=dateParser(cells.map(c=>c[idx.Date]||''));
   let usd=/\$|usd/.test(head[idx['Unit price']])?1:0, kzt=0;
@@ -2806,8 +2896,7 @@ function parseTable(table){
     if(!(c[idx['Order ID']]||'').trim()) Q.noOrder.push(line);
     if(!(c[idx['Customer ID']]||'').trim()) Q.noCust.push(line);
     if(['Product','Category','Region','Channel'].some(k=>!(c[idx[k]]||'').trim())) Q.blank.push(line);
-    const cost=costIndex>=0 && c[costIndex] ? num(c[costIndex]) : NaN;
-    rows.push({unitCost:Number.isFinite(cost)&&cost>=0?cost:null,t,product:g('Product'),category:g('Category'),region:g('Region'),channel:g('Channel'),qty,price,rev:qty*price,
+    rows.push({t,product:g('Product'),category:g('Category'),region:g('Region'),channel:g('Channel'),qty,price,rev:qty*price,
       customer:g('Customer ID'),order:(c[idx['Order ID']]||'').trim()||'row-'+line});
   });
   Q.ok=rows.length;
@@ -2983,7 +3072,6 @@ function renderDashboard(){
   // данных ещё нет: показатели с прочерками, вместо графиков — заглушка с подсказкой
   A.classList.toggle('empty',!base);
   if(!base){
-    renderBusiness(null);
     renderQuality(); A.classList.remove('noresults'); $('fCount').textContent='';
     KPI_IDS.forEach(id=>{ cancelAnimationFrame($(id)._raf); $(id).textContent='—'; setDelta(id,0,0,N,null) });
     return;
@@ -2992,7 +3080,6 @@ function renderDashboard(){
   const r=rangeOf(base,FLT), d=fActive()?applyFilters(base,FLT,r):base;
   $('fCount').textContent=fActive()?L('f.count',{n:N(d.rows.length),total:N(base.rows.length)}):'';
   A.classList.toggle('noresults',!d.rows.length);
-  renderBusiness(d.rows.length?d:null);
   if(!d.rows.length) return;
   const s=stats(d), sr=seriesOf(d);
   kpiSet('kRev',s.rev,M); kpiSet('kOrd',s.orders,N); kpiSet('kAov',s.aov,M);
@@ -3215,7 +3302,7 @@ async function processFile(f,note){
     say([['an.rateLoading']]); rocket.stage('rate');
     fx={usd:true,...await getRate()};
     fxNow={rate:fx.rate,live:fx.live,date:fx.date}; renderFx();   // курс в начале страницы — тот же, что в пересчёте
-    res.rows.forEach(r=>{ r.price*=fx.rate; if(r.unitCost!=null) r.unitCost*=fx.rate; r.rev=r.qty*r.price });
+    res.rows.forEach(r=>{ r.price*=fx.rate; r.rev=r.qty*r.price });
   }
   rocket.stage('build'); await nextPaint();
   setDataset({name:f.name,rows:res.rows,skipped:res.skipped,fx,quality:res.quality},true);
@@ -3483,8 +3570,12 @@ const AH={
   forecast(d,T){
     const sr=seriesOf(d), pts=sr.pts, n=pts.length;
     if(n<3) return ps([T.fcShort]);
-    const {forecast:v,slope:b}=projectRevenue(pts);
-    const last=pts.at(-1).v;
+    const mx=(n-1)/2, my=pts.reduce((s,p)=>s+p.v,0)/n;
+    let num=0,den=0; pts.forEach((p,i)=>{ num+=(i-mx)*(p.v-my); den+=(i-mx)**2 });
+    // линейный тренд + поправка на уровень последних 3 периодов (средний остаток)
+    const b=num/den, fit=i=>my+b*(i-mx), k=Math.min(3,n);
+    const adj=pts.slice(-k).reduce((s,p,j)=>s+p.v-fit(n-k+j),0)/k;
+    const v=Math.max(0,fit(n)+adj), last=pts.at(-1).v;
     const lp=labelPts(sr,[{t:nextPeriod(pts.at(-1).t,sr.mode),v,f:true}]);
     return [...ps(T.forecast({n,day:sr.mode==='day',next:lp.at(-1).full,v,ch:last?(v-last)/last:0,slope:b})),
       chart(L('ch.forecast'),{kind:'area',points:lp,h:200})];
@@ -3637,19 +3728,6 @@ function askAI(input){
 $('aaForm').onsubmit=e=>{ e.preventDefault(); const q=$('aaQ'), text=q.value.trim(); q.value=''; askAI(text?{text}:null) };
 function msgEl(m){
   const el=document.createElement('div');
-  if(m.generated){
-    el.className='msg bot';
-    const avatar=document.createElement('div');
-    avatar.className='avatar';
-    avatar.setAttribute('aria-hidden','true');
-    el.append(avatar);
-    const reply=document.createElement('div');
-    reply.className='bubble';
-    reply.style.whiteSpace='pre-wrap';
-    reply.textContent=m.generated;
-    el.append(reply);
-    return [el,[]];
-  }
   if(m.role==='user'){ el.className='msg user'; el.textContent=m.chip?L('chip.'+m.chip):m.text; return [el,[]] }
   el.className='msg bot'; el.innerHTML='<div class="avatar" aria-hidden="true"></div>';
   const b=document.createElement('div'); b.className='bubble'; el.append(b);
@@ -3685,23 +3763,6 @@ function send(input){
   busy=true;
   const t=document.createElement('div'); t.className='msg bot'; t.innerHTML='<div class="avatar" aria-hidden="true"></div><div class="typing" aria-label="…"><i></i><i></i><i></i></div>';
   $('msgs').append(t); scrollChat();
-  if(DS && useDeepSeek()){
-    const context=DS;
-    requestInsight(u).then(generated=>{
-      if(context!==DS||!msgs.includes(u)) return;
-      const reply={role:'bot',generated};
-      msgs.push(reply);
-      appendMsg(reply);
-    }).catch(()=>{
-      if(context===DS&&msgs.includes(u)){
-        const warning={role:'bot',generated:L('offlineAI')};
-        msgs.push(warning);
-        appendMsg(warning);
-        pushBot(text===L('requestAI')?'advice':r.intent,r.args);
-      }
-    }).finally(()=>{ t.remove(); busy=false });
-    return;
-  }
   setTimeout(()=>{ t.remove(); busy=false; pushBot(r.intent,r.args) },still?0:520);
 }
 $('composer').onsubmit=e=>{ e.preventDefault(); const q=$('q'); send({text:q.value}); q.value='' };
@@ -3937,7 +3998,7 @@ async function videoLoad(card){
 var music=(()=>{
   const a=new Audio(), FADE=still?0:450;
   a.src='audio/background-music.mp3'; a.loop=true; a.preload='metadata';
-  let vol=Math.max(0,Math.min(1,+(store.get('music.vol')??.5))), muted=store.get('music.mute')==='1', want=false;
+  let vol=Math.max(0,Math.min(1,+(store.get('music.vol')??.5))), muted=store.get('music.mute')==='1', want=store.get('music')==='on';
   let fadeRaf=0, actx=null, an=null, bins=null, vizRaf=0, seeking=false;
   const $$=s=>[...document.querySelectorAll(s)];
   const level=()=>muted?0:vol;
@@ -4015,9 +4076,12 @@ var music=(()=>{
   a.addEventListener('timeupdate',time); a.addEventListener('loadedmetadata',time);
   a.addEventListener('play',sync); a.addEventListener('pause',sync);
   a.addEventListener('error',()=>{ $('dock').hidden=true; $('musicCard').hidden=true });   // файла нет — интерфейс не показываем
-  document.querySelectorAll('video').forEach(video=>{
-    video.addEventListener('play',()=>{ if(want) pause() });
-  });
+  // в прошлый раз музыка играла — продолжаем с первого действия посетителя (автозапуск со звуком браузер не разрешит)
+  if(want){
+    const resume=e=>{ if(e.target.closest&&e.target.closest('.mplay')) return; off(); if(want&&a.paused) play() };
+    const off=()=>['pointerdown','keydown'].forEach(ev=>removeEventListener(ev,resume,true));
+    ['pointerdown','keydown'].forEach(ev=>addEventListener(ev,resume,true));
+  }
   sync();
   return {sync,kickViz,level:()=>an?(an.getByteFrequencyData(bins),bins.reduce((s,v)=>s+v,0)):-1};   // level — для автотестов
 })();
@@ -4044,7 +4108,7 @@ Object.assign(DICT,{
   'nv.player':['Открыть плеер →','Плеерді ашу →','Open the player →'],
   'nv.lost.go':['Шагнуть в чёрную дыру →','Қара құрдымға кіру →','Step into the black hole →'],
   'nv.home':['Главная (орбита)','Басты бет (орбита)','Home (the orbit)'],
-  'nv.home.d':['Выберите планету, затем нажмите «Перейти в раздел».','Планетаны таңдап, бөлімге өтіңіз.','Select a planet, then open its section.'],
+  'nv.home.d':['Каждая планета — раздел сайта; нажмите на планету, чтобы приблизить её.','Әр планета — сайттың бөлімі; жақындату үшін планетаны басыңыз.','Each planet is a section of the site; click one to zoom in.'],
   'nv.a.welcome':['Привет! Я навигатор сайта «[[brand]]». Спросите, что и где найти, — например, «где загрузить файл?» или «как связаться с командой?», — и я покажу нужное место.','Сәлем! Мен «[[brand]]» сайтының навигаторымын. Не іздеп жүргеніңізді жазыңыз — мысалы, «файлды қайда жүктеймін?» немесе «командамен қалай байланысамын?», — керекті жерді көрсетемін.','Hi! I’m the [[brand]] navigator. Ask me where to find anything — for example, “where do I upload a file?” or “how do I contact the team?” — and I’ll point it out.'],
   'nv.a.here':['Сейчас вы здесь: <b>{s}</b>.','Қазір сіз мұндасыз: <b>{s}</b>.','You are here: <b>{s}</b>.'],
   'nv.a.where':['Вы сейчас в разделе <b>{s}</b>.','Сіз қазір <b>{s}</b> бөліміндесіз.','You’re in <b>{s}</b> right now.'],
@@ -4076,7 +4140,7 @@ Object.assign(DICT,{
   'nv.a.feedback.tg':['После отправки сообщение сразу приходит команде в Telegram.','Жіберілген хабарлама бірден командаға Telegram-ға келеді.','Once sent, it goes straight to the team on Telegram.'],
   'nv.a.lang':['Язык переключается в правом верхнем углу: KZ, RU, EN. Могу переключить сразу:','Тіл оң жақ жоғарғы бұрышта ауыстырылады: KZ, RU, EN. Қазір ауыстырып берейін:','Switch the language in the top-right corner: KZ, RU, EN. Or I can switch it for you:'],
   'nv.a.lang.done':['Готово — сайт теперь на русском.','Дайын — сайт енді қазақ тілінде.','Done — the site is now in English.'],
-  'nv.a.home':['Выберите планету, затем нажмите «Перейти в раздел».','Планетаны таңдап, бөлімге өтіңіз.','Select a planet, then open its section.'],
+  'nv.a.home':['Главная — это орбита: каждая планета — раздел сайта. Нажмите на планету, чтобы приблизить её, и на «[[focus.go]]», чтобы открыть. Вернуться можно через логотип или «[[back]]».','Басты бет — орбита: әр планета — сайттың бір бөлімі. Планетаны жақындату үшін оны басыңыз, ашу үшін «[[focus.go]]» батырмасын басыңыз. Логотип арқылы немесе «[[back]]» сілтемесімен қайтуға болады.','The home page is the orbit: each planet is a section. Click a planet to zoom in, then “[[focus.go]]” to open it. Come back via the logo or “[[back]]”.'],
   'nv.a.lost':['Есть секрет 🕳️ На главной, на краю орбиты, вращается маленькая чёрная дыра — она ведёт в «[[nav.lost]]». Туда же можно попасть из меню.','Бір құпия бар 🕳️ Басты беттегі орбитаның шетінде кішкентай қара құрдым жүр — ол «[[nav.lost]]» бетіне апарады. Оған мәзірден де өтуге болады.','There’s a secret 🕳️ On the home page, a tiny black hole drifts at the edge of the orbit; it leads to “[[nav.lost]]”. You can also get there from the menu.'],
   'nv.a.greet':['Привет! Чем помочь? Спросите, где что найти на сайте.','Сәлем! Немен көмектесейін? Сайттан не іздеп жүргеніңізді сұраңыз.','Hi! How can I help? Ask me where to find anything on the site.'],
   'nv.a.thanks':['Пожалуйста! Если что-то ещё понадобится — я здесь, справа внизу.','Оқасы жоқ! Тағы бірдеңе керек болса — мен осындамын, оң жақ төменде.','You’re welcome! If you need anything else, I’m right here in the corner.'],
@@ -4294,37 +4358,27 @@ const nv=(()=>{
 let chartTimer;
 function resize(){
   buildStars(); renderStars(0); [ctx,W,H]=fit($('system')); ctx.imageSmoothingQuality='high';
-  if(current==='home'){ sizePreview(); W=innerWidth; H=innerHeight; layout(); draw() }
+  if(current==='home'){ W=innerWidth; H=innerHeight; layout(); draw() }
   clearTimeout(chartTimer); chartTimer=setTimeout(()=>{ if(current!=='home') refreshCharts($(current),false) },150);
 }
 addEventListener('resize',resize);
-const film=$('film'), player=film.querySelector('video');
-$('watch').onclick=()=>{
-  film.showModal();
-  player.play().catch(()=>{});
-};
-film.querySelector('button').onclick=()=>film.close();
-film.onclose=()=>player.pause();
-initBusiness();
 addEventListener('hashchange',route);
 applyStatic();
-// Первый запуск показывает демонстрационный набор.
+// Без сохранённых данных аналитика пустая; демо-набор — только если посетитель уже выбирал его раньше.
 // Сохранённый файл (IndexedDB) подставляется ниже, когда база ответит.
-DS=store.get('ds.demo')==='0'?null:makeDemo(); renderDsInfo(); say([[DS?'an.hint.demo':'an.hint.empty']]);
+DS=store.get('ds.demo')==='1'?makeDemo():null; renderDsInfo(); say([[DS?'an.hint.demo':'an.hint.empty']]);
 renderChips(); pushBot('welcome',{});
 resize();
 renderDashboard();
-if(!location.hash) show('home');
-else addEventListener('load',()=>scrollTo(0,0),{once:true});
 if(location.hash){ const h=location.hash.slice(1);
   if(!validRoute(h)) show404(); // неизвестный раздел — 404 без смены адреса
   else show(h) }
-document.fonts.ready.then(()=>{layout(); sizePreview(); if(mode==='preview') draw()});
+document.fonts.ready.then(()=>{layout()});
 // главная длиннее окна (узкий экран): при прокрутке система едет вместе с текстом, а не стоит на месте
 addEventListener('scroll',()=>{ if(current!=='home'||$('home').hidden) return; const t=$('stage').getBoundingClientRect().top; if(t!==stageTop){ cy+=t-stageTop; stageTop=t; draw() } },{passive:true});
 // высота текста меняется (шрифты загрузились, сменился язык) — пересчитываем сцену
 if(window.ResizeObserver) new ResizeObserver(()=>{ if(current==='home'&&mode==='orbit') layout() }).observe($('stage'));
-scheduleOrbit();
+requestAnimationFrame(loop);
 // ---------- выход из чёрной дыры: главная проступает из темноты ----------
 // Темнота раскрывается «зрачком» от Солнца, звёзды сначала тянутся штрихами (как после прыжка),
 // тёплый отблеск Солнца гаснет, затем затемнение плавно уходит. Орбиты всё это время движутся.
@@ -4349,6 +4403,7 @@ function emerge(){
   })(T0);
 }
 if(document.documentElement.classList.contains('emerge')) requestAnimationFrame(()=>requestAnimationFrame(emerge));
+setTimeout(pumpTextures,300); // детальные текстуры планет — в фоне, после первой отрисовки
 // файл из прошлого сеанса: показываем его, если посетитель ещё ничего не выбрал в этом сеансе.
 // Пока база отвечает, заглушка «пусто» скрыта (класс dswait), чтобы она не мелькнула перед данными.
 const dsReady=()=>$('analysis').classList.remove('dswait');

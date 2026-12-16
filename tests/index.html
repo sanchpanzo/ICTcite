@@ -393,26 +393,6 @@ test('Навигатор','почты команды на страницах',()
 });
 
 // ---------------------------------------------------------------------
-// Управленческая аналитика
-test('Экономика','себестоимость строки и валовая прибыль',()=>{
-  const d=W.parseCSV(HEAD+',Unit cost\n2026-02-01,Phone,Tech,Almaty,Online,2,100,C1,O1,70');
-  const facts=W.businessStats(d);
-  eq(facts.expenses,140); eq(facts.profit,60);
-});
-test('Экономика','при неполных расходах прибыль неизвестна',()=>{
-  const d=W.parseCSV(HEAD+',Unit cost\n2026-02-01,Phone,Tech,Almaty,Online,2,100,C1,O1,70\n2026-02-02,Case,Acc,Almaty,Online,1,50,C2,O2,');
-  eq(W.businessStats(d).profit,null);
-});
-test('Экономика','покупатели сгруппированы по заказам, а не по строкам',()=>{
-  const d=W.parseCSV(HEAD+'\n2026-02-01,Phone,Tech,Almaty,Online,2,100,C1,O1\n2026-02-01,Case,Acc,Almaty,Online,1,50,C1,O1');
-  eq(W.businessStats(d).segments[0],{band:'1',customers:1,revenue:250});
-});
-test('Экономика','линейный прогноз и минимальное число периодов',()=>{
-  const points=[10,20,30,40].map(v=>({v}));
-  eq(W.projectRevenue(points).forecast,50);
-  eq(W.projectRevenue(points.slice(0,2)).forecast,null);
-});
-
 // Запуск
 // ---------------------------------------------------------------------
 async function run(){

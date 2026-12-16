@@ -8,6 +8,7 @@
 <title>404 — Орбита продаж</title>
 <meta name="theme-color" content="#02060f">
 <link rel="icon" id="fav" href="/favicon.svg" type="image/svg+xml">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600&family=Oranienbaum&family=PT+Serif&display=swap" rel="stylesheet">
 <style>
   :root{--deep:#08152b;--panel:#102344;--text:#eef1f6;--muted:#9fb0cb;--sun:#f0b45a;--line:rgba(159,176,203,.22);--display:"Oranienbaum",Georgia,serif}
   html[lang=kk]{--display:"PT Serif",Georgia,serif}
@@ -230,7 +231,7 @@ function start(){
 }
 layout(); start();
 rootReady.then(loadBH).then(okJs=>{
-  bh=okJs&&window.top===window.self?BH.create(canvas):null; ready=true; layout();
+  bh=okJs?BH.create(canvas):null; ready=true; layout();
   if(reduced.matches&&!pulling) render(t0+12000);
   requestAnimationFrame(()=>canvas.classList.add('ready'));
 });
