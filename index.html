@@ -583,8 +583,9 @@
   @media(max-width:700px){footer{width:calc(100% - 32px)}}
 
   header{transition:opacity .3s}
-  body.preview header{opacity:0;pointer-events:none}
-  body.preview .intro{pointer-events:none}
+  /* скрытые шапка и текст главной не остаются в порядке Tab: visibility выключается, когда они уже погасли */
+  body.preview header{opacity:0;pointer-events:none;visibility:hidden;transition:opacity .3s,visibility 0s .3s}
+  body.preview .intro{pointer-events:none;visibility:hidden;transition:visibility 0s .3s}
   #focus{position:fixed;inset:0;z-index:3;pointer-events:none;visibility:hidden;opacity:0;text-align:center;
     transition:opacity .3s,visibility 0s .3s;
     background:linear-gradient(to bottom,rgba(8,21,43,.4),transparent 30%,transparent 52%,rgba(8,21,43,.82))}
@@ -1757,6 +1758,7 @@ function fit(canvas){
   const c=canvas.getContext('2d'); c.setTransform(d,0,0,d,0,0);
   return [c,w,h];
 }
+function fitSystem(){ [ctx,W,H]=fit($('system')); ctx.imageSmoothingQuality='high'; W=innerWidth; H=innerHeight }
 let stars=[],sctx,sw,sh;
 function buildStars(){
   [sctx,sw,sh]=fit($('stars'));
@@ -1926,7 +1928,7 @@ var pkeys=(()=>{
     btns=planets.map(p=>{ const b=document.createElement('button'); b.type='button';
       b.addEventListener('focus',()=>{ if(mode==='orbit'){ hover=p; place1(b,p) } });
       b.addEventListener('blur',()=>{ if(hover===p) hover=null });
-      b.addEventListener('click',()=>{ if(mode!=='orbit') return; enterPreview(p); let n=0; const tryF=()=>{ const g=$('fgo'); g.focus({preventScroll:true}); if(document.activeElement!==g&&++n<20) setTimeout(tryF,60) }; tryF() });
+      b.addEventListener('click',()=>{ if(mode!=='orbit') return; fwant=$('fgo'); enterPreview(p) }); // долетели — фокус на «Открыть»
       return b });
     box.replaceChildren(...btns); labels();
   }
@@ -1934,6 +1936,7 @@ var pkeys=(()=>{
   function labels(){ btns.forEach((b,i)=>b.setAttribute('aria-label',L('pk.open',planets[i]))) }
   return {
     labels,
+    focus(p){ if(!btns.length) build(); const b=btns[planets.indexOf(p)]; if(b){ b.tabIndex=0; b.focus({preventScroll:true}) } },
     sync(){
       if(!btns.length) build();
       const on=current==='home'&&mode==='orbit';
@@ -2019,11 +2022,16 @@ function drawHead(id){ // крупная планета в шапке разде
   planet({...p,x:w/2,y:w/2,r},-w,0);
   ctx=old;
 }
+// ролик из «Медиа» не играет за кадром: раздел скрыт — кнопок управления не видно, а звук идёт
+// (в режиме «картинка в картинке» его видно — такой не трогаем)
+function pauseVideo(){ const v=$('videoCard')?.querySelector('video'); if(v&&!v.paused&&document.pictureInPictureElement!==v) v.pause() }
 function show(id){
+  if(current==='media'&&id!=='media') pauseVideo();
   current=id; if(id==='media'){ if(window.music) music.kickViz(); videoCheck() }
   if(id==='analysis') fxCheck();
   ['home',...planets.map(p=>p.id)].forEach(s=>$(s).hidden=s!==id);
   $('system').hidden=id!=='home';
+  if(id==='home') fitSystem(); // пока холст был скрыт, окно могло поменять размер
   $('footer').hidden=id==='home'; // на орбите страница не прокручивается — подвал показываем в разделах
   document.querySelectorAll('nav a').forEach(a=>a.toggleAttribute('aria-current',a.hash==='#'+id));
   scrollTo(0,0);
@@ -2047,23 +2055,44 @@ function fill(p){
   $('fprev').setAttribute('aria-label',L('focus.prev',{t:byId(ORDER[(i+n-1)%n]).title}));
   $('fnext').setAttribute('aria-label',L('focus.next',{t:byId(ORDER[(i+1)%n]).title}));
 }
-function arrive(p){ mode='preview'; fill(p); F.classList.add('on') }
-
-function enterPreview(p){ // орбита → приближенная планета
-  hover=null; mode='fly'; focusP=p; $('system').style.cursor='default';
-  document.body.classList.add('preview'); $('home').style.opacity=0;
-  go(ORB,{p},1,()=>arrive(p));
+// Последний ввод — клавиатура или указатель: от этого зависит, переводить ли фокус после перелёта камеры
+let kbd=false;
+addEventListener('keydown',e=>{ if(!(e.ctrlKey||e.metaKey||e.altKey)) kbd=true },true);
+addEventListener('pointerdown',()=>{ kbd=false },true);
+let fwant=null; // элемент предпросмотра, который получит фокус, когда камера долетит
+// фокус остался на том, что сейчас не видно: в шапке, на главной или в скрытом разделе
+const strayFocus=()=>{ const a=document.activeElement; return !a||a===document.body||!!a.closest('header,#home,.page') };
+function arrive(p){ mode='preview'; fill(p); F.classList.add('on');
+  // с клавиатуры (например, Enter на планете в шапке раздела) фокус переходит в предпросмотр, а не теряется на скрытой ссылке
+  const t=fwant||(kbd&&strayFocus()?$('fgo'):null); fwant=null;
+  if(t) t.focus({preventScroll:true});
 }
+
+// Приближенная планета хранится в записи истории (history.state.zoom): «Назад», «Вперёд»
+// и обновление страницы возвращают крупный план, а не общий вид орбиты (адрес у обоих — #home)
+const zoomOf=()=>{ try{ return byId(history.state&&history.state.zoom)||null }catch(e){ return null } };
+function keepZoom(p){
+  if((location.hash.slice(1)||'home')!=='home'||zoomOf()===(p||null)) return;
+  try{ history.replaceState(p?{zoom:p.id}:null,'') }catch(e){}
+}
+function flyIn(from,p,dur){ // перелёт камеры к приближенной планете
+  hover=null; mode='fly'; focusP=p; focusHover=false; $('system').style.cursor='default';
+  document.body.classList.add('preview'); $('home').style.opacity=0;
+  go(from,{p},dur,()=>arrive(p));
+}
+function enterPreview(p){ keepZoom(p); flyIn(ORB,p,1) } // орбита → приближенная планета
 function goTo(q){ // приближенная планета → соседняя
   if(mode!=='preview'||q===focusP) return;
-  const from=focusP; focusP=q; mode='fly'; focusHover=false; F.classList.remove('on');
+  if(F.contains(document.activeElement)) fwant=document.activeElement; // кнопка скроется на время перелёта — вернём фокус на неё
+  const from=focusP; focusP=q; mode='fly'; focusHover=false; F.classList.remove('on'); keepZoom(q);
   go({p:from},{p:q},.95,()=>arrive(q));
 }
 const step=d=>{ if(mode==='preview'){ const n=ORDER.length; goTo(byId(ORDER[(ORDER.indexOf(focusP.id)+d+n)%n])) } };
 function exitPreview(){ // приближенная планета → орбита
   if(mode!=='preview') return;
-  const p=focusP; mode='fly'; focusHover=false; F.classList.remove('on'); $('home').style.opacity=1;
-  go({p},ORB,1,()=>idle());
+  const p=focusP, back=kbd; mode='fly'; focusHover=false; F.classList.remove('on'); $('home').style.opacity=1; keepZoom(null);
+  // с клавиатуры фокус возвращается на эту планету (если не ушёл в видимое место, например в чат)
+  go({p},ORB,1,()=>{ idle(); if(back&&(strayFocus()||F.contains(document.activeElement))) pkeys.focus(p) });
 }
 function openPage(p){ // → страница раздела
   hover=null; F.classList.remove('on');
@@ -2079,7 +2108,7 @@ function openPage(p){ // → страница раздела
 // поэтому адрес в строке браузера остаётся тем, что ввёл посетитель.
 let lost=false;
 function show404(){
-  if(lost) return; lost=true;
+  if(lost) return; lost=true; pauseVideo();
   const f=document.createElement('iframe'); f.id='lost404'; f.src='404.html'; f.title='404'; f.setAttribute('allow','fullscreen');
   f.onload=()=>{ try{ document.title=f.contentDocument.title }catch(e){} f.focus() };
   document.body.append(f);
@@ -2091,27 +2120,26 @@ function hide404(){
 const validRoute=id=>id==='home'||!!byId(id);
 function route(){
   const id=location.hash.slice(1)||'home', p=byId(id);
-  if(!validRoute(id)){ zoomBack=null; show404(); return }
+  // нажали на планету в шапке раздела — новая запись истории #home запоминает, какую планету показать крупным планом
+  if(zoomBack&&id==='home') keepZoom(byId(zoomBack));
+  zoomBack=null;
+  if(!validRoute(id)){ show404(); return }
   hide404();
   // камера ещё летит — переход выполним, когда она долетит (иначе запрос терялся, и орбита оставалась «погасшей»)
   if(current==='home'&&mode==='fly'){ reroute=true; return }
   if(p){
     if(current!=='home') show(id);
     else openPage(p);
-  }else{ // возврат на орбиту
-    if(current==='home'&&mode==='preview') return;
-    const from=byId(current), zoom=from&&zoomBack===from.id;
+  }else{ // возврат на главную: к орбите или к планете крупным планом — как запомнила запись истории
+    const zp=zoomOf();
+    if(current==='home'&&mode==='preview'){ if(zp) goTo(zp); else exitPreview(); return } // главная уже на экране (закрыли 404)
+    const from=byId(current);
     F.classList.remove('on'); idle();
     $('home').style.opacity=1; show('home'); layout();
-    if(zoom){ // нажали на планету в шапке раздела — камера отъезжает не до орбиты, а до этой планеты крупным планом
-      mode='fly'; focusP=from; focusHover=false; $('system').style.cursor='default';
-      document.body.classList.add('preview'); $('home').style.opacity=0;
-      go({p:from,big:true},{p:from},.9,()=>arrive(from));
-    }
+    if(zp) flyIn(from?{p:from,big:true}:ORB,zp,from?.9:1); // из раздела камера отъезжает не до орбиты, а до планеты
     else if(from){ mode='fly'; go({p:from,big:true},ORB,1.1,()=>{ mode='orbit'; cam={a:ORB,b:ORB,t:1,dur:1,done:null} }) }
     draw();
   }
-  zoomBack=null;
 }
 // планета в шапке раздела ведёт на главную, к этой же планете крупным планом
 var zoomBack=null;
@@ -4357,8 +4385,9 @@ const nv=(()=>{
 // =====================================================================
 let chartTimer;
 function resize(){
-  buildStars(); renderStars(0); [ctx,W,H]=fit($('system')); ctx.imageSmoothingQuality='high';
-  if(current==='home'){ W=innerWidth; H=innerHeight; layout(); draw() }
+  buildStars(); renderStars(0);
+  // в разделах холст системы скрыт и измерился бы как 0 × 0 — его подгоняет show('home') при возврате
+  if(current==='home'){ fitSystem(); layout(); draw() }
   clearTimeout(chartTimer); chartTimer=setTimeout(()=>{ if(current!=='home') refreshCharts($(current),false) },150);
 }
 addEventListener('resize',resize);
@@ -4373,6 +4402,8 @@ renderDashboard();
 if(location.hash){ const h=location.hash.slice(1);
   if(!validRoute(h)) show404(); // неизвестный раздел — 404 без смены адреса
   else show(h) }
+// страницу обновили на крупном плане планеты — сразу показываем его, без перелёта от орбиты
+if(current==='home'&&!lost&&zoomOf()){ const zp=zoomOf(); flyIn({p:zp},zp,.001) }
 document.fonts.ready.then(()=>{layout()});
 // главная длиннее окна (узкий экран): при прокрутке система едет вместе с текстом, а не стоит на месте
 addEventListener('scroll',()=>{ if(current!=='home'||$('home').hidden) return; const t=$('stage').getBoundingClientRect().top; if(t!==stageTop){ cy+=t-stageTop; stageTop=t; draw() } },{passive:true});
