@@ -6,7 +6,7 @@
 <title>Орбита продаж</title>
 <meta name="description" content="Веб-платформа для анализа продаж и визуализации ключевых бизнес-показателей: загрузка CSV и Excel, интерактивный дашборд, AI-ассистент, три языка (KZ / RU / EN).">
 <meta name="theme-color" content="#08152b">
-<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <!-- превью ссылки в мессенджерах и соцсетях; после публикации можно заменить на полный адрес картинки -->
 <meta property="og:type" content="website">
@@ -19,7 +19,7 @@
 <meta property="og:image:height" content="630">
 <meta property="og:locale" content="ru_RU">
 <meta name="twitter:card" content="summary_large_image">
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600&family=Oranienbaum&family=PT+Serif&display=swap" rel="stylesheet">
+
 <style>
   :root{--deep:#08152b;--panel:#102344;--text:#eef1f6;--muted:#9fb0cb;--sun:#f0b45a;--line:rgba(159,176,203,.22);--display:"Oranienbaum",Georgia,serif}
   html[lang=kk]{--display:"PT Serif",Georgia,serif} /* в Oranienbaum нет казахских букв */
@@ -704,12 +704,13 @@
   @media(prefers-reduced-motion:reduce){.chart .slice,.chart .ctr{transition:none}}
   @media(prefers-reduced-motion:reduce){.reveal,.gx,.gy,.pop,.page{animation:none}.msgs{scroll-behavior:auto}}
 </style>
+<link rel="stylesheet" href="orbit.css">
 <script>
 // пришли со страницы 404 через чёрную дыру — первый кадр должен быть тёмным, без вспышки
 try{ const t=+sessionStorage.getItem('bh-emerge'); if(t&&Date.now()-t<20000) document.documentElement.classList.add('emerge'); sessionStorage.removeItem('bh-emerge') }catch(e){}
 </script>
 </head>
-<body>
+<body class="landing">
 <div id="emerge" aria-hidden="true"></div>
 <canvas id="stars" aria-hidden="true"></canvas>
 <canvas id="system" data-i18n-aria="canvas.aria"></canvas>
@@ -718,8 +719,10 @@ try{ const t=+sessionStorage.getItem('bh-emerge'); if(t&&Date.now()-t<20000) doc
   <a class="logo" href="#home" data-i18n="brand"></a>
   <div class="hright">
     <nav>
+      <a href="#home" data-i18n="mainLink"></a>
       <a href="#analysis" data-i18n="pl.analysis"></a><a href="#ai" data-i18n="pl.ai"></a><a href="#media" data-i18n="pl.media"></a><a href="#gallery" data-i18n="pl.gallery"></a><a href="#about" data-i18n="pl.about"></a><a href="#contacts" data-i18n="pl.contacts"></a><a href="404.html" class="lost" data-i18n="nav.lost"></a>
     </nav>
+    <button id="theme" type="button" data-i18n-aria="theme" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/></svg></button>
     <button class="menu" id="menuBtn" type="button" aria-expanded="false" data-i18n-aria="menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
     <div class="lang" role="group" aria-label="Language / Тіл / Язык">
       <button type="button" data-lang="kk" aria-label="Қазақша">KZ</button><button type="button" data-lang="ru" aria-label="Русский">RU</button><button type="button" data-lang="en" aria-label="English">EN</button>
@@ -729,13 +732,25 @@ try{ const t=+sessionStorage.getItem('bh-emerge'); if(t&&Date.now()-t<20000) doc
 
 <main id="home">
   <div class="intro">
-    <h1 data-i18n="home.h1"></h1>
+    <div class="eyebrow" data-i18n="eyebrow"></div>
+    <h1><span data-i18n="title1"></span> <span data-i18n="title2"></span></h1>
     <p class="lead" data-i18n="home.lead"></p>
-    <a class="btn" href="#analysis" data-i18n="home.cta"></a>
+    <div class="heroActions">
+      <a class="btn" href="#analysis"><span data-i18n="home.cta"></span> <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 10h14m-6-6 6 6-6 6"/></svg></a>
+      <button class="btn ghost" type="button" id="watch"><span aria-hidden="true">▷</span> <span data-i18n="watch"></span></button>
+    </div>
+    <button id="explore" type="button" data-i18n="explore"></button>
   </div>
   <div id="pkeys" role="group" data-i18n-aria="canvas.aria"></div>
-  <div id="stage"><button class="minibh" id="minibh" type="button" data-i18n-aria="bh.enter"><canvas aria-hidden="true"></canvas><span class="bhtip" data-i18n="bh.enter"></span></button></div>
+  <div id="stage">
+    <button id="earth" data-i18n-aria="explore">
+      <img src="assets/earth.webp" width="1400" height="1400" alt="" fetchpriority="high">
+      <span class="arc"><i></i></span><span class="arc outer"><i></i></span>
+      <span class="beacon"></span>
+    </button><button class="minibh" id="minibh" type="button" data-i18n-aria="bh.enter"><canvas aria-hidden="true"></canvas><span class="bhtip" data-i18n="bh.enter"></span></button></div>
+  <div id="ticker"></div>
 </main>
+<dialog id="film"><button data-i18n-aria="closeFilm">×</button><video controls playsinline preload="none" poster="video/poster.jpg" src="video/demo.mp4"></video></dialog>
 
 <div id="focus">
   <button class="fback" id="fback" type="button" data-i18n="focus.back"></button>
@@ -754,7 +769,7 @@ try{ const t=+sessionStorage.getItem('bh-emerge'); if(t&&Date.now()-t<20000) doc
   <a class="back" href="#home" data-i18n="back"></a>
   <div class="head"><div><h2 data-i18n="pl.analysis"></h2>
     <p class="fxrate loading" id="fxRate"><span class="fxpill"><span class="fx-ico" aria-hidden="true">$</span><span class="fx-lbl"></span><b>1 $ = … ₸</b></span><span class="fx-src"></span></p>
-    <p class="lead"><span data-i18n="an.lead"></span><br><code class="cols">Date, Product, Category, Region, Channel, Quantity, Unit price, Customer ID, Order ID</code></p></div><a class="hplanet" href="#home" data-i18n-aria="hp.go" data-i18n-title="hp.go"><canvas></canvas></a></div>
+    <details class="columns"><summary data-i18n="an.lead"></summary><code class="cols">Date, Product, Category, Region, Channel, Quantity, Unit price, Customer ID, Order ID [+ Unit cost]</code></details></div><a class="hplanet" href="#home" data-i18n-aria="hp.go" data-i18n-title="hp.go"><canvas></canvas></a></div>
   <div class="drop" id="drop">
     <div class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4M7.5 8.5 12 4l4.5 4.5"/><path d="M4 14v4.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V14"/></svg></div>
     <div><b data-i18n="drop.title"></b><small data-i18n="drop.sub"></small></div>
@@ -801,7 +816,7 @@ try{ const t=+sessionStorage.getItem('bh-emerge'); if(t&&Date.now()-t<20000) doc
     <label class="fl"><span data-i18n="f.channel"></span><select id="fChannel" data-dim="channel"></select></label>
     <label class="fl"><span data-i18n="f.category"></span><select id="fCategory" data-dim="category"></select></label>
     <label class="fl"><span data-i18n="f.cmp"></span><select id="fCmp"></select></label>
-    <div class="fact"><button class="link" id="fReset" type="button" data-i18n="f.reset"></button><button class="btn ghost sm" id="pdfBtn" type="button" data-i18n="ex.pdf"></button></div>
+    <div class="fact"><button class="btn ghost sm" id="excelBtn" type="button">Excel</button><button class="link" id="fReset" type="button" data-i18n="f.reset"></button><button class="btn ghost sm" id="pdfBtn" type="button" data-i18n="ex.pdf"></button></div>
   </div>
   <p class="ftip"><span id="fCount"></span><span data-i18n="f.tip"></span></p>
   <p class="fempty" data-i18n="f.empty"></p>
@@ -830,8 +845,9 @@ try{ const t=+sessionStorage.getItem('bh-emerge'); if(t&&Date.now()-t<20000) doc
     <span class="rk"><i class="r-good" aria-hidden="true">▲</i><span data-i18n="rate.good"></span></span>
     <span class="rk-n" data-i18n="rate.note"></span>
   </div>
+  <div class="card trendCard"><h3 id="tTrend"></h3><div id="cTrend"></div></div>
+  <div id="business"></div>
   <div class="dash">
-    <div class="card span2"><h3 id="tTrend"></h3><div id="cTrend"></div></div>
     <div class="card span2"><div class="card-h"><h3 data-i18n="ch.heat"></h3><div class="toggle" role="group" id="heatSeg"><button type="button" data-h="week" data-i18n="heat.week"></button><button type="button" data-h="rc" data-i18n="heat.rc"></button></div></div><div id="cHeat"></div></div>
     <div class="card"><h3 data-i18n="ch.category"></h3><div id="cCat"></div></div>
     <div class="card"><h3 data-i18n="ch.channel"></h3><div id="cChan"></div></div>
@@ -858,6 +874,7 @@ try{ const t=+sessionStorage.getItem('bh-emerge'); if(t&&Date.now()-t<20000) doc
 <section class="page" id="ai" hidden>
   <a class="back" href="#home" data-i18n="back"></a>
   <div class="head"><div><h2 data-i18n="pl.ai"></h2><p class="lead" data-i18n="ai.lead"></p></div><a class="hplanet" href="#home" data-i18n-aria="hp.go" data-i18n-title="hp.go"><canvas></canvas></a></div>
+  <div id="aiMode"></div>
   <div class="card chat">
     <div class="chat-top"><span id="dsInfo"></span><button class="link" id="clear" type="button" data-i18n="ai.clear"></button></div>
     <div class="msgs" id="msgs" role="log" aria-live="polite"></div>
@@ -961,7 +978,7 @@ try{ const t=+sessionStorage.getItem('bh-emerge'); if(t&&Date.now()-t<20000) doc
     <article class="card"><h3 data-i18n="ab.aud.h"></h3><ul class="dots"><li data-i18n="ab.aud.1"></li><li data-i18n="ab.aud.2"></li><li data-i18n="ab.aud.3"></li><li data-i18n="ab.aud.4"></li></ul></article>
     <article class="card"><h3 data-i18n="ab.feat.h"></h3><ul class="dots"><li data-i18n="ab.feat.1"></li><li data-i18n="ab.feat.2"></li><li data-i18n="ab.feat.3"></li><li data-i18n="ab.feat.4"></li><li data-i18n="ab.feat.5"></li><li data-i18n="ab.feat.6"></li><li data-i18n="ab.feat.7"></li></ul></article>
     <article class="card"><h3 data-i18n="ab.how.h"></h3><ol class="steps"><li data-i18n="ab.how.1"></li><li data-i18n="ab.how.2"></li><li data-i18n="ab.how.3"></li><li data-i18n="ab.how.5"></li></ol></article>
-    <article class="card"><h3 data-i18n="ab.tech.h"></h3><p data-i18n="ab.tech.p"></p><div class="tools"><span>Lovable</span><span>Claude Code</span><span>Nano Banana</span><span>GitHub Pages</span></div></article>
+    <article class="card"><h3 data-i18n="ab.tech.h"></h3><p data-i18n="ab.tech.p"></p><div class="tools"><span>Codex</span><span>Cloudflare Workers</span><span>DeepSeek API</span><span>Lovable</span><span>Claude Code</span><span>Nano Banana</span><span>GitHub Pages</span></div></article>
   </div>
   <h3 class="sub" data-i18n="ab.team.h"></h3>
   <div class="grid team">
@@ -1041,6 +1058,9 @@ try{ const t=+sessionStorage.getItem('bh-emerge'); if(t&&Date.now()-t<20000) doc
 </div>
 
 <script src="blackhole.js"></script>
+<script src="assets/fflate.js"></script>
+<script src="workbook.js"></script>
+<script src="business.js"></script>
 <script>
 const $ = id => document.getElementById(id);
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1050,9 +1070,18 @@ const store={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k
 // ЛОКАЛИЗАЦИЯ: [русский, казахский, английский]
 // =====================================================================
 const LANGS=['ru','kk','en'], LOC={ru:'ru-RU',kk:'kk-KZ',en:'en-US'};
-let lang=(()=>{const s=store.get('lang'); if(LANGS.includes(s)) return s; const n=(navigator.language||'').slice(0,2); return n==='kk'?'kk':n==='en'?'en':'ru'})();
+let lang=LANGS.includes(store.get('lang'))?store.get('lang'):'ru';
 const pluralRu=(n,a,b,c)=>{n=Math.abs(Math.round(n));const d=n%10,h=n%100;return d===1&&h!==11?a:d>=2&&d<=4&&(h<12||h>14)?b:c};
 const DICT={
+  mainLink:['Главная','Басты бет','Home'],
+  title1:['Орбита','Сату','Sales'],
+  title2:['продаж','орбитасы','Orbit'],
+  eyebrow:['Бизнес-аналитика с AI','AI бизнес-талдауы','AI business analytics'],
+  watch:['Смотреть демо','Демоны көру','Watch demo'],
+  theme:['Светлая тема','Жарық режим','Light theme'],
+  explore:['Исследовать орбиты','Орбиталарды зерттеу','Explore orbits'],
+  closeFilm:['Закрыть','Жабу','Close'],
+  demoLabel:['Демо-данные','Демо-деректер','Demo data'],
   'brand':['Орбита продаж','Сату орбитасы','Sales Orbit'],
   'pk.open':[p=>`${p.name} — приблизить планету`,p=>`${p.name} — планетаны жақындату`,p=>`${p.name} — zoom in to the planet`],
   'canvas.aria':['Планеты — разделы сайта','Планеталар — сайт бөлімдері','Planets — site sections'],
@@ -1070,7 +1099,7 @@ const DICT={
   'pd.media':['Видеодемонстрация платформы и фоновая музыка сайта.','Платформаның бейнедемонстрациясы және сайттың фондық музыкасы.','A video demo of the platform and the site\'s background music.'],
   'pd.gallery':['Иллюстрации к проекту, созданные нейросетью, и промпты к ним.','Жобаға арналған нейрожелі жасаған суреттер және олардың промпттары.','AI-generated illustrations for the project, with their prompts.'],
   'home.h1':['Все продажи вашего бизнеса на одной орбите','Бизнесіңіздің барлық сатылымы бір орбитада','All your business sales in one orbit'],
-  'home.lead':['Веб-платформа для анализа продаж и визуализации ключевых бизнес-показателей. Нажмите на планету, чтобы рассмотреть раздел ближе, или потяните её по орбите.','Сатылымды талдауға және негізгі бизнес-көрсеткіштерді визуализациялауға арналған веб-платформа. Бөлімді жақынырақ көру үшін планетаны басыңыз немесе оны орбитасымен сүйреңіз.','A web platform for sales analysis and visualizing key business metrics. Click a planet to take a closer look at a section, or drag it along its orbit.'],
+  'home.lead':['Анализируйте продажи, отслеживайте прибыль и прогнозируйте спрос вместе с AI-ассистентом.','Сатылымды талдаңыз, пайданы бақылаңыз және AI-көмекшімен сұранысты болжаңыз.','Analyze sales, track profit and forecast demand with your AI assistant.'],
   'home.cta':['Начать анализ','Талдауды бастау','Start analysis'],
   'bh.enter':['Войти в чёрную дыру','Қара құрдымға кіру','Enter the Black Hole'],
   'focus.back':['← Назад к орбитам','← Орбиталарға оралу','← Back to orbits'],
@@ -1228,7 +1257,7 @@ const DICT={
   'ai.placeholder':['Спросите о продажах…','Сатылым туралы сұраңыз…','Ask about your sales…'],
   'ai.send':['Отправить','Жіберу','Send'],
   'ai.clear':['Очистить чат','Чатты тазалау','Clear chat'],
-  'ai.note':['Ассистент работает прямо в браузере: он анализирует загруженные данные и никуда их не отправляет.','Көмекші тікелей браузерде жұмыс істейді: жүктелген деректерді талдайды және оларды ешқайда жібермейді.','The assistant runs right in your browser: it analyzes the loaded data and sends it nowhere.'],
+  'ai.note':["Локальный помощник использует весь набор. DeepSeek работает с текущей выборкой из раздела «Анализ».", "Жергілікті көмекші барлық деректі, DeepSeek «Талдау» бөліміндегі іріктеуді қолданады.", "Local answers use all rows. DeepSeek uses the current Analysis selection."],
   'aa.h':['Спросите AI-ассистента','AI-көмекшіден сұраңыз','Ask the AI assistant'],
   'aa.p':['Не нашли ответ на дашборде? Задайте вопрос своими словами — ассистент ответит текстом и графиком на своей странице.','Дашбордтан жауап таппадыңыз ба? Сұрағыңызды өз сөзіңізбен жазыңыз — көмекші өз бетінде мәтінмен және графикпен жауап береді.','Didn’t find the answer on the dashboard? Ask in your own words, and the assistant will reply with text and a chart on its page.'],
   'aa.go':['Спросить AI-ассистента','AI-көмекшіден сұрау','Ask the AI assistant'],
@@ -1306,7 +1335,7 @@ const DICT={
   'ab.how.2':["Claude Code (ИИ) — код перенесён сюда: логика, разбор файлов, графики, фильтры, ассистент, страница 404, исправление ошибок.","Claude Code (ЖИ) — код осында көшірілді: логика, файлдарды талдау, графиктер, сүзгілер, көмекші, 404 беті, қателерді түзету.","Claude Code (AI): the code was moved here for the logic, file parsing, charts, filters, assistant, 404 page and bug fixes."],
   'ab.how.3':["Nano Banana (нейросеть для изображений) — иллюстрации галереи (промпты указаны под каждой).","Nano Banana (суреттерге арналған нейрожелі) — галерея суреттері (промпттары әрқайсысының астында).","Nano Banana (an AI image generator): the gallery illustrations (each prompt is shown under its image)."],
   'ab.how.5':["Публикация — GitHub Pages.","Жариялау — GitHub Pages.","Publishing: GitHub Pages."],
-  'ab.tech.p':["HTML, CSS, JavaScript, Canvas, SVG и WebGL — без сторонних библиотек. Курс валют — open.er-api.com.","HTML, CSS, JavaScript, Canvas, SVG және WebGL — бөгде кітапханаларсыз. Валюта бағамы — open.er-api.com.","HTML, CSS, JavaScript, Canvas, SVG and WebGL with no third-party libraries. Exchange rates: open.er-api.com."],
+  'ab.tech.p':["Codex помог обновить дизайн и аналитику. JavaScript обрабатывает файлы в браузере, IndexedDB хранит данные, SVG строит графики, Canvas и WebGL рисуют космос. fflate упаковывает Excel. Cloudflare Worker связывает сайт с DeepSeek и Telegram.", "Codex дизайн мен талдауды жаңартуға көмектесті. JavaScript файлдарды өңдейді, IndexedDB деректерді сақтайды, SVG графиктерді, Canvas пен WebGL ғарышты салады. fflate Excel файлын жинайды. Cloudflare Worker DeepSeek пен Telegram қызметтерін қосады.", "Codex assisted with the redesign and analytics. JavaScript parses files locally, IndexedDB stores them, SVG renders charts, and Canvas and WebGL draw space. fflate packages Excel files. A Cloudflare Worker connects DeepSeek and Telegram."],
   'ab.team.h':["Команда и вклад","Команда және үлес","Team and contributions"],
   'tm.year':["Digital engineering, 1 курс","Digital engineering, 1 курс","Digital engineering, 1st year"],
   'tm.s.role':["Каркас сайта в Lovable, логика и функции сайта вместе с Claude Code: загрузка данных, графики, фильтры, AI-ассистент, тестирование и публикация.","Lovable-да сайт қаңқасы, Claude Code-пен бірге сайт логикасы мен функциялары: деректерді жүктеу, графиктер, сүзгілер, AI-көмекші, тестілеу және жариялау.","Built the site skeleton in Lovable, and the site logic and features with Claude Code: data upload, charts, filters, the AI assistant, testing and publishing."],
@@ -1344,7 +1373,7 @@ const DICT={
   'fb.retry':["Отправить ещё раз","Қайта жіберу","Send again"],
   'fb.note.tg':["Сообщение сразу уходит команде в Telegram, а копия остаётся в этом браузере — её можно изменить или удалить.","Хабарлама бірден командаға Telegram-ға жіберіледі, ал көшірмесі осы браузерде қалады — оны өзгертуге не жоюға болады.","Your message goes straight to the team on Telegram, and a copy stays in this browser, where you can edit or delete it."],
   'md.lead':["Мультимедиа проекта: промо-ролик платформы и фоновая музыка сайта с визуализатором.","Жобаның мультимедиасы: платформаның промо-ролигі және визуализаторы бар сайттың фондық музыкасы.","Project media: the platform promo video and the site’s background music with a visualiser."],
-  'md.v.p':["30 секунд о главном: загрузка данных, дашборд, фильтр в один клик и AI-ассистент. Ролик нарисован кодом, звуки синтезированы в браузере.","Басты мүмкіндіктер 30 секундта: деректерді жүктеу, дашборд, бір рет басып сүзу және AI-көмекші. Ролик кодпен салынған, дыбыстар браузерде синтезделген.","30 seconds on the essentials: data upload, the dashboard, one-click filtering and the AI assistant. Drawn in code, with sounds synthesised in the browser."],
+  'md.v.p':["30 секунд о продажах за год, ключевых городах, прибыли и прогнозе на декабрь.", "Жылдық сатылым, негізгі қалалар, пайда мен желтоқсан болжамы туралы 30 секунд.", "Explore annual sales, leading cities, profit and the December forecast in 30 seconds."],
   'pd.about':["Тема, цель, аудитория, как создавался сайт и вклад каждого участника.","Тақырып, мақсат, аудитория, сайттың қалай жасалғаны және әр қатысушының үлесі.","Topic, goal, audience, how the site was built and each member’s contribution."],
   'pd.contacts':["Контакты команды и форма обратной связи.","Команда байланыстары және кері байланыс формасы.","Team contacts and a feedback form."],
   'fb.count':[p=>`${p.n} / 1000`,p=>`${p.n} / 1000`,p=>`${p.n} / 1000`],
@@ -1752,7 +1781,7 @@ const focusR=p=>Math.min(H*.36,W*.5/((p.ring||p.moon)?1.9:1.05));
 const FY=.52; // вертикальный центр приближенной планеты (доля высоты)
 
 function fit(canvas){
-  const d=Math.min(devicePixelRatio||1,2), w=canvas.clientWidth, h=canvas.clientHeight;
+  const d=Math.min(devicePixelRatio||1,1.5), w=canvas.clientWidth, h=canvas.clientHeight;
   canvas.width=w*d; canvas.height=h*d;
   const c=canvas.getContext('2d'); c.setTransform(d,0,0,d,0,0);
   return [c,w,h];
@@ -1844,7 +1873,7 @@ const miniBH=(()=>{
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   // запас холста вокруг кнопки (доля ширины / высоты с каждой стороны) — как в CSS .minibh canvas
   const MINIBH_PAD={rest:[.06,0],go:[.4,.08]};
-  bh=window.BH&&BH.create(cv,{mini:true}); ok=!!bh;
+  let initialized=false;
   const draw=now=>bh.draw({time:(now-t0)/1000,ppu:ppu0*(1+pull*pull*.6),pull,spin:1+hover*.8+pull*6,hover});
   function fit(state){ // размер буфера холста под кнопку с запасом; центр дыры остаётся в центре кнопки
     const [px,py]=MINIBH_PAD[state], W2=Math.round(bw0*(1+2*px)), H2=Math.round(bh0*(1+2*py));
@@ -1874,7 +1903,13 @@ const miniBH=(()=>{
   return {
     // ищем свободный угол сцены: вне всех орбит (с запасом на планеты и подписи) — от большего размера к меньшему
     layout(b,top){
-      if(!ok){ btn.hidden=true; return }
+      if(!exploring){ this.sync(); return }
+      if(!initialized){
+        initialized=true;
+        bh=window.BH&&BH.create(cv,{mini:true});
+        ok=!!bh;
+        if(!ok) btn.classList.add('simple-hole');
+      }
       const cT=Math.cos(TILT), sT=Math.sin(TILT), ocx=cx-b.left, ocy=cy-top;
       const pad=Math.max(...planets.map(p=>p.r*(p.ring?2.1:1.25)))+8;
       const pts=[];
@@ -1912,7 +1947,7 @@ const miniBH=(()=>{
     },
     // видна только на главной в обычном режиме орбит (не во время перелёта к планете)
     sync(){
-      const v=placed&&current==='home'&&mode==='orbit'&&!$('home').hidden;
+      const v=exploring&&placed&&current==='home'&&mode==='orbit'&&!$('home').hidden;
       if(v!==visible){ visible=v; btn.classList.toggle('on',v); btn.tabIndex=v?0:-1; if(v) kick() }
     },
   };
@@ -1936,7 +1971,7 @@ var pkeys=(()=>{
     labels,
     sync(){
       if(!btns.length) build();
-      const on=current==='home'&&mode==='orbit';
+      const on=exploring&&current==='home'&&mode==='orbit';
       btns.forEach((b,i)=>{ b.tabIndex=on?0:-1; if(document.activeElement===b) place1(b,planets[i]) });
     },
   };
@@ -1970,6 +2005,7 @@ function hoverGlow(p,q,e,behind){
 }
 
 function draw(){
+  if(!exploring) return;
   ctx.clearRect(0,0,W,H);
   place();
   const c=camera(), k=c?c.s:1;
@@ -2020,11 +2056,16 @@ function drawHead(id){ // крупная планета в шапке разде
   ctx=old;
 }
 function show(id){
+  document.body.classList.toggle('landing',id==='home'&&!exploring);
+  if(id!=='media') $('videoCard').querySelector('video').pause();
   current=id; if(id==='media'){ if(window.music) music.kickViz(); videoCheck() }
+  miniBH.sync();
   if(id==='analysis') fxCheck();
   ['home',...planets.map(p=>p.id)].forEach(s=>$(s).hidden=s!==id);
   $('system').hidden=id!=='home';
-  $('footer').hidden=id==='home'; // на орбите страница не прокручивается — подвал показываем в разделах
+  if(id==='home'&&exploring){ resize(); scheduleOrbit() }
+  $('explore').textContent=L(exploring?'mainLink':'explore');
+  $('footer').hidden=id==='home'&&exploring; // на орбите страница не прокручивается — подвал показываем в разделах
   document.querySelectorAll('nav a').forEach(a=>a.toggleAttribute('aria-current',a.hash==='#'+id));
   scrollTo(0,0);
   hideTip();
@@ -2086,7 +2127,7 @@ function show404(){
 }
 function hide404(){
   if(!lost) return; lost=false;
-  $('lost404')?.remove(); document.title=L('brand'); last=performance.now(); requestAnimationFrame(loop);
+  $('lost404')?.remove(); document.title=L('brand'); last=performance.now(); scheduleOrbit();
 }
 const validRoute=id=>id==='home'||!!byId(id);
 function route(){
@@ -2096,11 +2137,13 @@ function route(){
   // камера ещё летит — переход выполним, когда она долетит (иначе запрос терялся, и орбита оставалась «погасшей»)
   if(current==='home'&&mode==='fly'){ reroute=true; return }
   if(p){
-    if(current!=='home') show(id);
+    if(current!=='home'||!exploring) show(id);
     else openPage(p);
   }else{ // возврат на орбиту
     if(current==='home'&&mode==='preview') return;
     const from=byId(current), zoom=from&&zoomBack===from.id;
+    exploring=!!zoom;
+    if(zoom) startTextures();
     F.classList.remove('on'); idle();
     $('home').style.opacity=1; show('home'); layout();
     if(zoom){ // нажали на планету в шапке раздела — камера отъезжает не до орбиты, а до этой планеты крупным планом
@@ -2108,7 +2151,7 @@ function route(){
       document.body.classList.add('preview'); $('home').style.opacity=0;
       go({p:from,big:true},{p:from},.9,()=>arrive(from));
     }
-    else if(from){ mode='fly'; go({p:from,big:true},ORB,1.1,()=>{ mode='orbit'; cam={a:ORB,b:ORB,t:1,dur:1,done:null} }) }
+    else if(from&&exploring){ mode='fly'; go({p:from,big:true},ORB,1.1,()=>{ mode='orbit'; cam={a:ORB,b:ORB,t:1,dur:1,done:null} }) }
     draw();
   }
   zoomBack=null;
@@ -2121,8 +2164,19 @@ document.querySelectorAll('.hplanet').forEach(a=>a.addEventListener('click',e=>{
 
 let last=performance.now(), warpOn=false;
 var reroute=false; // переход, запрошенный во время полёта камеры
+let orbitFrame=0;
+function scheduleOrbit(){
+  if(!orbitFrame&&current==='home'&&exploring&&!lost) orbitFrame=requestAnimationFrame(loop);
+}
 function loop(now){
-  if(lost) return;               // поверх открыта страница 404 — орбиты на паузе (продолжатся в hide404)
+  orbitFrame=0;
+  if(lost) return;
+  if(current!=='home'||!exploring) return;
+  if(now-last<32){
+    scheduleOrbit();
+    return;
+  }
+
   const dt=Math.max(0,Math.min((now-last)/1000,.05)); last=now;
   if(current==='home'){
     if(!still){
@@ -2147,7 +2201,7 @@ function loop(now){
     if(warp>.001||warpOn){ renderStars(warp); warpOn=warp>.001 }
     if(current==='home') draw();
   }
-  requestAnimationFrame(loop);
+  scheduleOrbit();
 }
 
 const at=e=>planets.map(p=>{ const q=lifted(p); return [p,Math.hypot(q.x-e.clientX,q.y-e.clientY),q.r] })
@@ -2806,7 +2860,7 @@ function demoRows(li){
         const cat=pickW(r,DEMO.cats,c=>c.w*(c.n[2]==='Sports'&&month>=4&&month<=7?1.9:1)*(c.n[2]==='Electronics'&&ch[0][2]==='Marketplace'?1.7:1));
         const it=pickW(r,cat.items,x=>x[2]), base=it[1];
         const qty=base>100000?1:1+Math.floor(r()*r()*4), price=Math.round(base*(.92+r()*.16)/10)*10;
-        rows.push({t,product:it[0][li],category:cat.n[li],region:reg[0][li],channel:ch[0][li],qty,price,rev:qty*price,customer:cust,order:'ORD-'+ord});
+        rows.push({unitCost:Math.round(base*(.52+(ord%19)/100)),t,product:it[0][li],category:cat.n[li],region:reg[0][li],channel:ch[0][li],qty,price,rev:qty*price,customer:cust,order:'ORD-'+ord});
       }
     }
   }
@@ -2818,9 +2872,9 @@ const dsName=d=>d.demo?L('ds.demo'):d.name;
 // пример CSV в долларах — чтобы проверить автоматический пересчёт
 function downloadSample(){
   const q=s=>/[",;\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;
-  const lines=['Date,Product,Category,Region,Channel,Quantity,Unit price,Customer ID,Order ID'];
+  const lines=['Date,Product,Category,Region,Channel,Quantity,Unit price,Customer ID,Order ID,Unit cost'];
   for(const r of demoRows(2)){ const d=new Date(r.t);
-    lines.push([`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`,r.product,r.category,r.region,r.channel,r.qty,'$'+(r.price/515).toFixed(2),r.customer,r.order].map(v=>q(String(v))).join(',')) }
+    lines.push([`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`,r.product,r.category,r.region,r.channel,r.qty,'$'+(r.price/515).toFixed(2),r.customer,r.order,(r.unitCost/515).toFixed(2)].map(v=>q(String(v))).join(',')) }
   const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob(['﻿'+lines.join('\r\n')],{type:'text/csv'}));
   a.download='sales_sample_usd.csv'; document.body.append(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),1000);
 }
@@ -2880,6 +2934,7 @@ function parseTable(table){
     if(i<0) missing.push(col); else idx[col]=i;
   }
   if(missing.length) return {error:'err.missing',params:{cols:missing.join(', '),all:REQUIRED.join(', ')}};
+  const costIndex=head.indexOf('unit cost');
   const cells=table.slice(1).map(r=>r.map(c=>String(c??'').trim()));
   const toDate=dateParser(cells.map(c=>c[idx.Date]||''));
   let usd=/\$|usd/.test(head[idx['Unit price']])?1:0, kzt=0;
@@ -2896,7 +2951,8 @@ function parseTable(table){
     if(!(c[idx['Order ID']]||'').trim()) Q.noOrder.push(line);
     if(!(c[idx['Customer ID']]||'').trim()) Q.noCust.push(line);
     if(['Product','Category','Region','Channel'].some(k=>!(c[idx[k]]||'').trim())) Q.blank.push(line);
-    rows.push({t,product:g('Product'),category:g('Category'),region:g('Region'),channel:g('Channel'),qty,price,rev:qty*price,
+    const cost=costIndex>=0 && c[costIndex] ? num(c[costIndex]) : NaN;
+    rows.push({unitCost:Number.isFinite(cost)&&cost>=0?cost:null,t,product:g('Product'),category:g('Category'),region:g('Region'),channel:g('Channel'),qty,price,rev:qty*price,
       customer:g('Customer ID'),order:(c[idx['Order ID']]||'').trim()||'row-'+line});
   });
   Q.ok=rows.length;
@@ -3072,6 +3128,7 @@ function renderDashboard(){
   // данных ещё нет: показатели с прочерками, вместо графиков — заглушка с подсказкой
   A.classList.toggle('empty',!base);
   if(!base){
+    renderBusiness(null);
     renderQuality(); A.classList.remove('noresults'); $('fCount').textContent='';
     KPI_IDS.forEach(id=>{ cancelAnimationFrame($(id)._raf); $(id).textContent='—'; setDelta(id,0,0,N,null) });
     return;
@@ -3080,6 +3137,7 @@ function renderDashboard(){
   const r=rangeOf(base,FLT), d=fActive()?applyFilters(base,FLT,r):base;
   $('fCount').textContent=fActive()?L('f.count',{n:N(d.rows.length),total:N(base.rows.length)}):'';
   A.classList.toggle('noresults',!d.rows.length);
+  renderBusiness(d.rows.length?d:null);
   if(!d.rows.length) return;
   const s=stats(d), sr=seriesOf(d);
   kpiSet('kRev',s.rev,M); kpiSet('kOrd',s.orders,N); kpiSet('kAov',s.aov,M);
@@ -3302,7 +3360,7 @@ async function processFile(f,note){
     say([['an.rateLoading']]); rocket.stage('rate');
     fx={usd:true,...await getRate()};
     fxNow={rate:fx.rate,live:fx.live,date:fx.date}; renderFx();   // курс в начале страницы — тот же, что в пересчёте
-    res.rows.forEach(r=>{ r.price*=fx.rate; r.rev=r.qty*r.price });
+    res.rows.forEach(r=>{ r.price*=fx.rate; if(r.unitCost!=null) r.unitCost*=fx.rate; r.rev=r.qty*r.price });
   }
   rocket.stage('build'); await nextPaint();
   setDataset({name:f.name,rows:res.rows,skipped:res.skipped,fx,quality:res.quality},true);
@@ -3570,12 +3628,8 @@ const AH={
   forecast(d,T){
     const sr=seriesOf(d), pts=sr.pts, n=pts.length;
     if(n<3) return ps([T.fcShort]);
-    const mx=(n-1)/2, my=pts.reduce((s,p)=>s+p.v,0)/n;
-    let num=0,den=0; pts.forEach((p,i)=>{ num+=(i-mx)*(p.v-my); den+=(i-mx)**2 });
-    // линейный тренд + поправка на уровень последних 3 периодов (средний остаток)
-    const b=num/den, fit=i=>my+b*(i-mx), k=Math.min(3,n);
-    const adj=pts.slice(-k).reduce((s,p,j)=>s+p.v-fit(n-k+j),0)/k;
-    const v=Math.max(0,fit(n)+adj), last=pts.at(-1).v;
+    const {forecast:v,slope:b}=projectRevenue(pts);
+    const last=pts.at(-1).v;
     const lp=labelPts(sr,[{t:nextPeriod(pts.at(-1).t,sr.mode),v,f:true}]);
     return [...ps(T.forecast({n,day:sr.mode==='day',next:lp.at(-1).full,v,ch:last?(v-last)/last:0,slope:b})),
       chart(L('ch.forecast'),{kind:'area',points:lp,h:200})];
@@ -3728,6 +3782,19 @@ function askAI(input){
 $('aaForm').onsubmit=e=>{ e.preventDefault(); const q=$('aaQ'), text=q.value.trim(); q.value=''; askAI(text?{text}:null) };
 function msgEl(m){
   const el=document.createElement('div');
+  if(m.generated){
+    el.className='msg bot';
+    const avatar=document.createElement('div');
+    avatar.className='avatar';
+    avatar.setAttribute('aria-hidden','true');
+    el.append(avatar);
+    const reply=document.createElement('div');
+    reply.className='bubble';
+    reply.style.whiteSpace='pre-wrap';
+    reply.textContent=m.generated;
+    el.append(reply);
+    return [el,[]];
+  }
   if(m.role==='user'){ el.className='msg user'; el.textContent=m.chip?L('chip.'+m.chip):m.text; return [el,[]] }
   el.className='msg bot'; el.innerHTML='<div class="avatar" aria-hidden="true"></div>';
   const b=document.createElement('div'); b.className='bubble'; el.append(b);
@@ -3763,6 +3830,23 @@ function send(input){
   busy=true;
   const t=document.createElement('div'); t.className='msg bot'; t.innerHTML='<div class="avatar" aria-hidden="true"></div><div class="typing" aria-label="…"><i></i><i></i><i></i></div>';
   $('msgs').append(t); scrollChat();
+  if(DS && useDeepSeek()){
+    const context=DS;
+    requestInsight(u).then(generated=>{
+      if(context!==DS||!msgs.includes(u)) return;
+      const reply={role:'bot',generated};
+      msgs.push(reply);
+      appendMsg(reply);
+    }).catch(()=>{
+      if(context===DS&&msgs.includes(u)){
+        const warning={role:'bot',generated:L('offlineAI')};
+        msgs.push(warning);
+        appendMsg(warning);
+        pushBot(text===L('requestAI')?'advice':r.intent,r.args);
+      }
+    }).finally(()=>{ t.remove(); busy=false });
+    return;
+  }
   setTimeout(()=>{ t.remove(); busy=false; pushBot(r.intent,r.args) },still?0:520);
 }
 $('composer').onsubmit=e=>{ e.preventDefault(); const q=$('q'); send({text:q.value}); q.value='' };
@@ -3772,12 +3856,15 @@ $('clear').onclick=()=>{ msgs=[]; lastCtx=null; $('msgs').replaceChildren(); pus
 // ПЕРЕКЛЮЧЕНИЕ ЯЗЫКА
 // =====================================================================
 function applyStatic(){
+  renderTicker();
+  $('ticker').dataset.demo=L('demoLabel');
   document.documentElement.lang=lang; document.title=L('brand');
   document.querySelectorAll('[data-i18n]').forEach(e=>e.textContent=L(e.dataset.i18n,e.dataset));
   document.querySelectorAll('[data-i18n-ph]').forEach(e=>e.placeholder=L(e.dataset.i18nPh));
   document.querySelectorAll('[data-i18n-aria]').forEach(e=>e.setAttribute('aria-label',L(e.dataset.i18nAria)));
   document.querySelectorAll('[data-i18n-title]').forEach(e=>e.title=L(e.dataset.i18nTitle));
   document.querySelectorAll('[data-i18n-alt]').forEach(e=>e.alt=L(e.dataset.i18nAlt));
+  $('explore').textContent=L(exploring?'mainLink':'explore');
   document.querySelectorAll('.lang button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===lang));
   [...$('dots').children].forEach((b,i)=>b.setAttribute('aria-label',byId(ORDER[i]).title));
 }
@@ -3998,7 +4085,7 @@ async function videoLoad(card){
 var music=(()=>{
   const a=new Audio(), FADE=still?0:450;
   a.src='audio/background-music.mp3'; a.loop=true; a.preload='metadata';
-  let vol=Math.max(0,Math.min(1,+(store.get('music.vol')??.5))), muted=store.get('music.mute')==='1', want=store.get('music')==='on';
+  let vol=Math.max(0,Math.min(1,+(store.get('music.vol')??.5))), muted=store.get('music.mute')==='1', want=false;
   let fadeRaf=0, actx=null, an=null, bins=null, vizRaf=0, seeking=false;
   const $$=s=>[...document.querySelectorAll(s)];
   const level=()=>muted?0:vol;
@@ -4076,12 +4163,9 @@ var music=(()=>{
   a.addEventListener('timeupdate',time); a.addEventListener('loadedmetadata',time);
   a.addEventListener('play',sync); a.addEventListener('pause',sync);
   a.addEventListener('error',()=>{ $('dock').hidden=true; $('musicCard').hidden=true });   // файла нет — интерфейс не показываем
-  // в прошлый раз музыка играла — продолжаем с первого действия посетителя (автозапуск со звуком браузер не разрешит)
-  if(want){
-    const resume=e=>{ if(e.target.closest&&e.target.closest('.mplay')) return; off(); if(want&&a.paused) play() };
-    const off=()=>['pointerdown','keydown'].forEach(ev=>removeEventListener(ev,resume,true));
-    ['pointerdown','keydown'].forEach(ev=>addEventListener(ev,resume,true));
-  }
+  document.querySelectorAll('video').forEach(video=>{
+    video.addEventListener('play',()=>{ if(want) pause() });
+  });
   sync();
   return {sync,kickViz,level:()=>an?(an.getByteFrequencyData(bins),bins.reduce((s,v)=>s+v,0)):-1};   // level — для автотестов
 })();
@@ -4108,7 +4192,7 @@ Object.assign(DICT,{
   'nv.player':['Открыть плеер →','Плеерді ашу →','Open the player →'],
   'nv.lost.go':['Шагнуть в чёрную дыру →','Қара құрдымға кіру →','Step into the black hole →'],
   'nv.home':['Главная (орбита)','Басты бет (орбита)','Home (the orbit)'],
-  'nv.home.d':['Каждая планета — раздел сайта; нажмите на планету, чтобы приблизить её.','Әр планета — сайттың бөлімі; жақындату үшін планетаны басыңыз.','Each planet is a section of the site; click one to zoom in.'],
+  'nv.home.d':["Нажмите на Землю, чтобы открыть планеты разделов.", "Бөлім планеталарын ашу үшін Жерді басыңыз.", "Select Earth to explore the planetary menu."],
   'nv.a.welcome':['Привет! Я навигатор сайта «[[brand]]». Спросите, что и где найти, — например, «где загрузить файл?» или «как связаться с командой?», — и я покажу нужное место.','Сәлем! Мен «[[brand]]» сайтының навигаторымын. Не іздеп жүргеніңізді жазыңыз — мысалы, «файлды қайда жүктеймін?» немесе «командамен қалай байланысамын?», — керекті жерді көрсетемін.','Hi! I’m the [[brand]] navigator. Ask me where to find anything — for example, “where do I upload a file?” or “how do I contact the team?” — and I’ll point it out.'],
   'nv.a.here':['Сейчас вы здесь: <b>{s}</b>.','Қазір сіз мұндасыз: <b>{s}</b>.','You are here: <b>{s}</b>.'],
   'nv.a.where':['Вы сейчас в разделе <b>{s}</b>.','Сіз қазір <b>{s}</b> бөліміндесіз.','You’re in <b>{s}</b> right now.'],
@@ -4140,7 +4224,7 @@ Object.assign(DICT,{
   'nv.a.feedback.tg':['После отправки сообщение сразу приходит команде в Telegram.','Жіберілген хабарлама бірден командаға Telegram-ға келеді.','Once sent, it goes straight to the team on Telegram.'],
   'nv.a.lang':['Язык переключается в правом верхнем углу: KZ, RU, EN. Могу переключить сразу:','Тіл оң жақ жоғарғы бұрышта ауыстырылады: KZ, RU, EN. Қазір ауыстырып берейін:','Switch the language in the top-right corner: KZ, RU, EN. Or I can switch it for you:'],
   'nv.a.lang.done':['Готово — сайт теперь на русском.','Дайын — сайт енді қазақ тілінде.','Done — the site is now in English.'],
-  'nv.a.home':['Главная — это орбита: каждая планета — раздел сайта. Нажмите на планету, чтобы приблизить её, и на «[[focus.go]]», чтобы открыть. Вернуться можно через логотип или «[[back]]».','Басты бет — орбита: әр планета — сайттың бір бөлімі. Планетаны жақындату үшін оны басыңыз, ашу үшін «[[focus.go]]» батырмасын басыңыз. Логотип арқылы немесе «[[back]]» сілтемесімен қайтуға болады.','The home page is the orbit: each planet is a section. Click a planet to zoom in, then “[[focus.go]]” to open it. Come back via the logo or “[[back]]”.'],
+  'nv.a.home':["Нажмите на Землю, затем выберите планету раздела.", "Жерді басып, бөлім планетасын таңдаңыз.", "Select Earth, then choose a planet to open a section."],
   'nv.a.lost':['Есть секрет 🕳️ На главной, на краю орбиты, вращается маленькая чёрная дыра — она ведёт в «[[nav.lost]]». Туда же можно попасть из меню.','Бір құпия бар 🕳️ Басты беттегі орбитаның шетінде кішкентай қара құрдым жүр — ол «[[nav.lost]]» бетіне апарады. Оған мәзірден де өтуге болады.','There’s a secret 🕳️ On the home page, a tiny black hole drifts at the edge of the orbit; it leads to “[[nav.lost]]”. You can also get there from the menu.'],
   'nv.a.greet':['Привет! Чем помочь? Спросите, где что найти на сайте.','Сәлем! Немен көмектесейін? Сайттан не іздеп жүргеніңізді сұраңыз.','Hi! How can I help? Ask me where to find anything on the site.'],
   'nv.a.thanks':['Пожалуйста! Если что-то ещё понадобится — я здесь, справа внизу.','Оқасы жоқ! Тағы бірдеңе керек болса — мен осындамын, оң жақ төменде.','You’re welcome! If you need anything else, I’m right here in the corner.'],
@@ -4362,23 +4446,52 @@ function resize(){
   clearTimeout(chartTimer); chartTimer=setTimeout(()=>{ if(current!=='home') refreshCharts($(current),false) },150);
 }
 addEventListener('resize',resize);
+let exploring=false;
+function toggleOrbits(){
+  exploring=!exploring;
+  document.body.classList.toggle('landing',!exploring);
+  if(exploring) startTextures();
+  scheduleOrbit();
+  $('system').hidden=!exploring;
+  $('footer').hidden=exploring;
+  $('explore').textContent=L(exploring?'mainLink':'explore');
+  resize();
+}
+$('earth').onclick=$('explore').onclick=toggleOrbits;
+function switchTheme(light){
+  document.documentElement.classList.toggle('light',light);
+  $('theme').setAttribute('aria-pressed',String(light));
+  store.set('light',light?'1':'0');
+}
+switchTheme(store.get('light')==='1');
+$('theme').onclick=()=>switchTheme(!document.documentElement.classList.contains('light'));
+const film=$('film'), player=film.querySelector('video');
+$('watch').onclick=()=>{
+  film.showModal();
+  player.play().catch(()=>{});
+};
+film.querySelector('button').onclick=()=>film.close();
+film.onclose=()=>player.pause();
+initBusiness();
 addEventListener('hashchange',route);
 applyStatic();
-// Без сохранённых данных аналитика пустая; демо-набор — только если посетитель уже выбирал его раньше.
+// Первый запуск показывает демонстрационный набор.
 // Сохранённый файл (IndexedDB) подставляется ниже, когда база ответит.
-DS=store.get('ds.demo')==='1'?makeDemo():null; renderDsInfo(); say([[DS?'an.hint.demo':'an.hint.empty']]);
+DS=store.get('ds.demo')==='0'?null:makeDemo(); renderDsInfo(); say([[DS?'an.hint.demo':'an.hint.empty']]);
 renderChips(); pushBot('welcome',{});
 resize();
 renderDashboard();
+if(!location.hash) show('home');
+else addEventListener('load',()=>scrollTo(0,0),{once:true});
 if(location.hash){ const h=location.hash.slice(1);
   if(!validRoute(h)) show404(); // неизвестный раздел — 404 без смены адреса
   else show(h) }
 document.fonts.ready.then(()=>{layout()});
 // главная длиннее окна (узкий экран): при прокрутке система едет вместе с текстом, а не стоит на месте
-addEventListener('scroll',()=>{ if(current!=='home'||$('home').hidden) return; const t=$('stage').getBoundingClientRect().top; if(t!==stageTop){ cy+=t-stageTop; stageTop=t; draw() } },{passive:true});
+addEventListener('scroll',()=>{ if(!exploring||current!=='home'||$('home').hidden) return; const t=$('stage').getBoundingClientRect().top; if(t!==stageTop){ cy+=t-stageTop; stageTop=t; draw() } },{passive:true});
 // высота текста меняется (шрифты загрузились, сменился язык) — пересчитываем сцену
 if(window.ResizeObserver) new ResizeObserver(()=>{ if(current==='home'&&mode==='orbit') layout() }).observe($('stage'));
-requestAnimationFrame(loop);
+scheduleOrbit();
 // ---------- выход из чёрной дыры: главная проступает из темноты ----------
 // Темнота раскрывается «зрачком» от Солнца, звёзды сначала тянутся штрихами (как после прыжка),
 // тёплый отблеск Солнца гаснет, затем затемнение плавно уходит. Орбиты всё это время движутся.
@@ -4403,7 +4516,11 @@ function emerge(){
   })(T0);
 }
 if(document.documentElement.classList.contains('emerge')) requestAnimationFrame(()=>requestAnimationFrame(emerge));
-setTimeout(pumpTextures,300); // детальные текстуры планет — в фоне, после первой отрисовки
+let texturesStarted=false;
+function startTextures(){
+  if(!texturesStarted) setTimeout(pumpTextures,100);
+  texturesStarted=true;
+} // детальные текстуры планет — в фоне, после первой отрисовки
 // файл из прошлого сеанса: показываем его, если посетитель ещё ничего не выбрал в этом сеансе.
 // Пока база отвечает, заглушка «пусто» скрыта (класс dswait), чтобы она не мелькнула перед данными.
 const dsReady=()=>$('analysis').classList.remove('dswait');

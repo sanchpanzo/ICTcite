@@ -110,7 +110,7 @@ const NAMES=['uRes','uC','uTime','uPpu','uPull','uSpin','uHover','uSteps','uOff'
 function create(canvas,opt={}){
   const mini=!!opt.mini;
   let gl=null;
-  try{ gl=canvas.getContext('webgl',mini?{premultipliedAlpha:true,alpha:true,antialias:false}:{antialias:false,alpha:false}) }catch{ gl=null }
+  try{ gl=canvas.getContext('webgl',mini?{failIfMajorPerformanceCaveat:true,premultipliedAlpha:true,alpha:true,antialias:false}:{failIfMajorPerformanceCaveat:true,antialias:false,alpha:false}) }catch{ gl=null }
   if(!gl) return null;
   const sh=(t,s)=>{ const o=gl.createShader(t); gl.shaderSource(o,s); gl.compileShader(o); if(!gl.getShaderParameter(o,gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(o)); return o };
   try{
