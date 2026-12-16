@@ -30,33 +30,6 @@ function initBusiness(){
   });
   $('aiMode').innerHTML='<label><input type="checkbox" id="deep"> DeepSeek · <span data-i18n="aiConsent"></span></label>';
   $('excelBtn').onclick=exportWorkbook;
-  $('earth').onpointermove=event=>{
-    if(still||event.pointerType!=='mouse') return;
-    const rect=$('earth').getBoundingClientRect();
-    const dx=(event.clientX-rect.left)/rect.width-.5;
-    const dy=(event.clientY-rect.top)/rect.height-.5;
-    $('earth').style.transform=`perspective(900px) rotateY(${dx*12}deg) rotateX(${-dy*12}deg)`;
-  };
-  $('earth').onpointerleave=()=>$('earth').style.transform='';
-}
-
-function renderTicker(){
-  const demo=makeDemo();
-  const totals=stats(demo);
-  const months=seriesOf(demo).pts.map(({t})=>stats({rows:demo.rows.filter(row=>{
-    const date=new Date(row.t);
-    return date.getMonth()===t.getMonth()&&date.getFullYear()===t.getFullYear();
-  })}));
-  const metrics=[['rev','kpi.revenue'],['orders','kpi.orders'],['aov','kpi.aov'],['customers','kpi.customers']];
-  $('ticker').innerHTML=metrics.map(([key,label],index)=>{
-    const values=months.map(month=>month[key]);
-    const min=Math.min(...values), span=Math.max(...values)-min||1;
-    const points=values.map((value,i)=>`${i*9},${33-(value-min)/span*28}`).join(' ');
-    const color=['#67dbff','#9587ff','#58e2bf','#f1b771'][index];
-    const value=key==='rev'||key==='aov'?M(totals[key]):N(totals[key]);
-    return `<a href="#analysis"><div><small>${L(label)}</small><b>${value}</b></div>
-      <svg aria-hidden="true" viewBox="0 0 100 40"><polyline points="${points}" fill="none" stroke="${color}" stroke-width="2" stroke-linejoin="round"/></svg></a>`;
-  }).join('');
 }
 
 // Linear least squares slope, anchored to the mean of the latest three points.
