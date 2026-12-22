@@ -3531,7 +3531,8 @@ Object.assign(ANS.en,{nodata:w=>[w?`Hi! I’m the Sales Orbit AI assistant. I do
 
 // --- ответы: считают факты по данным и собирают блоки (текст + график) ---
 const ps=a=>a.filter(Boolean).map(x=>typeof x==='string'?{p:x}:x);
-const chart=(title,spec)=>({chart:spec,title});
+// как в «Анализе»: столбики и кольца окрашены по оценке относительно среднего, на линии — лучший и худший период
+const chart=(title,spec)=>({chart:{...(spec.kind==='area'?{marks:true}:{rate:true}),...spec},title});
 function growth(pts){
   if(pts.length<2) return null; const a=pts.at(-2), b=pts.at(-1);
   return a.v>0?{v:(b.v-a.v)/a.v,label:b.full}:null;
@@ -3542,7 +3543,7 @@ const AH={
     const s=stats(d), sr=seriesOf(d), pts=labelPts(sr), cat=group(d,'category')[0];
     const g=growth(pts);
     return [...ps([...T.overview({from:fdate(s.min),to:fdate(s.max),rev:s.rev,orders:s.orders,aov:s.aov,cat:cat.name,catShare:cat.rev/s.rev,reg:group(d,'region')[0].name,ch:group(d,'channel')[0].name}),g&&T.G(g)]),
-      chart(L(sr.mode==='day'?'ch.trendDay':'ch.trend'),{kind:'area',points:pts,h:200})];
+      chart(L(sr.mode==='day'?'ch.trendDay':'ch.trend'),{kind:'area',points:pts,h:200,partial:sr.mode==='month'?partialEnds(d):null})];
   },
   top(d,T,a={}){
     const s=stats(d), g=group(d,'product'), n=Math.min(a.n||5,g.length,20);
@@ -3565,7 +3566,7 @@ const AH={
   trend(d,T){
     const sr=seriesOf(d), pts=labelPts(sr), byV=[...pts].sort((a,b)=>b.v-a.v), g=growth(pts);
     return [...ps([...T.trend({day:sr.mode==='day',best:byV[0],worst:byV.at(-1),avg:pts.reduce((s,p)=>s+p.v,0)/pts.length}),g&&T.G(g)]),
-      chart(L(sr.mode==='day'?'ch.trendDay':'ch.trend'),{kind:'area',points:pts,h:200})];
+      chart(L(sr.mode==='day'?'ch.trendDay':'ch.trend'),{kind:'area',points:pts,h:200,partial:sr.mode==='month'?partialEnds(d):null})];
   },
   dim(d,T,dim){
     const s=stats(d), g=group(d,dim), a=g[0], z=g.at(-1);
@@ -3593,7 +3594,7 @@ const AH={
   })},
   customers(d,T){
     const f=AH.customersFacts(d);
-    return [...ps(T.customers(f)),chart(L('ch.custRing'),{kind:'ring',items:[{label:L('cust.repeat'),v:f.repRev},{label:L('cust.once'),v:f.onceRev}]})];
+    return [...ps(T.customers(f)),chart(L('ch.custRing'),{kind:'ring',rate:false,items:[{label:L('cust.repeat'),v:f.repRev},{label:L('cust.once'),v:f.onceRev}]})];
   },
   forecast(d,T){
     const sr=seriesOf(d), pts=sr.pts, n=pts.length;
@@ -3623,7 +3624,7 @@ const AH={
     const s=stats(sub), tot=stats(d).rev, sr=seriesOf(sub);
     const sb=group(sub,e.dim==='product'?'region':'product')[0];
     return [...ps(T.entity({name:e.name,dim:e.dim,rev:s.rev,share:s.rev/tot,orders:s.orders,aov:s.aov,sub:sb})),
-      chart(e.name+' · '+L(sr.mode==='day'?'ch.trendDay':'ch.trend'),{kind:'area',points:labelPts(sr),h:190})];
+      chart(e.name+' · '+L(sr.mode==='day'?'ch.trendDay':'ch.trend'),{kind:'area',points:labelPts(sr),h:190,partial:sr.mode==='month'?partialEnds(sub):null})];
   },
   compare(d,T,a){
     const items=group(d,a.dim).filter(g=>a.names.includes(g.name));
