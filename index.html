@@ -429,7 +429,7 @@
   .story{margin-top:24px;padding:24px}
   .story h3{margin:0;font:400 clamp(22px,2.4vw,28px)/1.2 var(--display)}
   .st-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-bottom:8px}
-  .st-tag{border:1px solid rgba(240,180,90,.4);border-radius:999px;padding:3px 12px;font-size:12px;color:var(--sun)}
+  .st-tag{max-width:100%;overflow-wrap:anywhere;border:1px solid rgba(240,180,90,.4);border-radius:999px;padding:3px 12px;font-size:12px;color:var(--sun)}
   .story h4{margin:20px 0 6px;font-size:15px;font-weight:600;color:var(--sun)}
   .story p{max-width:85ch}
   .story p:not(.st-note){color:var(--text)}
@@ -864,19 +864,18 @@ try{ const t=+sessionStorage.getItem('bh-emerge'); if(t&&Date.now()-t<20000) doc
       <thead><tr><th data-i18n="th.product"></th><th class="hide-sm" data-i18n="th.category"></th><th class="n" data-i18n="th.units"></th><th class="n" data-i18n="th.revenue"></th><th class="n" data-i18n="th.share"></th></tr></thead>
       <tbody id="tProd"></tbody></table></div></div>
   </div>
-  <!-- аналитический текст: описание, анализ, выводы. Числа подставляет renderStory() из демо-набора -->
+  <!-- аналитический текст: описание, анализ, выводы. Текст строит renderStory() по загруженным данным -->
   <article class="card story" id="story">
-    <div class="st-head"><h3 data-i18n="sr.h"></h3><span class="st-tag" data-i18n="an.demo"></span></div>
-    <p class="st-note" data-i18n="sr.note"></p>
-    <h4 data-i18n="sr.d.h"></h4><p data-sr="sr.d"></p>
-    <h4 data-i18n="sr.a.h"></h4><p data-sr="sr.a1"></p>
-    <div class="st-tabs">
-      <div class="tbl"><table><thead><tr><th data-i18n="sr.metric"></th><th class="n" data-i18n="sr.oct"></th><th class="n" data-i18n="sr.nov"></th><th class="n" data-i18n="sr.chg"></th></tr></thead><tbody id="srMetrics"></tbody></table></div>
-      <div class="tbl"><table><thead><tr><th data-i18n="sr.chan"></th><th class="n" data-i18n="sr.oct"></th><th class="n" data-i18n="sr.nov"></th><th class="n" data-i18n="sr.diff"></th></tr></thead><tbody id="srChannels"></tbody></table></div>
+    <div class="st-head"><h3 id="srTitle"></h3><span class="st-tag" id="srTag"></span></div>
+    <p class="st-note" id="srNote"></p>
+    <h4 data-i18n="sr.d.h"></h4><p id="srDesc"></p>
+    <h4 data-i18n="sr.a.h"></h4><p id="srA1"></p>
+    <div class="st-tabs" id="srTabs">
+      <div class="tbl"><table><thead><tr><th data-i18n="sr.metric"></th><th class="n sr-o"></th><th class="n sr-v"></th><th class="n" data-i18n="sr.chg"></th></tr></thead><tbody id="srMetrics"></tbody></table></div>
+      <div class="tbl"><table><thead><tr><th data-i18n="sr.chan"></th><th class="n sr-o"></th><th class="n sr-v"></th><th class="n" data-i18n="sr.diff"></th></tr></thead><tbody id="srChannels"></tbody></table></div>
     </div>
-    <p data-sr="sr.a2"></p>
-    <h4 data-i18n="sr.c.h"></h4>
-    <ul class="dots"><li data-i18n="sr.c1"></li><li data-i18n="sr.c2"></li><li data-i18n="sr.c3"></li><li data-i18n="sr.c4"></li></ul>
+    <p id="srA2"></p>
+    <div id="srEnd"><h4 data-i18n="sr.c.h"></h4><ul class="dots" id="srList"></ul></div>
   </article>
   <!-- окошко в конце страницы: вопрос уходит на страницу AI-ассистента, и тот сразу отвечает -->
   <div class="card askai" id="askAI">
@@ -1391,7 +1390,34 @@ const DICT={
   'ab.goal.h':['Цель','Мақсат','Goal'],
   'ab.tech.h':['Технологии','Технологиялар','Technologies'],
   'sr.h':['Почему в ноябре выросла выручка','Қарашада түсім неге өсті','Why revenue grew in November'],
-  'sr.note':['Это разбор встроенных учебных данных, а не вашего файла: загрузка файла и фильтры его не меняют.','Бұл — сіздің файлыңыздың емес, сайтқа енгізілген оқу деректерінің талдауы: жүктелген файл мен сүзгілер оны өзгертпейді.','This reviews the built-in sample data, not your file: uploads and filters do not change it.'],
+  'sr.note':['Это разбор встроенных учебных данных. Загрузите свой файл — здесь появится разбор ваших продаж.','Бұл — сайтқа енгізілген оқу деректерінің талдауы. Өз файлыңызды жүктесеңіз, мұнда сіздің сатылымыңыздың талдауы шығады.','This reviews the built-in sample data. Upload your own file and a review of your sales will appear here.'],
+  // разбор загруженного файла: фразы выбираются по направлению изменений
+  'sf.h':['Почему изменилась выручка','Түсім неге өзгерді','Why revenue changed'],
+  'sf.note':['Сайт составил этот разбор по всему загруженному файлу. Фильтры его не меняют.','Сайт бұл талдауды жүктелген файл бойынша толық жасады. Сүзгілер оны өзгертпейді.','The site wrote this review from the whole uploaded file. Filters do not change it.'],
+  'sf.d':['Период данных: {from} — {to}. Строк: {rows}, заказов: {orders}, клиентов: {cust}. Общая выручка — **{rev}**.','Деректер кезеңі: {from} — {to}. Жол: {rows}, тапсырыс: {orders}, клиент: {cust}. Жалпы түсім — **{rev}**.','Period covered: {from} – {to}. Rows: {rows}, orders: {orders}, customers: {cust}. Total revenue is **{rev}**.'],
+  'sf.mm':['Самая низкая месячная выручка: {mn} ({min}), самая высокая: {mx} ({max}).','Ең төмен айлық түсім: {mn} ({min}), ең жоғарысы: {mx} ({max}).','Lowest monthly revenue: {mn} ({min}); highest: {mx} ({max}).'],
+  'sf.cmp':['Сравниваем последние полные месяцы: {v} и {o}.','Соңғы толық айларды салыстырамыз: {v} және {o}.','We compare the latest full months: {v} and {o}.'],
+  'sf.few':['Для сравнения нужны два полных месяца подряд с продажами. В этом файле их нет, поэтому причины изменений сайт не разбирает.','Салыстыру үшін сатылымы бар қатарынан екі толық ай керек. Бұл файлда олар жоқ, сондықтан сайт өзгеріс себептерін талдамайды.','A comparison needs two full consecutive months with sales. This file does not have them, so the site does not analyse the changes.'],
+  'sf.rev.up':['Выручка выросла на **{d} ({p})**.','Түсім өсті: **{d} ({p})**.','Revenue grew by **{d} ({p})**.'],
+  'sf.rev.down':['Выручка снизилась на **{d} ({p})**.','Түсім төмендеді: **{d} ({p})**.','Revenue fell by **{d} ({p})**.'],
+  'sf.rev.same':['Выручка не изменилась.','Түсім өзгерген жоқ.','Revenue did not change.'],
+  'sf.ord':['Заказов: {n} против {o}.','Тапсырыс: {n}, алдыңғы айда — {o}.','Orders: {n} versus {o}.'],
+  'sf.aov.up':['Средний чек вырос на **{p}**.','Орташа чек өсті: **{p}**.','Average order value rose by **{p}**.'],
+  'sf.aov.down':['Средний чек снизился на **{p}**.','Орташа чек төмендеді: **{p}**.','Average order value fell by **{p}**.'],
+  'sf.aov.same':['Средний чек почти не изменился.','Орташа чек өзгерген жоқ дерлік.','Average order value barely changed.'],
+  'sf.parts':['Вклад числа заказов: {vol}, вклад среднего чека: {price}.','Тапсырыс санының үлесі: {vol}, орташа чектің үлесі: {price}.','Effect of order count: {vol}; effect of order value: {price}.'],
+  'sf.ch.up':['Больше всех прибавил канал «{c}»: **{d}**, заказов {n} против {o}.','Ең көп өскен арна — «{c}»: **{d}**, тапсырыс {n}, алдыңғы айда — {o}.','The channel that gained most is “{c}”: **{d}**, with {n} orders versus {o}.'],
+  'sf.ch.down':['Сильнее всего снизился канал «{c}»: **{d}**, заказов {n} против {o}.','Ең көп төмендеген арна — «{c}»: **{d}**, тапсырыс {n}, алдыңғы айда — {o}.','The channel that lost most is “{c}”: **{d}**, with {n} orders versus {o}.'],
+  'sf.cat.up':['Наибольший рост среди категорий: «{c}» ({d}).','Санаттар ішінде ең көп өскені — «{c}»: {d}.','The category that grew most is “{c}”: {d}.'],
+  'sf.cat.down':['Наибольшее снижение среди категорий: «{c}» ({d}).','Санаттар ішінде ең көп төмендегені — «{c}»: {d}.','The category that fell most is “{c}”: {d}.'],
+  'sf.c.up.vol':['Рост дали в основном дополнительные заказы, а не более крупные покупки.','Өсімді негізінен ірі сатып алулар емес, қосымша тапсырыстар берді.','Growth came mainly from extra orders, not from larger purchases.'],
+  'sf.c.up.price':['Рост дал в основном более высокий средний чек, а не число заказов.','Өсімді негізінен тапсырыс саны емес, орташа чектің өсуі берді.','Growth came mainly from a higher order value, not from the number of orders.'],
+  'sf.c.down.vol':['Выручка снизилась в основном из-за меньшего числа заказов.','Түсім негізінен тапсырыс санының азаюынан төмендеді.','Revenue fell mainly because there were fewer orders.'],
+  'sf.c.down.price':['Выручка снизилась в основном из-за меньшего среднего чека.','Түсім негізінен орташа чектің азаюынан төмендеді.','Revenue fell mainly because the average order value was lower.'],
+  'sf.c.ch.vol':['Канал «{c}»: заказов стало меньше. Стоит проверить рекламу, наличие товаров и число посетителей.','«{c}» арнасы: тапсырыс азайған. Жарнаманы, тауардың бар-жоғын және келушілер санын тексерген жөн.','Channel “{c}”: there were fewer orders. Check advertising, stock and visitor numbers.'],
+  'sf.c.ch.price':['Канал «{c}»: снизился средний чек. Стоит проверить состав корзины и скидки.','«{c}» арнасы: орташа чек төмендеген. Себет құрамы мен жеңілдіктерді тексерген жөн.','Channel “{c}”: the average order value fell. Check basket contents and discounts.'],
+  'sf.c.cost':['Прибыльность каналов по файлу не определить: в нём нет комиссий, доставки, рекламы и возвратов.','Файл бойынша арналардың пайдалылығын анықтау мүмкін емес: онда комиссия, жеткізу, жарнама және қайтарым шығындары жоқ.','The file cannot show which channel is profitable: it has no commissions, delivery, advertising or returns.'],
+  'sf.c.why':['Цифры показывают, что изменилось. Причину — акцию, сезон или цены — нужно проверить отдельно.','Сандар не өзгергенін көрсетеді. Себебін — акцияны, маусымды немесе бағаны — бөлек тексеру керек.','The figures show what changed. The cause, such as a promotion, season or prices, needs a separate check.'],
   'sr.d.h':['Описание','Сипаттама','Description'],
   'sr.a.h':['Анализ','Талдау','Analysis'],
   'sr.c.h':['Выводы','Қорытынды','Conclusions'],
@@ -2910,7 +2936,7 @@ const makeDemo=()=>({demo:true,rows:demoRows(LANGS.indexOf(lang)),skipped:0,fx:{
 const dsName=d=>d.demo?L('ds.demo'):d.name;
 
 // ---------- аналитический текст в разделе «Анализ» ----------
-// Все числа считаются по demoRows() — тому же набору, что и на дашборде, поэтому текст и графики не расходятся.
+// Демо-набор: готовый текст с числами из demoRows(). Загруженный файл: fileStory() сравнивает два последних полных месяца.
 let storyF=null;
 function storyFacts(){
   if(storyF) return storyF;
@@ -2921,19 +2947,73 @@ function storyFacts(){
   return storyF={rows:rows.length,cust:uniq(rows,'customer'),all:calc(rows),min:Math.min(...months),max:Math.max(...months),oct:calc(O),nov:calc(N_),
     ch:DEMO.channels.map(([n])=>({n,o:calc(O.filter(r=>r.channel===n[0])),v:calc(N_.filter(r=>r.channel===n[0]))}))};
 }
+const srPct=(b,a)=>{ const x=b/a-1; return (x<0?'−':'+')+new Intl.NumberFormat(NLOC[lang],{style:'percent',maximumFractionDigits:1}).format(Math.abs(x)) };
+const srDiff=(a,b)=>(b<a?'−':'+')+N(Math.abs(b-a));
+const srRow=(name,a,b,chg,up)=>`<tr><td>${esc(name)}</td><td class="n">${N(a)}</td><td class="n">${N(b)}</td><td class="n ${up?'up':'down'}">${chg}</td></tr>`;
+// без metrics сравнивать нечего: остаются описание и пояснение
+function paintStory(st){
+  $('srTitle').textContent=st.title; $('srTag').textContent=st.tag; $('srNote').textContent=st.note;
+  $('srDesc').innerHTML=rich(st.desc); $('srA1').innerHTML=rich(st.a1); $('srA2').innerHTML=rich(st.a2||'');
+  $('srTabs').hidden=$('srA2').hidden=$('srEnd').hidden=!st.metrics;
+  if(!st.metrics) return;
+  document.querySelectorAll('.sr-o').forEach(e=>e.textContent=st.o); document.querySelectorAll('.sr-v').forEach(e=>e.textContent=st.v);
+  $('srMetrics').innerHTML=st.metrics.map(([n,a,b])=>srRow(n,a,b,srPct(b,a),b>=a)).join('');
+  $('srChannels').innerHTML=st.channels.map(c=>srRow(c.name,c.o.rev,c.v.rev,srDiff(c.o.rev,c.v.rev),c.v.rev>=c.o.rev)).join('');
+  $('srList').innerHTML=st.list.map(x=>`<li>${rich(x)}</li>`).join('');
+}
+function fileFacts(d){ return memo(d,'story',()=>{
+  const s=stats(d), mk=t=>{ const x=new Date(t); return x.getFullYear()*12+x.getMonth() }, by=new Map();
+  for(const r of d.rows){ const k=mk(r.t); by.has(k)?by.get(k).push(r):by.set(k,[r]) }
+  const [cutA,cutB]=partialEnds(d), a=mk(+s.min), b=mk(+s.max);
+  const full=[...by.keys()].filter(k=>!(cutA&&k===a)&&!(cutB&&k===b)).sort((x,y)=>x-y);
+  const sums=full.map(k=>({k,rev:by.get(k).reduce((q,r)=>q+r.rev,0)}));
+  const calc=rs=>{ const rev=rs.reduce((q,r)=>q+r.rev,0), orders=new Set(rs.map(r=>r.order)).size; return {rev,orders,aov:orders?rev/orders:0} };
+  const kv=full[full.length-1], ko=kv-1, res={s,sums,cmp:null};
+  if(full.length<2||!full.includes(ko)) return res;
+  const O=by.get(ko), V=by.get(kv), o=calc(O), v=calc(V);
+  if(!(o.rev>0&&v.rev>0)) return res;
+  const split=key=>[...new Set([...O,...V].map(r=>r[key]))].map(name=>({name,o:calc(O.filter(r=>r[key]===name)),v:calc(V.filter(r=>r[key]===name))}))
+    .sort((x,y)=>(y.v.rev-y.o.rev)-(x.v.rev-x.o.rev));
+  res.cmp={ko,kv,o,v,ch:split('channel'),cat:split('category')};
+  return res;
+})}
+function fileStory(d){
+  const {s,sums,cmp}=fileFacts(d), mon=k=>dt(new Date(Math.floor(k/12),k%12,1),'mLong').replace(/\s*г\.$/,'');
+  const st={title:L('sf.h'),tag:d.name||'',note:L('sf.note')};
+  const desc=[L('sf.d',{from:fdate(s.min),to:fdate(s.max).replace(/\.$/,''),rows:N(d.rows.length),orders:N(s.orders),cust:N(s.customers),rev:M(s.rev)})];
+  if(sums.length>1){ const t=[...sums].sort((x,y)=>x.rev-y.rev), a=t[0], b=t[t.length-1]; if(b.rev>a.rev) desc.push(L('sf.mm',{mn:mon(a.k),min:M(a.rev),mx:mon(b.k),max:M(b.rev)})) }
+  if(!cmp) return {...st,desc:desc.join(' '),a1:L('sf.few')};
+  const {o,v,ch,cat}=cmp, dir=x=>x>0?'up':x<0?'down':'same', dRev=Math.round(v.rev-o.rev), way=dir(dRev);
+  desc.push(L('sf.cmp',{v:mon(cmp.kv),o:mon(cmp.ko)}));
+  const dA=Math.abs(v.aov/o.aov-1)<.0005?0:v.aov-o.aov, vol=(v.orders-o.orders)*o.aov, price=(v.aov-o.aov)*v.orders;
+  const a1=[L('sf.rev.'+way,{d:M(Math.abs(dRev)),p:srPct(v.rev,o.rev)}),L('sf.ord',{n:N(v.orders),o:N(o.orders)}),L('sf.aov.'+dir(dA),{p:srPct(v.aov,o.aov).slice(1)}),L('sf.parts',{vol:MS(vol),price:MS(price)})];
+  const gap=x=>Math.round(x.v.rev-x.o.rev), a2=[], ends=(l,k,p)=>{ const t=l[0], b=l[l.length-1];
+    if(l.length>1&&gap(t)>0) a2.push(L(k+'.up',p(t))); if(l.length>1&&gap(b)<0) a2.push(L(k+'.down',p(b))) };
+  const val=x=>({c:x.name,d:MS(gap(x)),n:N(x.v.orders),o:N(x.o.orders)});
+  ends(ch,'sf.ch',val); ends(cat,'sf.cat',val);
+  const list=[], low=ch[ch.length-1];
+  if(dRev) list.push(L('sf.c.'+way+(Math.abs(vol)>=Math.abs(price)&&vol*dRev>0||price*dRev<=0?'.vol':'.price')));
+  if(ch.length>1&&gap(low)<0) list.push(L((low.v.orders-low.o.orders)*low.o.aov<=(low.v.aov-low.o.aov)*low.v.orders?'sf.c.ch.vol':'sf.c.ch.price',{c:low.name}));
+  list.push(L('sf.c.cost'),L('sf.c.why'));
+  return {...st,desc:desc.join(' '),a1:a1.join(' '),a2:a2.join(' '),o:mon(cmp.ko),v:mon(cmp.kv),list,channels:ch,
+    metrics:[[L('sr.chan'),o.rev,v.rev],[L('kpi.orders'),o.orders,v.orders],[L('kpi.aov')+', ₸',o.aov,v.aov]]};
+}
 function renderStory(){
+  if(!DS) return;
+  paintStory(DS.demo?demoStory():fileStory(DS));
+}
+function demoStory(){
   const f=storyFacts(), {oct:o,nov:v}=f, by=en=>f.ch.find(c=>c.n[2]===en), mp=by('Marketplace'), on=by('Online store');
-  const pct=(b,a)=>{ const x=b/a-1; return (x<0?'−':'+')+new Intl.NumberFormat(NLOC[lang],{style:'percent',maximumFractionDigits:1}).format(Math.abs(x)) };
+  const pct=srPct;
   const more=v.orders-o.orders;
   const p={rows:N(f.rows),orders:N(f.all.orders),cust:N(f.cust),rev:M(f.all.rev),min:M(f.min),max:M(f.max),
     dRev:M(v.rev-o.rev),pRev:pct(v.rev,o.rev),oO:N(o.orders),oN:N(v.orders),dOrd:N(more),pAov:pct(v.aov,o.aov).slice(1),
     volume:M(more*o.aov),price:M((o.aov-v.aov)*v.orders),
     dMp:MS(mp.v.rev-mp.o.rev),mpO:N(mp.o.orders),mpN:N(mp.v.orders),dOn:M(on.o.rev-on.v.rev),on:N(on.v.orders)};
-  document.querySelectorAll('[data-sr]').forEach(e=>e.innerHTML=rich(L(e.dataset.sr,p)));
-  const row=(name,a,b,chg,up)=>`<tr><td>${esc(name)}</td><td class="n">${N(a)}</td><td class="n">${N(b)}</td><td class="n ${up?'up':'down'}">${chg}</td></tr>`;
-  const diff=(a,b)=>(b<a?'−':'+')+N(Math.abs(b-a));
-  $('srMetrics').innerHTML=[[L('sr.chan'),o.rev,v.rev],[L('kpi.orders'),o.orders,v.orders],[L('kpi.aov')+', ₸',o.aov,v.aov]].map(([n,a,b])=>row(n,a,b,pct(b,a),b>=a)).join('');
-  $('srChannels').innerHTML=[...f.ch].sort((a,b)=>(b.v.rev-b.o.rev)-(a.v.rev-a.o.rev)).map(c=>row(c.n[LANGS.indexOf(lang)],c.o.rev,c.v.rev,diff(c.o.rev,c.v.rev),c.v.rev>=c.o.rev)).join('');
+  return {title:L('sr.h'),tag:L('an.demo'),note:L('sr.note'),desc:L('sr.d',p),a1:L('sr.a1',p),a2:L('sr.a2',p),o:L('sr.oct'),v:L('sr.nov'),
+    metrics:[[L('sr.chan'),o.rev,v.rev],[L('kpi.orders'),o.orders,v.orders],[L('kpi.aov')+', ₸',o.aov,v.aov]],
+    channels:[...f.ch].sort((a,b)=>(b.v.rev-b.o.rev)-(a.v.rev-a.o.rev)).map(c=>({name:c.n[LANGS.indexOf(lang)],o:c.o,v:c.v})),
+    list:['sr.c1','sr.c2','sr.c3','sr.c4'].map(k=>L(k))};
 }
 
 // пример CSV в долларах — чтобы проверить автоматический пересчёт
@@ -3197,7 +3277,7 @@ function renderDashboard(){
     KPI_IDS.forEach(id=>{ cancelAnimationFrame($(id)._raf); $(id).textContent='—'; setDelta(id,0,0,N,null) });
     return;
   }
-  renderFilters(base); renderQuality();
+  renderFilters(base); renderQuality(); renderStory();
   const r=rangeOf(base,FLT), d=fActive()?applyFilters(base,FLT,r):base;
   $('fCount').textContent=fActive()?L('f.count',{n:N(d.rows.length),total:N(base.rows.length)}):'';
   A.classList.toggle('noresults',!d.rows.length);
@@ -3943,7 +4023,6 @@ function applyStatic(){
   document.querySelectorAll('[data-i18n-alt]').forEach(e=>e.alt=L(e.dataset.i18nAlt));
   document.querySelectorAll('.lang button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===lang));
   [...$('dots').children].forEach((b,i)=>b.setAttribute('aria-label',byId(ORDER[i]).title));
-  renderStory();
 }
 function setLang(l){
   if(l===lang) return;
