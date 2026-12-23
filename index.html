@@ -3920,10 +3920,20 @@ function dataSummary(d){
   const dim=(rows,k,n)=>group({rows},k).slice(0,n).map(g=>({name:cut(g.name),revenue:R(g.rev),orders:g.orders,units:g.units,avg_order:R(g.aov)}));
   const by=new Map(); for(const r of d.rows){ const k=key(r.t); by.has(k)?by.get(k).push(r):by.set(k,[r]) }
   const months=[...by.keys()].sort().slice(-24), total=rows=>{ const x=stats({rows}); return {revenue:R(x.rev),orders:x.orders,units:x.units,avg_order:R(x.aov)} };
+  // Разницу между двумя последними месяцами считаем сами: по одним суммам модель путает рост и падение
+  const diff=(a,b)=>({revenue_before:R(a.rev),revenue_after:R(b.rev),revenue_change:R(b.rev-a.rev),revenue_change_pct:a.rev?+((b.rev-a.rev)/a.rev*100).toFixed(1):null,
+    trend:b.rev>a.rev?'grew':b.rev<a.rev?'fell':'same',orders_before:a.orders,orders_after:b.orders,avg_order_before:R(a.aov),avg_order_after:R(b.aov)});
+  const lastChange=(p,c)=>{
+    const a={rows:by.get(p)}, b={rows:by.get(c)}, none={rev:0,orders:0,aov:0};
+    const list=(k,n)=>{ const A=new Map(group(a,k).map(g=>[g.name,g])), B=new Map(group(b,k).map(g=>[g.name,g]));
+      return [...new Set([...B.keys(),...A.keys()])].map(x=>({name:cut(x),...diff(A.get(x)||none,B.get(x)||none)}))
+        .sort((x,y)=>Math.abs(y.revenue_change)-Math.abs(x.revenue_change)).slice(0,n) };
+    return {from_month:p,to_month:c,total:diff(stats(a),stats(b)),channels:list('channel',10),categories:list('category',12)};
+  };
   return {currency:'KZT',demo_data:!!d.demo,period:{from:ymdLocal(s.min),to:ymdLocal(s.max)},total:{...total(d.rows),customers:s.customers},
     months:months.map(k=>({month:k,...total(by.get(k))})),
     channels:dim(d.rows,'channel',10),regions:dim(d.rows,'region',12),categories:dim(d.rows,'category',12),products:dim(d.rows,'product',15),
-    last_months:months.slice(-2).map(k=>({month:k,channels:dim(by.get(k),'channel',10),categories:dim(by.get(k),'category',12)}))};
+    ...(months.length>1&&{last_change:lastChange(...months.slice(-2))})};
 }
 const ymdLocal=t=>{ const x=new Date(t); return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0') };
 async function askLLM(question,d){ // текст ответа или null
