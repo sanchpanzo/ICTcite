@@ -170,6 +170,12 @@ for(const compress of [false,true]) test('Excel',compress?'сжатый zip (def
   eq(r.rows[0].rev,201); eq(r.usd,true,'валюта из формата ячейки');
   eq(r.quality.bad.date,[],'нет битых дат');
 });
+test('Excel','пример для скачивания читается и совпадает с демо-данными',async()=>{
+  const r=await W.readXlsx(await (await W.sampleXlsx()).arrayBuffer()), d=W.demoRows(2);
+  ok(!r.error,'ошибка разбора: '+(r.error||''));
+  eq(r.rows.length,d.length); eq(r.usd,true,'цены в долларах');
+  eq(r.rows.map(x=>ymd(x.t)+x.product+x.qty+x.order),d.map(x=>ymd(x.t)+x.product+x.qty+x.order));
+});
 test('Excel','не zip — понятная ошибка',async()=>{
   let err=null; try{ await W.readXlsx(new TextEncoder().encode('hello').buffer) }catch(e){ err=e }
   ok(err,'ожидалось исключение');

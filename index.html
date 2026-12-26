@@ -816,6 +816,7 @@ try{ const t=+sessionStorage.getItem('bh-emerge'); if(t&&Date.now()-t<20000) doc
   <div class="actions">
     <button class="btn ghost" id="demo" type="button" data-i18n="an.demo"></button>
     <button class="btn ghost" id="sample" type="button" data-i18n="an.sample"></button>
+    <button class="btn ghost" id="sampleX" type="button" data-i18n="an.sampleX"></button>
   </div>
   <input type="file" id="file" accept=".csv,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>
   <p class="hint" id="hint" role="status"></p>
@@ -1156,6 +1157,7 @@ const DICT={
   'per.year':['{y} год','{y} жыл','{y}'],
   'an.demo':['Демо-данные','Демо-деректер','Demo data'],
   'an.sample':['Скачать пример CSV ($)','CSV үлгісін жүктеп алу ($)','Download sample CSV ($)'],
+  'an.sampleX':['Скачать пример Excel ($)','Excel үлгісін жүктеп алу ($)','Download sample Excel ($)'],
   'an.hint.demo':['Показаны демонстрационные данные (цены в тенге). Файл не покидает ваш браузер.','Демонстрациялық деректер көрсетілген (бағалар теңгемен). Файл браузеріңізден шықпайды.','Showing demo data (prices in tenge). Your file never leaves the browser.'],
   'an.hint.empty':['Файл обрабатывается прямо в браузере и никуда не отправляется.','Файл тікелей браузерде өңделеді және ешқайда жіберілмейді.','Your file is processed right in your browser and never leaves it.'],
   'an.demoLoading':['Готовлю демо-данные…','Демо-деректерді дайындап жатырмын…','Preparing demo data…'],
@@ -3048,8 +3050,48 @@ function downloadSample(){
   const lines=['Date,Product,Category,Region,Channel,Quantity,Unit price,Customer ID,Order ID'];
   for(const r of demoRows(2)){ const d=new Date(r.t);
     lines.push([`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`,r.product,r.category,r.region,r.channel,r.qty,'$'+(r.price/515).toFixed(2),r.customer,r.order].map(v=>q(String(v))).join(',')) }
-  const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob(['﻿'+lines.join('\r\n')],{type:'text/csv'}));
-  a.download='sales_sample_usd.csv'; document.body.append(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+  saveBlob(new Blob(['\ufeff'+lines.join('\r\n')],{type:'text/csv'}),'sales_sample_usd.csv');
+}
+function saveBlob(blob,name){
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob);
+  a.download=name; document.body.append(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+}
+// тот же пример в Excel: книга .xlsx — это zip с XML внутри, собираем его сами, без сторонних библиотек
+async function downloadSampleX(){ saveBlob(await sampleXlsx(),'sales_sample_usd.xlsx') }
+function sampleXlsx(){
+  const x=v=>String(v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'), ns='http://schemas.openxmlformats.org/', head='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n';
+  const str=(c,r,v,s=0)=>`<c r="${c}${r}" t="inlineStr"${s?` s="${s}"`:''}><is><t>${x(v)}</t></is></c>`, num=(c,r,v,s=0)=>`<c r="${c}${r}"${s?` s="${s}"`:''}><v>${v}</v></c>`;
+  const data=demoRows(2), last=data.length+1;
+  // стили ячеек: 1 — заголовок, 2 — дата, 3 — цена в долларах
+  const body=data.map((o,i)=>{ const r=i+2, d=new Date(o.t);
+    return `<row r="${r}">`+num('A',r,Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5+25569,2)+str('B',r,o.product)+str('C',r,o.category)+str('D',r,o.region)+str('E',r,o.channel)
+      +num('F',r,o.qty)+num('G',r,(o.price/515).toFixed(2),3)+str('H',r,o.customer)+str('I',r,o.order)+'</row>' }).join('');
+  return zipFiles({
+    '[Content_Types].xml':head+`<Types xmlns="${ns}package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>`,
+    '_rels/.rels':head+`<Relationships xmlns="${ns}package/2006/relationships"><Relationship Id="rId1" Type="${ns}officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`,
+    'xl/workbook.xml':head+`<workbook xmlns="${ns}spreadsheetml/2006/main" xmlns:r="${ns}officeDocument/2006/relationships"><sheets><sheet name="Sales" sheetId="1" r:id="rId1"/></sheets></workbook>`,
+    'xl/_rels/workbook.xml.rels':head+`<Relationships xmlns="${ns}package/2006/relationships"><Relationship Id="rId1" Type="${ns}officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="${ns}officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`,
+    'xl/styles.xml':head+`<styleSheet xmlns="${ns}spreadsheetml/2006/main"><numFmts count="1"><numFmt numFmtId="164" formatCode="&quot;$&quot;#,##0.00"/></numFmts><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="4"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="14" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/></cellXfs></styleSheet>`,
+    'xl/worksheets/sheet1.xml':head+`<worksheet xmlns="${ns}spreadsheetml/2006/main"><dimension ref="A1:I${last}"/><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>${[12,28,18,16,18,10,12,14,13].map((w,i)=>`<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`).join('')}</cols><sheetData><row r="1">${REQUIRED.map((h,i)=>str('ABCDEFGHI'[i],1,h,1)).join('')}</row>${body}</sheetData><autoFilter ref="A1:I${last}"/></worksheet>`,
+  },'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+}
+function crc32(u8){ let c=-1; for(const b of u8){ c^=b; for(let k=0;k<8;k++) c=c>>>1^(c&1?0xEDB88320:0) } return (c^-1)>>>0 }
+async function zipFiles(files,type){
+  const enc=new TextEncoder(), parts=[], dir=[]; let off=0, n=0, dirSize=0;
+  for(const [name,text] of Object.entries(files)){
+    const nb=enc.encode(name), raw=enc.encode(text); let data=raw, m=0;
+    // без сжатия в старых браузерах файл просто больше
+    try{ data=new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer()); m=8 }catch{}
+    // общая часть локального и центрального заголовков: версия, флаги, метод, время, дата (1 дек. 2026), CRC, размеры, длина имени
+    const common=v=>{ const a=new DataView(new ArrayBuffer(26)); a.setUint16(0,20,true); a.setUint16(4,m,true); a.setUint16(8,(46<<9)|(12<<5)|1,true);
+      a.setUint32(10,v,true); a.setUint32(14,data.length,true); a.setUint32(18,raw.length,true); a.setUint16(22,nb.length,true); return new Uint8Array(a.buffer) };
+    const c=common(crc32(raw)), lh=new Uint8Array(30), ch=new Uint8Array(46);
+    lh.set([0x50,0x4b,3,4]); lh.set(c,4);
+    ch.set([0x50,0x4b,1,2,20,0]); ch.set(c,6); new DataView(ch.buffer).setUint32(42,off,true);
+    parts.push(lh,nb,data); dir.push(ch,nb); off+=30+nb.length+data.length; dirSize+=46+nb.length; n++;
+  }
+  const end=new DataView(new ArrayBuffer(22)); end.setUint32(0,0x06054b50,true); end.setUint16(8,n,true); end.setUint16(10,n,true); end.setUint32(12,dirSize,true); end.setUint32(16,off,true);
+  return new Blob([...parts,...dir,end.buffer],{type});
 }
 
 // ---------- разбор CSV ----------
@@ -3404,6 +3446,7 @@ function renderDsInfo(){ $('dsInfo').textContent=DS?L('ai.ds',{name:dsName(DS),n
 $('upload').onclick=()=>$('file').click();
 $('demo').onclick=()=>loadDemo();
 $('sample').onclick=downloadSample;
+$('sampleX').onclick=downloadSampleX;
 $('file').onchange=e=>{ const f=e.target.files[0]; e.target.value=''; if(f) loadFile(f) };
 // проверка файла до чтения: тип, размер, пустота
 const MAX_MB=50, OK_EXT=['csv','tsv','txt','xlsx'];
@@ -4405,7 +4448,7 @@ Object.assign(DICT,{
   'nv.a.help':['Я подскажу, где что находится, и сразу покажу это место. Вот разделы сайта:','Керегіңіздің қайда екенін айтып, бірден сол жерді көрсетемін. Сайт бөлімдері:','I’ll tell you where things are and take you straight there. Here are the site’s sections:'],
   'nv.a.upload':['Свой файл загружается в разделе «[[pl.analysis]]»: перетащите CSV или Excel (.xlsx) в рамку вверху страницы или нажмите «[[an.upload]]». Дашборд пересчитается сам.','Өз файлыңызды «[[pl.analysis]]» бөлімінде жүктейсіз: CSV немесе Excel (.xlsx) файлын беттің жоғарғы жағындағы аймаққа сүйреп әкеліңіз немесе «[[an.upload]]» батырмасын басыңыз. Дашборд өзі жаңарады.','Upload your own file in “[[pl.analysis]]”: drag a CSV or Excel (.xlsx) file onto the box at the top of the page, or click “[[an.upload]]”. The dashboard updates on its own.'],
   'nv.a.demo':['Своего файла нет — не страшно. В разделе «[[pl.analysis]]» нажмите «[[an.demo]]»: дашборд заполнится примером продаж, и можно пробовать фильтры, графики и AI-ассистента.','Өз файлыңыз болмаса да болады. «[[pl.analysis]]» бөлімінде «[[an.demo]]» батырмасын басыңыз: дашборд сатылым мысалымен толады, сүзгілерді, графиктерді және AI-көмекшіні байқап көруге болады.','No file of your own? No problem. In “[[pl.analysis]]”, click “[[an.demo]]” to fill the dashboard with sample sales, then try the filters, charts and the AI assistant.'],
-  'nv.a.sample':['Образец файла скачивается кнопкой «[[an.sample]]» в разделе «[[pl.analysis]]». Колонки: <b>Date, Product, Category, Region, Channel, Quantity, Unit price, Customer ID, Order ID</b>. Подойдут CSV и Excel.','Файл үлгісін «[[pl.analysis]]» бөліміндегі «[[an.sample]]» батырмасымен жүктеп алуға болады. Бағандар: <b>Date, Product, Category, Region, Channel, Quantity, Unit price, Customer ID, Order ID</b>. CSV және Excel қолайлы.','Download a sample file with “[[an.sample]]” in “[[pl.analysis]]”. Columns: <b>Date, Product, Category, Region, Channel, Quantity, Unit price, Customer ID, Order ID</b>. Both CSV and Excel work.'],
+  'nv.a.sample':['Образец файла скачивается кнопкой «[[an.sample]]» или «[[an.sampleX]]» в разделе «[[pl.analysis]]». Колонки: <b>Date, Product, Category, Region, Channel, Quantity, Unit price, Customer ID, Order ID</b>. Подойдут CSV и Excel.','Файл үлгісін «[[pl.analysis]]» бөліміндегі «[[an.sample]]» немесе «[[an.sampleX]]» батырмасымен жүктеп алуға болады. Бағандар: <b>Date, Product, Category, Region, Channel, Quantity, Unit price, Customer ID, Order ID</b>. CSV және Excel қолайлы.','Download a sample file with “[[an.sample]]” or “[[an.sampleX]]” in “[[pl.analysis]]”. Columns: <b>Date, Product, Category, Region, Channel, Quantity, Unit price, Customer ID, Order ID</b>. Both CSV and Excel work.'],
   'nv.a.filters':['Фильтры — в разделе «[[pl.analysis]]», над показателями: период, регион, канал, категория и сравнение с прошлым периодом. Клик по столбцу или сектору графика тоже фильтрует, а «[[f.reset]]» всё снимает.','Сүзгілер «[[pl.analysis]]» бөлімінде, көрсеткіштердің үстінде: кезең, өңір, арна, санат және өткен кезеңмен салыстыру. Графиктің бағанын не секторын басу да сүзеді, ал «[[f.reset]]» бәрін тазалайды.','Filters are in “[[pl.analysis]]”, above the metrics: period, region, channel, category and comparison with the previous period. Clicking a bar or slice of a chart filters too, and “[[f.reset]]” clears everything.'],
   'nv.a.pdf':['Кнопка «[[ex.pdf]]» — справа в панели фильтров раздела «[[pl.analysis]]». Отдельный график можно сохранить в PNG: наведите на карточку и нажмите значок загрузки в её углу.','«[[ex.pdf]]» батырмасы «[[pl.analysis]]» бөліміндегі сүзгілер панелінің оң жағында. Жеке графикті PNG етіп сақтауға болады: карточкаға меңзерді апарып, бұрышындағы жүктеу белгісін басыңыз.','The “[[ex.pdf]]” button is on the right of the filter bar in “[[pl.analysis]]”. To save a single chart as PNG, hover over its card and click the download icon in the corner.'],
   'nv.a.dashboard':['Показатели (выручка, заказы, средний чек, проданные единицы, клиенты) и графики — в разделе «[[pl.analysis]]», сразу под фильтрами.','Көрсеткіштер (түсім, тапсырыстар, орташа чек, сатылған бірліктер, клиенттер) мен графиктер «[[pl.analysis]]» бөлімінде, сүзгілердің астында.','Key metrics (revenue, orders, average order value, units sold, customers) and the charts are in “[[pl.analysis]]”, right below the filters.'],
