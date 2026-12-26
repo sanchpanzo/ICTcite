@@ -221,6 +221,9 @@
   .person .cl a{color:var(--text);text-decoration:none;border-bottom:1px solid var(--line)}
   .person .cl a[href]:hover{color:var(--sun);border-color:var(--sun)}
   #about .person .cl{margin-top:8px}
+  .person .cl{position:relative}
+  .person .mailok{position:absolute;left:0;bottom:calc(100% + 4px);padding:3px 10px;border-radius:8px;background:var(--sun);color:#1a1206;font-size:13px;font-weight:600;line-height:1.5;white-space:nowrap;pointer-events:none}
+  .person .mailok:empty{padding:0}
   .ava{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font:600 16px/1 "IBM Plex Sans",sans-serif;color:#1c1405;background:linear-gradient(135deg,#ffd38a,var(--sun))}
   .card.fb{margin-top:16px}
   .frow{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
@@ -1002,8 +1005,8 @@ try{ const t=+sessionStorage.getItem('bh-emerge'); if(t&&Date.now()-t<20000) doc
   </div>
   <h3 class="sub" data-i18n="ab.team.h"></h3>
   <div class="grid team">
-    <article class="card person"><div class="ava" aria-hidden="true">ЫС</div><div><h3>Ырысбек Санжар</h3><p class="yr" data-i18n="tm.year"></p><p data-i18n="tm.s.role"></p><p class="cl"><a class="mail" data-mail="yrysbek.sanzhar@narxoz.kz">yrysbek.sanzhar@narxoz.kz</a></p></div></article>
-    <article class="card person"><div class="ava" aria-hidden="true">АК</div><div><h3>Акылбаев Карим</h3><p class="yr" data-i18n="tm.year"></p><p data-i18n="tm.k.role"></p><p class="cl"><a class="mail" data-mail="karim.akylbayev@narxoz.kz">karim.akylbayev@narxoz.kz</a></p></div></article>
+    <article class="card person"><div class="ava" aria-hidden="true">ЫС</div><div><h3>Ырысбек Санжар</h3><p class="yr" data-i18n="tm.year"></p><p data-i18n="tm.s.role"></p><p class="cl"><a class="mail" data-i18n-title="gl.copy" data-mail="yrysbek.sanzhar@narxoz.kz">yrysbek.sanzhar@narxoz.kz</a></p></div></article>
+    <article class="card person"><div class="ava" aria-hidden="true">АК</div><div><h3>Акылбаев Карим</h3><p class="yr" data-i18n="tm.year"></p><p data-i18n="tm.k.role"></p><p class="cl"><a class="mail" data-i18n-title="gl.copy" data-mail="karim.akylbayev@narxoz.kz">karim.akylbayev@narxoz.kz</a></p></div></article>
   </div>
 </section>
 
@@ -1011,8 +1014,8 @@ try{ const t=+sessionStorage.getItem('bh-emerge'); if(t&&Date.now()-t<20000) doc
   <a class="back" href="#home" data-i18n="back"></a>
   <div class="head"><div><h2 data-i18n="ct.h"></h2><p class="lead" data-i18n="ct.lead"></p></div><a class="hplanet" href="#home" data-i18n-aria="hp.go" data-i18n-title="hp.go"><canvas></canvas></a></div>
   <div class="grid team">
-    <article class="card person"><div class="ava" aria-hidden="true">ЫС</div><div><h3>Ырысбек Санжар</h3><p class="yr" data-i18n="tm.year"></p><p class="cl"><a class="mail" data-mail="yrysbek.sanzhar@narxoz.kz">yrysbek.sanzhar@narxoz.kz</a></p></div></article>
-    <article class="card person"><div class="ava" aria-hidden="true">АК</div><div><h3>Акылбаев Карим</h3><p class="yr" data-i18n="tm.year"></p><p class="cl"><a class="mail" data-mail="karim.akylbayev@narxoz.kz">karim.akylbayev@narxoz.kz</a></p></div></article>
+    <article class="card person"><div class="ava" aria-hidden="true">ЫС</div><div><h3>Ырысбек Санжар</h3><p class="yr" data-i18n="tm.year"></p><p class="cl"><a class="mail" data-i18n-title="gl.copy" data-mail="yrysbek.sanzhar@narxoz.kz">yrysbek.sanzhar@narxoz.kz</a></p></div></article>
+    <article class="card person"><div class="ava" aria-hidden="true">АК</div><div><h3>Акылбаев Карим</h3><p class="yr" data-i18n="tm.year"></p><p class="cl"><a class="mail" data-i18n-title="gl.copy" data-mail="karim.akylbayev@narxoz.kz">karim.akylbayev@narxoz.kz</a></p></div></article>
   </div>
   <div class="card fb">
     <h3 data-i18n="fb.h"></h3>
@@ -4075,6 +4078,20 @@ addEventListener('keydown',e=>{ if(e.key==='Escape'&&header.classList.contains('
 // у каждого сообщения появляется кнопка, открывающая готовое письмо в почтовой программе.
 const realMail=s=>/^[^\s@*]+@[^\s@*]+\.[a-z]{2,}$/i.test(s||'');
 document.querySelectorAll('a.mail').forEach(a=>{ if(realMail(a.dataset.mail)) a.href='mailto:'+a.dataset.mail });
+// Клик по почте копирует адрес; если браузер не дал скопировать — открывается обычная ссылка mailto.
+// Клик с Ctrl/Shift и средняя кнопка работают как у обычной ссылки.
+document.querySelectorAll('a.mail[href]').forEach(a=>{
+  const ok=document.createElement('span'); ok.className='mailok'; ok.setAttribute('role','status'); a.after(ok); let t;
+  a.addEventListener('click',async e=>{
+    if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey) return;
+    e.preventDefault();
+    let done=false;
+    try{ await navigator.clipboard.writeText(a.dataset.mail); done=true }
+    catch{ const r=document.createRange(); r.selectNodeContents(a); const s=getSelection(); s.removeAllRanges(); s.addRange(r); try{ done=document.execCommand('copy') }catch{} s.removeAllRanges() }
+    if(!done){ location.href=a.href; return }
+    ok.textContent=L('gl.copied'); clearTimeout(t); t=setTimeout(()=>ok.textContent='',1600);
+  });
+});
 // Отправка формы в Telegram идёт через маленький сервер-посредник — Cloudflare Worker (инструкция: telegram/README.md).
 // Токен бота хранится там и не попадает в код сайта. Пока адрес пустой, сообщения только сохраняются в браузере.
 const FEEDBACK_URL='https://orbit-feedback.sanchpanzo.workers.dev/';
