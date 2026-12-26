@@ -1141,6 +1141,8 @@ const DICT={
   'rate.note':['по сравнению со средним на каждом графике: ниже −20 % — плохо, выше +20 % — хорошо; лучшие и худшие значения подсвечены','әр графиктегі орташа мәнмен салыстырғанда: −20 %-дан төмен — нашар, +20 %-дан жоғары — жақсы; ең жақсы және ең нашар мәндер жарықпен белгіленген','compared with each chart’s average: below −20% is poor, above +20% is good; the best and worst values glow'],
   'rate.vsAvg':['к среднему','орташадан','vs average'],
   'tt.rate':['Оценка','Бағалау','Rating'],
+  'tr.med':['медиана','медиана','median'],
+  'tt.median':['Медиана','Медиана','Median'],
   'tt.partial':['Неполный период — без оценки','Толық емес кезең — бағаланбайды','Incomplete period, not rated'],
   'tr.best':['лучший','ең жақсы','best'],
   'tr.worst':['худший','ең нашар','worst'],
@@ -2506,6 +2508,7 @@ function resample(arr,n){
   return Array.from({length:n},(_,i)=>{ const f=n<2?0:i/(n-1)*(arr.length-1), a=Math.floor(f), b=Math.min(arr.length-1,a+1); return arr[a]+(arr[b]-arr[a])*(f-a) });
 }
 
+const median=a=>{ const s=[...a].sort((x,y)=>x-y), h=s.length>>1; return s.length%2?s[h]:(s[h-1]+s[h])/2 };
 // Area chart: o.points=[{label,full,v,f?}] (f — точка прогноза, рисуется пунктиром)
 function areaChart(host,o,anim){
   const Wd=host.clientWidth, Hd=o.h||(Wd<520?200:250), c=o.color||PALETTE[0], n=o.points.length;
@@ -2548,9 +2551,29 @@ function areaChart(host,o,anim){
   const okPt=i=>i<nAct&&!(o.partial&&((i===0&&o.partial[0])||(i===nAct-1&&o.partial[1])));
   const rated=o.marks?o.points.map((p,i)=>i).filter(okPt):[];
   const avgT=rated.length>=3?rated.reduce((s,i)=>s+o.points[i].v,0)/rated.length:0;
+  const med=o.median&&avgT?median(rated.map(i=>o.points[i].v)):0;
   if(avgT){
     let bi=rated[0], wi=rated[0];
     rated.forEach(i=>{ if(o.points[i].v>o.points[bi].v) bi=i; if(o.points[i].v<o.points[wi].v) wi=i });
+    // o.median: пунктир медианы по тем же полным периодам; подпись встаёт туда, где она дальше всего от кривой и от «лучший/худший»
+    if(med){
+      const my=y(med), word=L('tr.med')+' '+compact(med), pw=word.length*6.2+16, lo=m.l+pw/2+4, hi=Wd-m.r-pw/2;
+      const yAt=px=>{ const f=Math.max(0,Math.min(n-1,(px-m.l)/iw*(n-1))), a=Math.floor(f), b=Math.min(n-1,a+1); return y(o.points[a].v+(o.points[b].v-o.points[a].v)*(f-a)) };
+      let spot={x:lo,y:my-13,d:-1};
+      for(let j=0;j<=24;j++) for(const dy of [-13,13]){
+        const cx=lo+(hi-lo)*j/24, cy=my+dy; if(cy<10||cy>base-10) continue;
+        let d=60; for(let q=-4;q<=4;q++) d=Math.min(d,Math.abs(yAt(cx+q/4*(pw/2+6))-cy));
+        for(const [i,dir] of [[bi,-1],[wi,1]]) if(Math.abs(x(i)-cx)<pw/2+45) d=Math.min(d,Math.abs(y(o.points[i].v)+dir*17-cy)-9);
+        if(d>spot.d+.5) spot={x:cx,y:cy,d};
+      }
+      const g=sv('g',{class:anim?'fade':'',style:anim?'animation-delay:.9s':''},svg);
+      const ln=sv('line',{x1:m.l,x2:Wd-m.r,stroke:'#c9d4ea','stroke-width':1.5,'stroke-dasharray':'6 5','stroke-opacity':.8},g);
+      const pill=sv('rect',{height:18,width:pw,rx:9,fill:'rgba(8,21,43,.88)',stroke:'#c9d4ea','stroke-opacity':.4},g), lt=txt(g,{'text-anchor':'middle',class:'rw',fill:'#eef1f6'},word);
+      mo.add('med',{y:my,lx:spot.x,ly:spot.y,o:1},p=>{
+        setA(g,{opacity:p.o.toFixed(3)}); setA(ln,{y1:p.y.toFixed(2),y2:p.y.toFixed(2)});
+        setA(pill,{x:(p.lx-pw/2).toFixed(2),y:(p.ly-9).toFixed(2)}); setA(lt,{x:p.lx.toFixed(2),y:(p.ly+4).toFixed(2)});
+      },{y:my,lx:spot.x,ly:spot.y,o:0});
+    }
     if(o.points[bi].v>o.points[wi].v) [[bi,RATE[3],'tr.best',-1],[wi,RATE[0],'tr.worst',1]].forEach(([i,q,k,dir])=>{
       const g=sv('g',{class:anim?'fade':'',style:anim?'animation-delay:.9s':''},svg), word=L(k);
       const pw=word.length*6.2+26, pill=sv('rect',{height:18,width:pw,rx:9,fill:'rgba(8,21,43,.88)',stroke:q.c,'stroke-opacity':.55},g);
@@ -2573,7 +2596,7 @@ function areaChart(host,o,anim){
     const r=svg.getBoundingClientRect(), i=n<2?0:Math.max(0,Math.min(n-1,Math.round((e.clientX-r.left-m.l)/iw*(n-1)))), p=o.points[i];
     cross.setAttribute('x1',x(i)); cross.setAttribute('x2',x(i)); cross.setAttribute('visibility','visible');
     dot.setAttribute('cx',x(i)); dot.setAttribute('cy',y(p.v)); dot.setAttribute('visibility','visible');
-    showTip(p.full,[[p.f?L('tt.forecast'):(o.valueLabel||L('kpi.revenue')),M(p.v),c],...(avgT&&!p.f?[okPt(i)?rateTip(p.v,avgT):[L('tt.partial'),'',RATE_NONE]]:[])],e);
+    showTip(p.full,[[p.f?L('tt.forecast'):(o.valueLabel||L('kpi.revenue')),M(p.v),c],...(med?[[L('tt.median'),M(med),'#c9d4ea']]:[]),...(avgT&&!p.f?[okPt(i)?rateTip(p.v,avgT):[L('tt.partial'),'',RATE_NONE]]:[])],e);
   });
   hit.addEventListener('pointerleave',()=>{ cross.setAttribute('visibility','hidden'); dot.setAttribute('visibility','hidden'); hideTip() });
   mo.run();
@@ -3295,7 +3318,7 @@ function renderDashboard(){
   setDelta('kUnits',s.units,ps&&ps.units,N,has); setDelta('kCust',s.customers,ps&&ps.customers,N,has);
   $('tTrend').textContent=L(sr.mode==='day'?'ch.trendDay':'ch.trend');
   // rate: значения окрашены по оценке относительно среднего на графике, лучшие и худшие светятся
-  mount($('cTrend'),{kind:'area',points:labelPts(sr),marks:true,partial:sr.mode==='month'?partialEnds(d):null});
+  mount($('cTrend'),{kind:'area',points:labelPts(sr),marks:true,median:true,partial:sr.mode==='month'?partialEnds(d):null});
   mount($('cCat'),{kind:'bars',horizontal:true,share:true,rate:true,items:topN(toItems(group(d,'category')),8),onPick:pickDim('category'),picked:FLT.category});
   mount($('cChan'),{kind:'ring',rate:true,items:topN(toItems(group(d,'channel')),6),onPick:pickDim('channel'),picked:FLT.channel});
   mount($('cReg'),{kind:'bars',share:true,rate:true,items:topN(toItems(group(d,'region')),8),onPick:pickDim('region'),picked:FLT.region});
